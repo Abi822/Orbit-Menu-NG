@@ -52,6 +52,7 @@ namespace Orbit::Config
 		slotEmptyTextSize = std::clamp(slotEmptyTextSize, kMinTextSize, kMaxTextSize);
 		slotKeyTextSize = std::clamp(slotKeyTextSize, kMinTextSize, kMaxTextSize);
 		handTextSize = std::clamp(handTextSize, kMinTextSize, kMaxTextSize);
+		equippedTextSize = std::clamp(equippedTextSize, kMinTextSize, kMaxTextSize);
 		itemDescriptionTitleTextSize = std::clamp(itemDescriptionTitleTextSize, kMinTextSize, kMaxTextSize);
 		itemDescriptionTextSize = std::clamp(itemDescriptionTextSize, kMinTextSize, kMaxTextSize);
 		controlsHintTextSize = std::clamp(controlsHintTextSize, kMinTextSize, kMaxTextSize);
@@ -65,6 +66,7 @@ namespace Orbit::Config
 		itemDescriptionBackgroundSize = std::clamp(itemDescriptionBackgroundSize, kMinItemDescriptionBackgroundSize, kMaxItemDescriptionBackgroundSize);
 		slotKeyPosition = std::clamp(slotKeyPosition, 0, kLastSlotKeyPosition);
 		handPosition = std::clamp(handPosition, 0, kLastHandPosition);
+		equippedPosition = std::clamp(equippedPosition, 0, kLastEquippedPosition);
 		itemIconDescriptionSize = std::clamp(itemIconDescriptionSize, kMinItemIconDescriptionSize, kMaxItemIconDescriptionSize);
 		for (auto *position : {&itemIconDescriptionX, &itemIconDescriptionY, &itemDescriptionTitleX, &itemDescriptionTitleY, &itemDescriptionTextX, &itemDescriptionTextY})
 		{
@@ -88,6 +90,7 @@ namespace Orbit::Config
 		backgroundColor = a_from.backgroundColor;
 		slotColor = a_from.slotColor;
 		slotKeyBackgroundColor = a_from.slotKeyBackgroundColor;
+		showHighlightColor = a_from.showHighlightColor;
 		highlightColor = a_from.highlightColor;
 		advancedHighlightColors = a_from.advancedHighlightColors;
 		showSlotHighlightBorder = a_from.showSlotHighlightBorder;
@@ -113,12 +116,14 @@ namespace Orbit::Config
 		slotEmptyColor = a_from.slotEmptyColor;
 		slotKeyColor = a_from.slotKeyColor;
 		handColor = a_from.handColor;
+		equippedColor = a_from.equippedColor;
 		itemDescriptionColor = a_from.itemDescriptionColor;
 		controlsHintColor = a_from.controlsHintColor;
 		slotNameTextSize = a_from.slotNameTextSize;
 		slotEmptyTextSize = a_from.slotEmptyTextSize;
 		slotKeyTextSize = a_from.slotKeyTextSize;
 		handTextSize = a_from.handTextSize;
+		equippedTextSize = a_from.equippedTextSize;
 		itemDescriptionTitleTextSize = a_from.itemDescriptionTitleTextSize;
 		itemDescriptionTextSize = a_from.itemDescriptionTextSize;
 		controlsHintTextSize = a_from.controlsHintTextSize;
@@ -139,6 +144,8 @@ namespace Orbit::Config
 		slotKeyPosition = a_from.slotKeyPosition;
 		showHand = a_from.showHand;
 		handPosition = a_from.handPosition;
+		showEquipped = a_from.showEquipped;
+		equippedPosition = a_from.equippedPosition;
 		showSlotEmpty = a_from.showSlotEmpty;
 		showControlsHint = a_from.showControlsHint;
 		controlsHintX = a_from.controlsHintX;
@@ -281,7 +288,6 @@ namespace Orbit::Config
 		{
 			file.CopyDefaultsFile();
 		}
-		file.RemoveOldKeys();
 		file.Write(Snapshot());
 		return file.SaveAs(OrbitMenuIni::kUserPath);
 	}

@@ -134,6 +134,8 @@ namespace Orbit::UI::OrbitMenu
 			text.status = view.state == Core::SlotState::kMissing ? Measure(a_text, view.status) : TextLine{};
 			const auto hand = a_settings.showHand ? HandLabel(view.heldIn) : std::string_view{};
 			text.hand = hand.empty() ? TextLine{} : Measure(a_text, std::string{hand});
+			const bool equipped = a_settings.showEquipped && view.state == Core::SlotState::kEquipped && view.heldIn == Core::HeldIn::kNone;
+			text.equipped = equipped ? Measure(a_text, Translation::Translate("EQ")) : TextLine{};
 
 			if (!a_settings.showItemDescription)
 			{

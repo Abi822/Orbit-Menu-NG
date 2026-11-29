@@ -15,7 +15,6 @@ namespace Orbit::Config
 
 		[[nodiscard]] SI_Error Load(const std::filesystem::path &a_path) { return _ini.LoadFile(a_path.c_str()); }
 		void CopyDefaultsFile();
-		void RemoveOldKeys();
 		void Read(Settings &a_settings) const;
 		void Write(Settings a_settings);
 		[[nodiscard]] bool SaveAs(const std::filesystem::path &a_path) const;

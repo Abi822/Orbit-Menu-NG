@@ -45,7 +45,6 @@ namespace Orbit::UI::OrbitMenu
 		float TextPx(std::int32_t a_size) const;
 		float SlotRadius(int a_slot) const;
 		float SlotAlpha(int a_slot) const;
-		ImVec2 NameAt(int a_slot) const;
 		void Bend(int a_firstVertex, int a_controlsHintVertex) const;
 		void TextAt(float a_size, ImVec2 a_topLeft, ImVec4 a_color, std::string_view a_text) const;
 		void Text(float a_size, ImVec2 a_topCenter, ImVec4 a_color, const TextLine &a_line) const;
@@ -63,11 +62,14 @@ namespace Orbit::UI::OrbitMenu
 		void DrawSlotShape(int a_slot) const;
 		void DrawSkinSlot(int a_slot) const;
 		void DrawSlotIcons() const;
+		ImVec2 NameAt(int a_slot) const;
+		void DrawSlotLabels(int a_slot) const;
 		template <class Visit>
 		void ForEachSlotKey(const Visit &a_visit) const;
-		void DrawSlotLabels(int a_slot) const;
 		void DrawSlotKeys() const;
+		void DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const;
 		void DrawHands() const;
+		void DrawEquipped() const;
 		void DrawControlsHint() const;
 		void DrawPageIndicator() const;
 		ImDrawList &_drawList;

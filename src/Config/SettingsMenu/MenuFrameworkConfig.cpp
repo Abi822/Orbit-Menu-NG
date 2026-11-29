@@ -154,6 +154,10 @@ namespace Orbit::Config::SettingsMenu
 				Color("Highlight Colour##orbit", _settings.highlightColor);
 			}
 			Check("Advanced Highlight Colours##orbit", _settings.advancedHighlightColors);
+			if (!_settings.advancedHighlightColors)
+			{
+				Check("Show Highlight Colour##orbit", _settings.showHighlightColor);
+			}
 			Check("Show Background##orbit", _settings.showBackground);
 			Check("Show the Controls Hint##orbit", _settings.showControlsHint);
 
@@ -162,6 +166,7 @@ namespace Orbit::Config::SettingsMenu
 			Check("Show Slot Key##orbit", _settings.showSlotKeys);
 			Check("Show Slot Key if a controller is detected##orbit", _settings.showSlotKeysOnController);
 			Check("Show Hand##orbit", _settings.showHand);
+			Check("Show Equipped##orbit", _settings.showEquipped);
 			Check("Show Slot Empty##orbit", _settings.showSlotEmpty);
 			Check("Show Slot Glow##orbit", _settings.showSlotGlow);
 			Check("Show Slot Background##orbit", _settings.showSlotBackground);
@@ -179,6 +184,7 @@ namespace Orbit::Config::SettingsMenu
 			Number("Slot Distance##orbit", _settings.slotDistance, Settings::kMinSlotDistance, Settings::kMaxSlotDistance, 5);
 			Choice("Slot Key Position##orbit", _settings.slotKeyPosition, Settings::kLastSlotKeyPosition);
 			Choice("Hand Position##orbit", _settings.handPosition, Settings::kLastHandPosition);
+			Choice("Equipped Position##orbit", _settings.equippedPosition, Settings::kLastEquippedPosition);
 
 			NewLine();
 			SeparatorText(Translation::Translate("Item Description"));
@@ -240,6 +246,10 @@ namespace Orbit::Config::SettingsMenu
 			Text("%s", Translation::Translate("Hand"));
 			Number("##orbit_hand_size", _settings.handTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
 			Color("##orbit_hand_colour", _settings.handColor);
+			Spacing();
+			Text("%s", Translation::Translate("Equipped"));
+			Number("##orbit_equipped_size", _settings.equippedTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
+			Color("##orbit_equipped_colour", _settings.equippedColor);
 			Spacing();
 			Text("%s", Translation::Translate("Item Description"));
 			Number("Title##orbit_item_title_size", _settings.itemDescriptionTitleTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);

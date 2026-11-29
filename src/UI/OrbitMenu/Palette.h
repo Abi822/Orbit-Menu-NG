@@ -26,6 +26,7 @@ namespace Orbit::UI::OrbitMenu
 		ImVec4 slotEmpty;
 		ImVec4 slotKey;
 		ImVec4 hand;
+		ImVec4 equipped;
 		ImVec4 description;
 		ImVec4 descriptionBright;
 		ImVec4 descriptionDim;

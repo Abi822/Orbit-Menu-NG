@@ -16,13 +16,6 @@ namespace Orbit::Config
 		constexpr auto kMessages = "Messages";
 		constexpr auto kSkins = "Skins";
 		constexpr auto kTranslation = "Translation";
-		constexpr std::array kRemovedKeys{std::pair{kDisplay, "fTextScale"}, std::pair{kDisplay, "fSlotKeyTextScale"}, std::pair{kDisplay, "fItemDescriptionTextScale"},
-										  std::pair{kDisplay, "sSkinPath"}, std::pair{kDisplay, "iOctagonSize"}, std::pair{kDisplay, "sAccentColor"},
-										  std::pair{kDisplay, "bShowHands"}, std::pair{kDisplay, "bShowItemIcon"}, std::pair{kDisplay, "iItemIconSize"},
-										  std::pair{kSlowMotion, "fSlowMotionSpeed"}, std::pair{kPages, "iPageCount"},
-										  std::pair{kDisplay, "fBackgroundOpacity"}, std::pair{kDisplay, "bShowCenterBackground"},
-										  std::pair{kDisplay, "iCenterBackgroundSize"}, std::pair{kDisplay, "sCenterBackgroundColor"},
-										  std::pair{kDisplay, "bShowHint"}, std::pair{kDisplay, "iHintTextSize"}, std::pair{kDisplay, "sHintColor"}};
 
 		struct Color
 		{
@@ -72,9 +65,9 @@ namespace Orbit::Config
 			a_visit(kDisplay, "sBackgroundColor", Color{a_settings.backgroundColor});
 			a_visit(kDisplay, "sSlotColor", Color{a_settings.slotColor});
 			a_visit(kDisplay, "sSlotKeyBackgroundColor", Color{a_settings.slotKeyBackgroundColor});
+			a_visit(kDisplay, "bShowHighlightColor", a_settings.showHighlightColor);
 			a_visit(kDisplay, "sHighlightColor", Color{a_settings.highlightColor});
 			a_visit(kDisplay, "bAdvancedHighlightColors", a_settings.advancedHighlightColors);
-			a_visit(kDisplay, "bAdvancedHighlightColorsOverSkins", a_settings.advancedHighlightColorsOverSkins);
 			a_visit(kDisplay, "bShowSlotHighlightBorder", a_settings.showSlotHighlightBorder);
 			a_visit(kDisplay, "sSlotHighlightBorderColor", Color{a_settings.slotHighlightBorderColor});
 			a_visit(kDisplay, "bShowSlotEquippedRing", a_settings.showSlotEquippedRing);
@@ -98,12 +91,14 @@ namespace Orbit::Config
 			a_visit(kDisplay, "sSlotEmptyColor", Color{a_settings.slotEmptyColor});
 			a_visit(kDisplay, "sSlotKeyColor", Color{a_settings.slotKeyColor});
 			a_visit(kDisplay, "sHandColor", Color{a_settings.handColor});
+			a_visit(kDisplay, "sEquippedColor", Color{a_settings.equippedColor});
 			a_visit(kDisplay, "sItemDescriptionColor", Color{a_settings.itemDescriptionColor});
 			a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
 			a_visit(kDisplay, "iSlotNameTextSize", a_settings.slotNameTextSize);
 			a_visit(kDisplay, "iSlotEmptyTextSize", a_settings.slotEmptyTextSize);
 			a_visit(kDisplay, "iSlotKeyTextSize", a_settings.slotKeyTextSize);
 			a_visit(kDisplay, "iHandTextSize", a_settings.handTextSize);
+			a_visit(kDisplay, "iEquippedTextSize", a_settings.equippedTextSize);
 			a_visit(kDisplay, "iItemDescriptionTitleTextSize", a_settings.itemDescriptionTitleTextSize);
 			a_visit(kDisplay, "iItemDescriptionTextSize", a_settings.itemDescriptionTextSize);
 			a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
@@ -124,6 +119,8 @@ namespace Orbit::Config
 			a_visit(kDisplay, "iSlotKeyPosition", a_settings.slotKeyPosition);
 			a_visit(kDisplay, "bShowHand", a_settings.showHand);
 			a_visit(kDisplay, "iHandPosition", a_settings.handPosition);
+			a_visit(kDisplay, "bShowEquipped", a_settings.showEquipped);
+			a_visit(kDisplay, "iEquippedPosition", a_settings.equippedPosition);
 			a_visit(kDisplay, "bShowSlotEmpty", a_settings.showSlotEmpty);
 			a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
 			a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
@@ -279,22 +276,9 @@ namespace Orbit::Config
 		}
 	}
 
-	void OrbitMenuIni::RemoveOldKeys()
-	{
-		for (const auto &[section, key] : kRemovedKeys)
-		{
-			_ini.Delete(section, key);
-		}
-	}
-
 	void OrbitMenuIni::Read(Settings &a_settings) const
 	{
 		ForEachSetting(a_settings, IniReader{_ini});
-		if (const double opacity = _ini.GetDoubleValue(kDisplay, "fBackgroundOpacity", -1.0); opacity >= 0.0)
-		{
-			const auto alpha = static_cast<std::uint32_t>(std::lround(std::clamp(opacity, 0.0, 1.0) * 255.0));
-			a_settings.backgroundColor = alpha << 24 | (a_settings.backgroundColor & 0xFFFFFF);
-		}
 	}
 
 	void OrbitMenuIni::Write(Settings a_settings)

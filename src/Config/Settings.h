@@ -40,6 +40,7 @@ namespace Orbit::Config
 		std::uint32_t backgroundColor{};
 		std::uint32_t slotColor{};
 		std::uint32_t slotKeyBackgroundColor{};
+		bool showHighlightColor{};
 		std::uint32_t highlightColor{};
 		bool advancedHighlightColors{};
 		bool showSlotHighlightBorder{};
@@ -65,12 +66,14 @@ namespace Orbit::Config
 		std::uint32_t slotEmptyColor{};
 		std::uint32_t slotKeyColor{};
 		std::uint32_t handColor{};
+		std::uint32_t equippedColor{};
 		std::uint32_t itemDescriptionColor{};
 		std::uint32_t controlsHintColor{};
 		std::int32_t slotNameTextSize{};
 		std::int32_t slotEmptyTextSize{};
 		std::int32_t slotKeyTextSize{};
 		std::int32_t handTextSize{};
+		std::int32_t equippedTextSize{};
 		std::int32_t itemDescriptionTitleTextSize{};
 		std::int32_t itemDescriptionTextSize{};
 		std::int32_t controlsHintTextSize{};
@@ -91,6 +94,8 @@ namespace Orbit::Config
 		std::int32_t slotKeyPosition{};
 		bool showHand{};
 		std::int32_t handPosition{};
+		bool showEquipped{};
+		std::int32_t equippedPosition{};
 		bool showSlotEmpty{};
 		bool showControlsHint{};
 		std::int32_t controlsHintX{};
@@ -190,6 +195,7 @@ namespace Orbit::Config
 		static constexpr float kMaxAnimationSpeed = 2.0f;
 		static constexpr auto kLastSlotKeyPosition = static_cast<std::int32_t>(SlotTextPosition::kBottomRight);
 		static constexpr auto kLastHandPosition = static_cast<std::int32_t>(SlotTextPosition::kNextToName);
+		static constexpr auto kLastEquippedPosition = static_cast<std::int32_t>(SlotTextPosition::kNextToName);
 		void Clamp(const Settings &a_valueDefault);
 		void CopyDisplay(const Settings &a_from);
 		void CopyPages(const Settings &a_from);

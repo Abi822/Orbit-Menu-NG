@@ -47,7 +47,7 @@ namespace Orbit::UI::OrbitMenu
 			colors.slotHighlightBorder = a_settings.showSlotHighlightBorder ? FromArgb(a_settings.slotHighlightBorderColor, 1.0f) : colors.slotBorder;
 			colors.slotEquippedRing = a_settings.showSlotEquippedRing ? FromArgb(a_settings.slotEquippedRingColor, 1.0f) : colors.slotInnerRing;
 		}
-		else
+		else if (a_settings.showHighlightColor)
 		{
 			const ImVec4 highlight = FromArgb(a_settings.highlightColor, 1.0f);
 			const ImVec4 tint = Mix(Grey(highlight), highlight, 0.5f);
@@ -66,6 +66,7 @@ namespace Orbit::UI::OrbitMenu
 		colors.slotEmpty = FromArgb(a_settings.slotEmptyColor, 1.0f);
 		colors.slotKey = FromArgb(a_settings.slotKeyColor, 1.0f);
 		colors.hand = FromArgb(a_settings.handColor, 1.0f);
+		colors.equipped = FromArgb(a_settings.equippedColor, 1.0f);
 		colors.description = FromArgb(a_settings.itemDescriptionColor, 1.0f);
 		colors.descriptionBright = Shade(colors.description, kBrighter, 1.0f);
 		colors.descriptionDim = Shade(colors.description, kDimmer, 1.0f);

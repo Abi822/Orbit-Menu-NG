@@ -26,6 +26,7 @@ namespace Orbit::UI::OrbitMenu
 		TextLine status;
 		TextLine key;
 		TextLine hand;
+		TextLine equipped;
 	};
 
 	class Content
