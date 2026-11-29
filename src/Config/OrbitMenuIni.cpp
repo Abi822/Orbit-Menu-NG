@@ -102,6 +102,7 @@ namespace Orbit::Config
 			a_visit(kDisplay, "iItemDescriptionTitleTextSize", a_settings.itemDescriptionTitleTextSize);
 			a_visit(kDisplay, "iItemDescriptionTextSize", a_settings.itemDescriptionTextSize);
 			a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
+			a_visit(kDisplay, "bShowSlotName", a_settings.showSlotName);
 			a_visit(kDisplay, "bShowSlotKeys", a_settings.showSlotKeys);
 			a_visit(kDisplay, "bShowSlotKeysOnController", a_settings.showSlotKeysOnController);
 			a_visit(kDisplay, "iSlotDistance", a_settings.slotDistance);

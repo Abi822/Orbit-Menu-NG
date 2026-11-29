@@ -127,9 +127,12 @@ namespace Orbit::UI::OrbitMenu
 
 			auto &text = _text[i];
 			text.title.clear();
-			for (auto &line : a_text.Wrap(nameSize, view.title, nameSize * kTitleWidthRatio, kTitleLines))
+			if (a_settings.showSlotName)
 			{
-				text.title.push_back(Measure(a_text, std::move(line)));
+				for (auto &line : a_text.Wrap(nameSize, view.title, nameSize * kTitleWidthRatio, kTitleLines))
+				{
+					text.title.push_back(Measure(a_text, std::move(line)));
+				}
 			}
 			text.status = view.state == Core::SlotState::kMissing ? Measure(a_text, view.status) : TextLine{};
 			const auto hand = a_settings.showHand ? HandLabel(view.heldIn) : std::string_view{};

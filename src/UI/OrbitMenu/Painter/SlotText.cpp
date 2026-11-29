@@ -107,8 +107,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const
 	{
-		const auto &title = _scene.content.Text(a_slot).title;
-		if (a_line.text.empty() || title.empty())
+		if (a_line.text.empty())
 		{
 			return;
 		}
@@ -117,9 +116,11 @@ namespace Orbit::UI::OrbitMenu
 		ImVec2 at;
 		if (position == Config::SlotTextPosition::kNextToName)
 		{
+			const auto &title = _scene.content.Text(a_slot).title;
 			const float nameSize = TextPx(_scene.settings.slotNameTextSize);
 			const ImVec2 name = NameAt(a_slot);
-			at = {name.x + title.front().Width(nameSize) * 0.5f + Px(4.0f), name.y + (nameSize - a_size) * 0.5f};
+			const float left = title.empty() ? -a_line.Width(a_size) * 0.5f : title.front().Width(nameSize) * 0.5f + Px(4.0f);
+			at = {name.x + left, name.y + (nameSize - a_size) * 0.5f};
 		}
 		else
 		{

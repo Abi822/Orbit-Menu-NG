@@ -163,6 +163,7 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Slot"));
+			Check("Show Slot Name##orbit", _settings.showSlotName);
 			Check("Show Slot Key##orbit", _settings.showSlotKeys);
 			Check("Show Slot Key if a controller is detected##orbit", _settings.showSlotKeysOnController);
 			Check("Show Hand##orbit", _settings.showHand);

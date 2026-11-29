@@ -127,6 +127,7 @@ namespace Orbit::Config
 		itemDescriptionTitleTextSize = a_from.itemDescriptionTitleTextSize;
 		itemDescriptionTextSize = a_from.itemDescriptionTextSize;
 		controlsHintTextSize = a_from.controlsHintTextSize;
+		showSlotName = a_from.showSlotName;
 		showSlotKeys = a_from.showSlotKeys;
 		showSlotKeysOnController = a_from.showSlotKeysOnController;
 		slotDistance = a_from.slotDistance;

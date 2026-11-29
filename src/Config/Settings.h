@@ -77,6 +77,7 @@ namespace Orbit::Config
 		std::int32_t itemDescriptionTitleTextSize{};
 		std::int32_t itemDescriptionTextSize{};
 		std::int32_t controlsHintTextSize{};
+		bool showSlotName{};
 		bool showSlotKeys{};
 		bool showSlotKeysOnController{};
 		std::int32_t slotDistance{};
