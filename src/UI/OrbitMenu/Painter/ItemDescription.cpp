@@ -9,10 +9,25 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawItemDescriptionBackground() const
 	{
+		float alpha = _alpha;
+		if (_scene.settings.showItemDescriptionBackgroundOnHighlight)
+		{
+			float highlighted = 0.0f;
+			for (const float hover : _scene.motion.hover)
+			{
+				highlighted += hover;
+			}
+			if (highlighted <= kHidden)
+			{
+				return;
+			}
+			alpha *= std::min(1.0f, highlighted);
+		}
+
 		if (const auto skin = _scene.skin.Find(Skins::Part::kItemDescriptionBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*skin, _layout.center, _layout.itemDescriptionBackgroundRadius * 2.0f, Graphics::PremultipliedColor(_alpha));
+			Image(*skin, _layout.center, _layout.itemDescriptionBackgroundRadius * 2.0f, Graphics::PremultipliedColor(alpha));
 			return;
 		}
 
@@ -35,16 +50,16 @@ namespace Orbit::UI::OrbitMenu
 				const float t = static_cast<float>(i % kEdgeSegments) / static_cast<float>(kEdgeSegments);
 				fill[i] = outer[edge] + (outer[next(edge)] - outer[edge]) * t;
 			}
-			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(fill.size()), Color(_colors.itemDescriptionFill, _alpha));
+			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(fill.size()), Color(_colors.itemDescriptionFill, alpha));
 		}
 		else
 		{
-			_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), Color(_colors.itemDescriptionFill, _alpha));
+			_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), Color(_colors.itemDescriptionFill, alpha));
 		}
 		for (std::size_t i = 0; i < kSlots; ++i)
 		{
-			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionBorder, _alpha), std::max(1.0f, Px(1.5f)));
-			Line(inner[i], inner[next(i)], Color(_colors.itemDescriptionInnerBorder, _alpha), std::max(1.0f, Px(1.0f)));
+			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
+			Line(inner[i], inner[next(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
 		}
 
 		const auto &motion = _scene.motion;

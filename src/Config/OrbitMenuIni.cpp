@@ -101,6 +101,7 @@ namespace Orbit::Config
 			a_visit(kDisplay, "bShowBackground", a_settings.showBackground);
 			a_visit(kDisplay, "bShowSlotBackground", a_settings.showSlotBackground);
 			a_visit(kDisplay, "bShowItemDescriptionBackground", a_settings.showItemDescriptionBackground);
+			a_visit(kDisplay, "bShowItemDescriptionBackgroundOnHighlight", a_settings.showItemDescriptionBackgroundOnHighlight);
 			a_visit(kDisplay, "iItemDescriptionBackgroundSize", a_settings.itemDescriptionBackgroundSize);
 			a_visit(kDisplay, "iSlotKeyPosition", a_settings.slotKeyPosition);
 			a_visit(kDisplay, "bShowHand", a_settings.showHand);

@@ -69,6 +69,7 @@ namespace Orbit::Config
 		bool showBackground{};
 		bool showSlotBackground{};
 		bool showItemDescriptionBackground{};
+		bool showItemDescriptionBackgroundOnHighlight{};
 		std::int32_t itemDescriptionBackgroundSize{};
 		std::int32_t slotKeyPosition{};
 		bool showHand{};

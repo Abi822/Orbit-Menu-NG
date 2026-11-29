@@ -117,6 +117,7 @@ namespace Orbit::Config
 		showBackground = a_from.showBackground;
 		showSlotBackground = a_from.showSlotBackground;
 		showItemDescriptionBackground = a_from.showItemDescriptionBackground;
+		showItemDescriptionBackgroundOnHighlight = a_from.showItemDescriptionBackgroundOnHighlight;
 		itemDescriptionBackgroundSize = a_from.itemDescriptionBackgroundSize;
 		slotKeyPosition = a_from.slotKeyPosition;
 		showHand = a_from.showHand;

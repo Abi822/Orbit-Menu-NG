@@ -171,6 +171,7 @@ namespace Orbit::Config::SettingsMenu
 			Check("Show Item Description##orbit", _settings.showItemDescription);
 			Check("Show Item Icon Description##orbit", _settings.showItemIconDescription);
 			Check("Show Item Description Background##orbit", _settings.showItemDescriptionBackground);
+			Check("Show Item Description Background Only Highlighted##orbit", _settings.showItemDescriptionBackgroundOnHighlight);
 			Color("Item Description Background Colour##orbit", _settings.itemDescriptionBackgroundColor);
 			Number("Item Description Background Size##orbit", _settings.itemDescriptionBackgroundSize, Settings::kMinItemDescriptionBackgroundSize, Settings::kMaxItemDescriptionBackgroundSize, 2);
 			Number("Item Icon Description Size##orbit", _settings.itemIconDescriptionSize, Settings::kMinItemIconDescriptionSize, Settings::kMaxItemIconDescriptionSize);
