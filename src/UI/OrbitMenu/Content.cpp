@@ -10,6 +10,7 @@ namespace Orbit::UI::OrbitMenu
 	namespace
 	{
 		constexpr std::size_t kTitleLines = 2;
+		constexpr std::size_t kKeyLength = 3;
 		constexpr auto kSeparator = "   |   ";
 
 		IconRequest IconFor(const Core::SlotView &a_view, const Skins::Skin &a_skin)
@@ -45,6 +46,25 @@ namespace Orbit::UI::OrbitMenu
 			default:
 				return {};
 			}
+		}
+
+		std::string ShortKeyName(std::string a_name)
+		{
+			const auto name = SKSE::stl::utf8_to_utf16(a_name).value_or(std::wstring{});
+			if (name.size() <= kKeyLength)
+			{
+				return a_name;
+			}
+			std::wstring letters;
+			for (std::size_t i = 0; i < name.size(); ++i)
+			{
+				if (name[i] != L' ' && (i == 0 || name[i - 1] == L' '))
+				{
+					letters += name[i];
+				}
+			}
+			const auto &text = letters.size() > 1 ? letters : name;
+			return SKSE::stl::utf16_to_utf8(text.substr(0, kKeyLength)).value_or(std::string{});
 		}
 	}
 
@@ -174,12 +194,7 @@ namespace Orbit::UI::OrbitMenu
 				_text[i].key = {};
 				continue;
 			}
-			auto label = Input::KeyName(key);
-			if (label.size() > 3)
-			{
-				label = std::to_string(i + 1);
-			}
-			_text[i].key = Measure(a_text, std::move(label));
+			_text[i].key = Measure(a_text, ShortKeyName(Input::KeyName(key)));
 		}
 	}
 
