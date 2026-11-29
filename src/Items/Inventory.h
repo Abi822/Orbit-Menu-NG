@@ -27,6 +27,7 @@ namespace Orbit::Items
 		bool Knows(RE::TESForm &a_magic) const;
 
 	private:
+		bool CarriesNamed(RE::TESBoundObject &a_object, std::string_view a_name) const;
 		RE::TESObjectREFR::InventoryItemMap::mapped_type Entry(RE::TESBoundObject &a_object) const;
 		RE::PlayerCharacter &_player;
 	};

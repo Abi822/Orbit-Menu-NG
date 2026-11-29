@@ -20,17 +20,23 @@ namespace Orbit::Items
 
 	bool Inventory::IsInHand(const RE::TESForm &a_item, std::string_view a_name, bool a_leftHand) const
 	{
-		if (HeldItem(a_leftHand) != &a_item)
+		auto *held = HeldItem(a_leftHand);
+		if (held != &a_item)
 		{
 			return false;
 		}
-		if (a_item.Is(RE::FormType::Spell))
+		if (held->Is(RE::FormType::Spell))
 		{
 			return true;
 		}
 		auto *entry = _player.GetEquippedEntryData(a_leftHand);
 		const char *name = entry ? entry->GetDisplayName() : nullptr;
-		return !name || a_name == name;
+		if (!name || a_name == name)
+		{
+			return true;
+		}
+		auto *object = held->As<RE::TESBoundObject>();
+		return object && !CarriesNamed(*object, a_name);
 	}
 
 	bool Inventory::IsEquipped(const RE::TESForm &a_item, std::string_view a_name) const
@@ -179,6 +185,29 @@ namespace Orbit::Items
 			}
 		}
 		return std::nullopt;
+	}
+
+	bool Inventory::CarriesNamed(RE::TESBoundObject &a_object, std::string_view a_name) const
+	{
+		const auto [total, entry] = Entry(a_object);
+		std::int32_t countInLists = 0;
+		if (entry && entry->extraLists)
+		{
+			for (auto *list : *entry->extraLists)
+			{
+				if (!list)
+				{
+					continue;
+				}
+				countInLists += list->GetCount();
+				const char *listName = list->GetDisplayName(&a_object);
+				if (listName && a_name == listName)
+				{
+					return true;
+				}
+			}
+		}
+		return total > countInLists && a_name == a_object.GetName();
 	}
 
 	RE::TESObjectREFR::InventoryItemMap::mapped_type Inventory::Entry(RE::TESBoundObject &a_object) const
