@@ -1,4 +1,5 @@
 #include "Input/KeyBinds.h"
+#include "Translation/Translation.h"
 
 namespace Orbit::Input
 {
@@ -25,7 +26,7 @@ namespace Orbit::Input
 	{
 		if (a_keybind == kKeyBindNone)
 		{
-			return "Not bound";
+			return Translation::Translate("Not bound");
 		}
 		auto name = InputMap::GetKeyName(a_keybind);
 		return name.empty() ? std::format("Key {}", a_keybind) : name;

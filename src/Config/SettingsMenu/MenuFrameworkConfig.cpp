@@ -190,11 +190,14 @@ namespace Orbit::Config::SettingsMenu
 			NewLine();
 			SeparatorText(Translation::Translate("Item Description"));
 			Check("Show Last Equipped Item##orbit", _settings.showLastEquippedItem);
-			Check("Show Last Equipped Item Background##orbit", _settings.showLastEquippedItemBackground);
 			Check("Show Item Description##orbit", _settings.showItemDescription);
 			Check("Show Item Icon Description##orbit", _settings.showItemIconDescription);
 			Check("Show Item Description Background##orbit", _settings.showItemDescriptionBackground);
 			Check("Show Item Description Background Only Highlighted##orbit", _settings.showItemDescriptionBackgroundOnHighlight);
+			if (_settings.showLastEquippedItem && _settings.showItemDescriptionBackground && _settings.showItemDescriptionBackgroundOnHighlight)
+			{
+				Check("Show Last Equipped Item Background##orbit", _settings.showLastEquippedItemBackground);
+			}
 			Color("Item Description Background Colour##orbit", _settings.itemDescriptionBackgroundColor);
 			Number("Item Description Background Size##orbit", _settings.itemDescriptionBackgroundSize, Settings::kMinItemDescriptionBackgroundSize, Settings::kMaxItemDescriptionBackgroundSize, 2);
 			Number("Item Icon Description Size##orbit", _settings.itemIconDescriptionSize, Settings::kMinItemIconDescriptionSize, Settings::kMaxItemIconDescriptionSize);

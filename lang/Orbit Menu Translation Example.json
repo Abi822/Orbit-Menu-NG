@@ -170,6 +170,7 @@
     "Controller: {}": "Controller: {}",
     "Click, then press the new controller button.": "Click, then press the new controller button.",
     "Click, then press the new keyboard or mouse button.": "Click, then press the new keyboard or mouse button.",
+    "Not bound": "Not bound",
     "Unbind": "Unbind",
     "Could not write the settings file - see OrbitMenu.log.": "Could not write the settings file - see OrbitMenu.log."
 }
