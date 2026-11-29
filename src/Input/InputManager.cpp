@@ -41,6 +41,11 @@ namespace Orbit::Input
 			return 0;
 		}
 
+		bool UsesCombo(const Config::Settings &a_settings)
+		{
+			return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
+		}
+
 		Core::PointerLimits MouseLimits(float a_deadzone, float a_sensitivity)
 		{
 			Core::PointerLimits limits;
@@ -63,6 +68,18 @@ namespace Orbit::Input
 	{
 		std::scoped_lock lock{_lock};
 		_enabled = true;
+	}
+
+	OrbitSnapshot InputManager::GetSnapshot() const
+	{
+		std::scoped_lock lock{_lock};
+		return {.open = _state.IsOpen(),
+				.hoveredSlot = _state.HoveredSlot(),
+				.openCount = _state.OpenCount(),
+				.closeCount = _closeCount,
+				.lastCloseChoseSlot = _lastCloseChoseSlot,
+				.gamepad = _openedWithGamepad,
+				.assign = _assignMode};
 	}
 
 	bool InputManager::ProcessEvent(RE::InputEvent *a_event)
@@ -145,14 +162,14 @@ namespace Orbit::Input
 		return _settings;
 	}
 
-	bool InputManager::ProcessCaptureEvent(RE::InputEvent *a_event)
+	bool InputManager::RunSlotAction(const SlotAction &a_action) const
 	{
-		if (!a_event)
+		if (a_action.assign)
 		{
-			return false;
+			return Items::Assignment::AssignHighlighted(a_action.slot);
 		}
-		std::scoped_lock lock{_lock};
-		return _capture.active && HandleCapture(*a_event);
+		Items::EquipController::Get().EquipSlot(a_action.slot, a_action.hand);
+		return true;
 	}
 
 	void InputManager::HandleButton(RE::ButtonEvent &a_button, const Config::Settings &a_settings, Result &a_result)
@@ -163,164 +180,171 @@ namespace Orbit::Input
 			return;
 		}
 
-		const bool down = a_button.IsDown();
-		const bool up = a_button.IsUp();
-		auto &pressBlocked = _pressBlocked[*code];
-		if (down)
+		const Press press{*code, a_button.IsDown(), a_button.IsUp()};
+		if (press.down)
 		{
-			if (_capturedPress && _capturedPress->code == *code && Clock::now() - _capturedPress->at < kCapturedPressWindow)
+			if (_capturedPress && _capturedPress->code == press.code && Clock::now() - _capturedPress->at < kCapturedPressWindow)
 			{
 				_capturedPress.reset();
-				pressBlocked = true;
-				a_result.block = true;
+				BlockPressLocked(press, a_result);
 				return;
 			}
-			pressBlocked = false;
+			_pressBlocked[press.code] = false;
 		}
-
-		const bool gamepad = IsGamepadBind(*code);
-		const bool combo = a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
-		if (*code == a_settings.gamepadActivationKey)
+		if (press.code == a_settings.gamepadActivationKey)
 		{
 			_activationHeld = a_button.IsPressed();
 		}
-		if (combo && *code == a_settings.gamepadActivationModifierKey && down && !_state.IsOpen() && _activationHeld)
-		{
-			if (const bool assign = Game::IsInItemMenu(); !IsBlockedLocked(assign))
-			{
-				OpenLocked(true, assign);
-				pressBlocked = true;
-				a_result.block = true;
-				return;
-			}
-		}
-		if (*code == a_settings.activationKey || *code == a_settings.gamepadActivationKey)
-		{
-			if (down)
-			{
-				if (!_state.IsOpen())
-				{
-					if (const bool assign = Game::IsInItemMenu(); !(gamepad && combo) && !IsBlockedLocked(assign))
-					{
-						OpenLocked(gamepad, assign);
-						pressBlocked = true;
-						a_result.block = true;
-						return;
-					}
-				}
-				else
-				{
-					if (a_settings.toggleOrbitMenu)
-					{
-						a_result.slotAction = ReleaseLocked(a_settings);
-					}
-					pressBlocked = true;
-					a_result.block = true;
-					return;
-				}
-			}
-			else if (up)
-			{
-				const bool wasPressBlocked = std::exchange(pressBlocked, false);
-				if (_state.IsOpen() && !a_settings.toggleOrbitMenu)
-				{
-					a_result.slotAction = ReleaseLocked(a_settings);
-				}
-				a_result.block = wasPressBlocked;
-				return;
-			}
-			else
-			{
-				a_result.block = pressBlocked || _state.IsOpen();
-				return;
-			}
-		}
 
-		const bool leftHandKey = *code == a_settings.leftHandKey || *code == a_settings.gamepadLeftHandKey;
-		if (_state.IsOpen() && (leftHandKey || *code == a_settings.rightHandKey || *code == a_settings.gamepadRightHandKey))
+		if (HandleActivationCombo(press, a_settings, a_result) || HandleActivationKey(press, a_settings, a_result) ||
+			HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
 		{
-			const std::uint8_t button = leftHandKey ? kClickLeft : kClickRight;
-			if (down)
-			{
-				_clicks |= button;
-				pressBlocked = true;
-				a_result.block = true;
-				return;
-			}
-			if (up && (_clicks & button) != 0)
-			{
-				const Hand hand = _clicks == (kClickLeft | kClickRight) ? Hand::kBoth : (button == kClickLeft ? Hand::kRight : Hand::kLeft);
-				_clicks = 0;
-				pressBlocked = false;
-				a_result.block = true;
-				if (const auto slot = _state.Choose())
-				{
-					a_result.slotAction = SlotAction{*slot, hand, _assignMode};
-				}
-				return;
-			}
-		}
-
-		if (pressBlocked && !down)
-		{
-			if (up)
-			{
-				pressBlocked = false;
-			}
-			a_result.block = true;
 			return;
 		}
-
-		const auto keySlot = SlotOfKey(a_settings, *code);
-		if (!_state.IsOpen())
+		if (_state.IsOpen())
 		{
-			if (down && !_capture.active && keySlot)
+			HandleMenuKey(press, a_settings, a_result);
+		}
+		else
+		{
+			HandleAssignKey(press, a_settings, a_result);
+		}
+	}
+
+	bool InputManager::HandleActivationCombo(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		if (!UsesCombo(a_settings) || a_press.code != a_settings.gamepadActivationModifierKey || !a_press.down || _state.IsOpen() || !_activationHeld)
+		{
+			return false;
+		}
+		return TryOpenLocked(a_press, true, a_result);
+	}
+
+	bool InputManager::HandleActivationKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		if (a_press.code != a_settings.activationKey && a_press.code != a_settings.gamepadActivationKey)
+		{
+			return false;
+		}
+		if (a_press.down && !_state.IsOpen())
+		{
+			const bool gamepad = IsGamepadBind(a_press.code);
+			return !(gamepad && UsesCombo(a_settings)) && TryOpenLocked(a_press, gamepad, a_result);
+		}
+		if (a_press.down)
+		{
+			if (a_settings.toggleOrbitMenu)
 			{
-				a_result.slotAction = SlotAction{*keySlot, Hand::kDefault, true};
+				a_result.slotAction = ReleaseLocked(a_settings);
 			}
-			return;
+			BlockPressLocked(a_press, a_result);
+			return true;
 		}
-
-		if (keySlot)
+		if (a_press.up)
 		{
-			if (down)
+			a_result.block = std::exchange(_pressBlocked[a_press.code], false);
+			if (_state.IsOpen() && !a_settings.toggleOrbitMenu)
 			{
-				_state.Select(*keySlot);
-				pressBlocked = true;
-				a_result.block = true;
+				a_result.slotAction = ReleaseLocked(a_settings);
 			}
-			return;
+			return true;
 		}
+		a_result.block = _pressBlocked[a_press.code] || _state.IsOpen();
+		return true;
+	}
 
-		if (const int step = PageStep(a_settings, *code); step != 0)
+	bool InputManager::HandleHandKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		const bool left = a_press.code == a_settings.leftHandKey || a_press.code == a_settings.gamepadLeftHandKey;
+		const bool right = a_press.code == a_settings.rightHandKey || a_press.code == a_settings.gamepadRightHandKey;
+		if (!_state.IsOpen() || (!left && !right))
 		{
-			if (down)
-			{
-				pressBlocked = true;
-				a_result.block = true;
-				a_result.pageStep = step;
-			}
-			return;
+			return false;
 		}
-
-		if (!_assignMode && (*code == a_settings.swapHandsKey || *code == a_settings.gamepadSwapHandsKey) && down)
+		const std::uint8_t button = left ? kClickLeft : kClickRight;
+		if (a_press.down)
 		{
-			pressBlocked = true;
-			a_result.block = true;
-			a_result.swapHands = true;
+			_clicks |= button;
+			BlockPressLocked(a_press, a_result);
+			return true;
+		}
+		if (!a_press.up || (_clicks & button) == 0)
+		{
+			return false;
+		}
+		const Hand hand = _clicks == (kClickLeft | kClickRight) ? Hand::kBoth : (button == kClickLeft ? Hand::kRight : Hand::kLeft);
+		_clicks = 0;
+		_pressBlocked[a_press.code] = false;
+		a_result.block = true;
+		if (const auto slot = _state.Choose())
+		{
+			a_result.slotAction = SlotAction{*slot, hand, _assignMode};
+		}
+		return true;
+	}
+
+	bool InputManager::HandleBlockedPress(const Press &a_press, Result &a_result)
+	{
+		auto &pressBlocked = _pressBlocked[a_press.code];
+		if (!pressBlocked || a_press.down)
+		{
+			return false;
+		}
+		if (a_press.up)
+		{
+			pressBlocked = false;
+		}
+		a_result.block = true;
+		return true;
+	}
+
+	void InputManager::HandleMenuKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		if (!a_press.down)
+		{
 			return;
 		}
-
+		if (const auto slot = SlotOfKey(a_settings, a_press.code))
+		{
+			_state.Select(*slot);
+			BlockPressLocked(a_press, a_result);
+			return;
+		}
+		if (const int step = PageStep(a_settings, a_press.code); step != 0)
+		{
+			a_result.pageStep = step;
+			BlockPressLocked(a_press, a_result);
+			return;
+		}
 		// Stop every other button in inventory so that nothing gets equipped or unequipped by accident.
 		if (_assignMode)
 		{
-			if (down)
-			{
-				pressBlocked = true;
-				a_result.block = true;
-			}
+			BlockPressLocked(a_press, a_result);
 			return;
 		}
+		if (a_press.code == a_settings.swapHandsKey || a_press.code == a_settings.gamepadSwapHandsKey)
+		{
+			a_result.swapHands = true;
+			BlockPressLocked(a_press, a_result);
+		}
+	}
+
+	void InputManager::HandleAssignKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result) const
+	{
+		if (!a_press.down || _capture.active)
+		{
+			return;
+		}
+		if (const auto slot = SlotOfKey(a_settings, a_press.code))
+		{
+			a_result.slotAction = SlotAction{*slot, Hand::kDefault, true};
+		}
+	}
+
+	void InputManager::BlockPressLocked(const Press &a_press, Result &a_result)
+	{
+		_pressBlocked[a_press.code] = true;
+		a_result.block = true;
 	}
 
 	bool InputManager::HandleMouseMove(const RE::MouseMoveEvent &a_move, float a_sensitivity, float a_deadzone)
@@ -358,84 +382,21 @@ namespace Orbit::Input
 		}
 	}
 
-	bool InputManager::HandleCapture(RE::InputEvent &a_event)
-	{
-		auto *button = a_event.AsButtonEvent();
-		if (!button || !button->IsDown())
-		{
-			return false;
-		}
-
-		const auto code = ToKeyBind(*button);
-		if (!code)
-		{
-			return false;
-		}
-
-		if (IsGamepadBind(*code) != _capture.binding.gamepad)
-		{
-			return false;
-		}
-
-		_capturedPress = CapturedPress{*code, Clock::now()};
-		_pressBlocked[*code] = true;
-		_capture.active = false;
-		_capture.result = CapturedKey{_capture.binding.id, *code};
-		logger::info("InputManager: Key captured: {} ({})", *code, KeyName(*code));
-		return true;
-	}
-
-	void InputManager::ForceClose()
-	{
-		std::scoped_lock lock{_lock};
-		_activationHeld = false;
-		CloseLocked(false);
-	}
-
-	OrbitSnapshot InputManager::GetSnapshot() const
-	{
-		std::scoped_lock lock{_lock};
-		return {.open = _state.IsOpen(),
-				.hoveredSlot = _state.HoveredSlot(),
-				.openCount = _state.OpenCount(),
-				.closeCount = _closeCount,
-				.lastCloseChoseSlot = _lastCloseChoseSlot,
-				.gamepad = _openedWithGamepad,
-				.assign = _assignMode};
-	}
-
-	void InputManager::BeginKeyCapture(KeyBinding a_binding)
-	{
-		std::scoped_lock lock{_lock};
-		_capture = {};
-		_capture.active = true;
-		_capture.binding = a_binding;
-	}
-
-	void InputManager::CancelKeyCapture()
-	{
-		std::scoped_lock lock{_lock};
-		if (_capture.active)
-		{
-			_capture = {};
-		}
-	}
-
-	std::optional<KeyBinding> InputManager::CapturingBinding() const
-	{
-		std::scoped_lock lock{_lock};
-		return _capture.active ? std::optional{_capture.binding} : std::nullopt;
-	}
-
-	std::optional<CapturedKey> InputManager::TakeCapturedKey()
-	{
-		std::scoped_lock lock{_lock};
-		return std::exchange(_capture.result, std::nullopt);
-	}
-
 	bool InputManager::IsBlockedLocked(bool a_assign) const
 	{
 		return !(a_assign ? Game::IsInItemMenu() : Game::IsInGameplay()) || Integration::MenuFramework::IsBlockingWindowOpen();
+	}
+
+	bool InputManager::TryOpenLocked(const Press &a_press, bool a_gamepad, Result &a_result)
+	{
+		const bool assign = Game::IsInItemMenu();
+		if (IsBlockedLocked(assign))
+		{
+			return false;
+		}
+		OpenLocked(a_gamepad, assign);
+		BlockPressLocked(a_press, a_result);
+		return true;
 	}
 
 	void InputManager::OpenLocked(bool a_gamepad, bool a_assign)
@@ -471,13 +432,76 @@ namespace Orbit::Input
 		return std::nullopt;
 	}
 
-	bool InputManager::RunSlotAction(const SlotAction &a_action) const
+	void InputManager::ForceClose()
 	{
-		if (a_action.assign)
+		std::scoped_lock lock{_lock};
+		_activationHeld = false;
+		CloseLocked(false);
+	}
+
+	bool InputManager::ProcessCaptureEvent(RE::InputEvent *a_event)
+	{
+		if (!a_event)
 		{
-			return Items::Assignment::AssignHighlighted(a_action.slot);
+			return false;
 		}
-		Items::EquipController::Get().EquipSlot(a_action.slot, a_action.hand);
+		std::scoped_lock lock{_lock};
+		return _capture.active && HandleCapture(*a_event);
+	}
+
+	bool InputManager::HandleCapture(RE::InputEvent &a_event)
+	{
+		auto *button = a_event.AsButtonEvent();
+		if (!button || !button->IsDown())
+		{
+			return false;
+		}
+
+		const auto code = ToKeyBind(*button);
+		if (!code)
+		{
+			return false;
+		}
+
+		if (IsGamepadBind(*code) != _capture.binding.gamepad)
+		{
+			return false;
+		}
+
+		_capturedPress = CapturedPress{*code, Clock::now()};
+		_pressBlocked[*code] = true;
+		_capture.active = false;
+		_capture.result = CapturedKey{_capture.binding.id, *code};
+		logger::info("InputManager: Key captured: {} ({})", *code, KeyName(*code));
 		return true;
+	}
+
+	void InputManager::BeginKeyCapture(KeyBinding a_binding)
+	{
+		std::scoped_lock lock{_lock};
+		_capture = {};
+		_capture.active = true;
+		_capture.binding = a_binding;
+	}
+
+	void InputManager::CancelKeyCapture()
+	{
+		std::scoped_lock lock{_lock};
+		if (_capture.active)
+		{
+			_capture = {};
+		}
+	}
+
+	std::optional<KeyBinding> InputManager::CapturingBinding() const
+	{
+		std::scoped_lock lock{_lock};
+		return _capture.active ? std::optional{_capture.binding} : std::nullopt;
+	}
+
+	std::optional<CapturedKey> InputManager::TakeCapturedKey()
+	{
+		std::scoped_lock lock{_lock};
+		return std::exchange(_capture.result, std::nullopt);
 	}
 }
