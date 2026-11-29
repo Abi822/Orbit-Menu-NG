@@ -160,7 +160,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinTextSize = 8;
 		static constexpr std::int32_t kMaxTextSize = 32;
 		static constexpr std::int32_t kMinNumberOfPages = 2;
-		static constexpr std::int32_t kMaxNumberOfPages = 10;
+		static constexpr std::int32_t kMaxNumberOfPages = 15;
 		static constexpr std::int32_t kMaxPageIndicatorRotation = 360;
 		static constexpr std::int32_t kMaxPageIndicatorSpacing = 100;
 		static constexpr std::int32_t kMinPageIndicatorSize = 4;
