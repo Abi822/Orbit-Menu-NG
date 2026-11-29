@@ -87,10 +87,6 @@ namespace Orbit::UI::OrbitMenu
 			_skinGeneration = a_skin.Generation();
 			LayoutSlots(text, a_settings, a_skin);
 		}
-		if (viewsChanged)
-		{
-			_lastEquippedSlot = Items::EquipController::Get().LastEquippedSlot();
-		}
 		if (settingsChanged || modeChanged || fontChanged)
 		{
 			_gamepad = a_input.gamepad;
@@ -124,6 +120,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_seenSlotChanges = slotChanges;
 		_seenEquipChanges = equipChanges;
+		_lastEquippedSlot = Items::EquipController::Get().LastEquippedSlot();
 
 		auto views = Items::SlotViewBuilder::DescribeAll(a_settings);
 		if (views == _views)

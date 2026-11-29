@@ -13,6 +13,7 @@ namespace Orbit::Items
 		void SwapHands();
 		std::uint32_t ChangeCount() const { return _changes; }
 		int LastEquippedSlot() const;
+		void Revert();
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESEquipEvent *a_event, RE::BSTEventSource<RE::TESEquipEvent> *a_source) override;
 
 	private:

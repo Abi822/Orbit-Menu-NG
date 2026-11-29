@@ -1,4 +1,5 @@
 #include "Items/Serialization.h"
+#include "Items/EquipController.h"
 #include "Items/ItemKind.h"
 #include "Items/Pages.h"
 #include "Items/SlotStore.h"
@@ -186,6 +187,7 @@ namespace Orbit::Items::Serialization
 		{
 			SlotStore::Get().ReplaceAll({});
 			Pages::Get().Revert();
+			EquipController::Get().Revert();
 		}
 	}
 

@@ -470,6 +470,13 @@ namespace Orbit::Items
 		return _lastEquippedPage == Pages::Get().Current() ? _lastEquippedSlot : -1;
 	}
 
+	void EquipController::Revert()
+	{
+		std::scoped_lock lock{_lock};
+		_lastEquippedPage = -1;
+		_lastEquippedSlot = -1;
+	}
+
 	void EquipController::SwapHands()
 	{
 		if (auto equipper = Equipper::Create())
