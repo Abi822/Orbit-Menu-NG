@@ -135,10 +135,25 @@ namespace Orbit::Config::SettingsMenu
 			Number("X##orbit_position_x", _settings.positionX, Settings::kMinPosition, Settings::kMaxPosition, 10);
 			Number("Y##orbit_position_y", _settings.positionY, Settings::kMinPosition, Settings::kMaxPosition, 10);
 			Number("Curve##orbit_curve", _settings.curve, Settings::kMinCurve, Settings::kMaxCurve, 5);
-			Color("Background Colour##orbit", _settings.backgroundColor);
-			Color("Highlight Colour##orbit", _settings.highlightColor);
 			Slider("Animation Speed##orbit", _settings.animationSpeed, Settings::kMinAnimationSpeed, Settings::kMaxAnimationSpeed, "%.2f",
 				   "0 to turn off animations.");
+			Color("Background Colour##orbit", _settings.backgroundColor);
+			if (_settings.advancedHighlightColors)
+			{
+				Color("Highlighted Slot Border Colour##orbit", _settings.showSlotHighlightBorder, _settings.slotHighlightBorderColor);
+				Color("Equipped Slot Ring Colour##orbit", _settings.showSlotEquippedRing, _settings.slotEquippedRingColor);
+				Color("Slot Border Colour##orbit", _settings.showSlotBorder, _settings.slotBorderColor);
+				Color("Slot Inner Ring Colour##orbit", _settings.showSlotInnerRing, _settings.slotInnerRingColor);
+				Color("Slot Key Border Colour##orbit", _settings.showSlotKeyBorder, _settings.slotKeyBorderColor);
+				Color("Item Description Highlight Colour##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
+				Color("Item Description Border Colour##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
+				Color("Item Description Inner Border Colour##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
+			}
+			else
+			{
+				Color("Highlight Colour##orbit", _settings.highlightColor);
+			}
+			Check("Advanced Highlight Colours##orbit", _settings.advancedHighlightColors);
 			Check("Show Background##orbit", _settings.showBackground);
 			Check("Show the Controls Hint##orbit", _settings.showControlsHint);
 

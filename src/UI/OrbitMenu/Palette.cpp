@@ -28,18 +28,38 @@ namespace Orbit::UI::OrbitMenu
 	Palette Palette::Make(const Config::Settings &a_settings)
 	{
 		Palette colors;
-		colors.highlight = FromArgb(a_settings.highlightColor, 1.0f);
 		colors.slotGlow = FromArgb(a_settings.slotGlowColor, 1.0f);
 		colors.pointer = FromArgb(a_settings.pointerColor, 1.0f);
 		colors.itemDescriptionFill = FromArgb(a_settings.itemDescriptionBackgroundColor, 1.0f);
 		colors.slotFill = FromArgb(a_settings.slotColor, 0.92f);
 		colors.slotKeyBackground = FromArgb(a_settings.slotKeyBackgroundColor, 0.95f);
 		colors.background = FromArgb(a_settings.backgroundColor, 1.0f);
-		const ImVec4 tint = Mix(Grey(colors.highlight), colors.highlight, 0.5f);
-		colors.slotBorder = Shade(tint, 0.64f, 0.85f);
-		colors.slotInnerRing = Shade(tint, 1.0f, 0.07f);
-		colors.itemDescriptionBorder = Shade(tint, 0.86f, 0.55f);
-		colors.itemDescriptionInnerBorder = Shade(tint, 1.0f, 0.10f);
+		if (a_settings.advancedHighlightColors)
+		{
+			const auto shown = [](bool a_show, std::uint32_t a_argb)
+			{ return FromArgb(a_argb, a_show ? 1.0f : 0.0f); };
+			colors.slotBorder = shown(a_settings.showSlotBorder, a_settings.slotBorderColor);
+			colors.slotInnerRing = shown(a_settings.showSlotInnerRing, a_settings.slotInnerRingColor);
+			colors.slotKeyBorder = shown(a_settings.showSlotKeyBorder, a_settings.slotKeyBorderColor);
+			colors.itemDescriptionHighlight = shown(a_settings.showItemDescriptionHighlight, a_settings.itemDescriptionHighlightColor);
+			colors.itemDescriptionBorder = shown(a_settings.showItemDescriptionBorder, a_settings.itemDescriptionBorderColor);
+			colors.itemDescriptionInnerBorder = shown(a_settings.showItemDescriptionInnerBorder, a_settings.itemDescriptionInnerBorderColor);
+			colors.slotHighlightBorder = a_settings.showSlotHighlightBorder ? FromArgb(a_settings.slotHighlightBorderColor, 1.0f) : colors.slotBorder;
+			colors.slotEquippedRing = a_settings.showSlotEquippedRing ? FromArgb(a_settings.slotEquippedRingColor, 1.0f) : colors.slotInnerRing;
+		}
+		else
+		{
+			const ImVec4 highlight = FromArgb(a_settings.highlightColor, 1.0f);
+			const ImVec4 tint = Mix(Grey(highlight), highlight, 0.5f);
+			colors.slotHighlightBorder = highlight;
+			colors.slotEquippedRing = Fade(highlight, 0.5f);
+			colors.slotBorder = Shade(tint, 0.64f, 0.85f);
+			colors.slotInnerRing = Shade(tint, 1.0f, 0.07f);
+			colors.slotKeyBorder = colors.slotBorder;
+			colors.itemDescriptionHighlight = highlight;
+			colors.itemDescriptionBorder = Shade(tint, 0.86f, 0.55f);
+			colors.itemDescriptionInnerBorder = Shade(tint, 1.0f, 0.10f);
+		}
 		colors.slotName = FromArgb(a_settings.slotNameColor, 1.0f);
 		colors.slotNameHovered = Shade(colors.slotName, kBrighter, 1.0f);
 		colors.slotNameDim = Shade(colors.slotName, kDimmer, 1.0f);

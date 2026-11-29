@@ -20,6 +20,7 @@ namespace Orbit::Config::SettingsMenu
 		void Number(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, std::int32_t a_step = 1, const char *a_tooltip = nullptr);
 		void Check(const char *a_label, bool &a_value, const char *a_tooltip = nullptr);
 		void Color(const char *a_label, std::uint32_t &a_argb);
+		void Color(const char *a_label, bool &a_show, std::uint32_t &a_argb);
 		bool _save = false;
 	};
 }

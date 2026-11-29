@@ -63,12 +63,18 @@ namespace Orbit::UI::OrbitMenu
 		}
 		for (std::size_t i = 0; i < kSlots; ++i)
 		{
-			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
-			Line(inner[i], inner[next(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
+			if (_colors.itemDescriptionBorder.w > 0.0f)
+			{
+				Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
+			}
+			if (_colors.itemDescriptionInnerBorder.w > 0.0f)
+			{
+				Line(inner[i], inner[next(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
+			}
 		}
 
 		const auto &motion = _scene.motion;
-		if (_strength <= kHidden || !motion.pointerValid)
+		if (_strength <= kHidden || !motion.pointerValid || _colors.itemDescriptionHighlight.w <= 0.0f)
 		{
 			return;
 		}
@@ -80,8 +86,8 @@ namespace Orbit::UI::OrbitMenu
 			{
 				continue;
 			}
-			Line(outer[i], outer[next(i)], Color(_colors.highlight, 0.18f * strength * _alpha), Px(9.0f));
-			Line(outer[i], outer[next(i)], Color(_colors.highlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
+			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
+			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
 		}
 	}
 

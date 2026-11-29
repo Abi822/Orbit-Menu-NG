@@ -81,7 +81,8 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawSlotKeys() const
 	{
-		if (const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground))
+		const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground);
+		if (image)
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
 			ForEachSlotKey([&](const SlotKey &a_key)
@@ -90,9 +91,12 @@ namespace Orbit::UI::OrbitMenu
 		else
 		{
 			ForEachSlotKey([&](const SlotKey &a_key)
-						   {
-				_drawList.AddCircleFilled(a_key.at, a_key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
-				_drawList.AddCircle(a_key.at, a_key.size, Color(_colors.slotBorder, a_key.alpha * _alpha), kSlotKeySegments, std::max(1.0f, Px(1.0f))); });
+						   { _drawList.AddCircleFilled(a_key.at, a_key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments); });
+		}
+		if (_colors.slotKeyBorder.w > 0.0f && (!image || _highlightOverSkins))
+		{
+			ForEachSlotKey([&](const SlotKey &a_key)
+						   { _drawList.AddCircle(a_key.at, a_key.size, Color(_colors.slotKeyBorder, a_key.alpha * _alpha), kSlotKeySegments, std::max(1.0f, Px(1.0f))); });
 		}
 		ForEachSlotKey([&](const SlotKey &a_key)
 					   { TextCentered(a_key.size, a_key.at, a_key.color, a_key.text); });

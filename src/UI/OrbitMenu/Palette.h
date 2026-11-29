@@ -7,14 +7,17 @@ namespace Orbit::UI::OrbitMenu
 {
 	struct Palette
 	{
-		ImVec4 highlight;
 		ImVec4 slotGlow;
 		ImVec4 pointer;
 		ImVec4 slotFill;
 		ImVec4 slotKeyBackground;
 		ImVec4 background;
+		ImVec4 slotHighlightBorder;
+		ImVec4 slotEquippedRing;
 		ImVec4 slotBorder;
 		ImVec4 slotInnerRing;
+		ImVec4 slotKeyBorder;
+		ImVec4 itemDescriptionHighlight;
 		ImVec4 itemDescriptionBorder;
 		ImVec4 itemDescriptionInnerBorder;
 		ImVec4 slotName;

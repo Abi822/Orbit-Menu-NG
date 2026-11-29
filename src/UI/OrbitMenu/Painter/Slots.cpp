@@ -37,10 +37,14 @@ namespace Orbit::UI::OrbitMenu
 		const bool equipped = _scene.content.View(a_slot).state == Core::SlotState::kEquipped;
 
 		_drawList.AddCircleFilled(center, radius, Color(_colors.slotFill, _alpha), kCircleSegments);
-		_drawList.AddCircle(center, radius - Px(kSlotInnerRingInset), Color(equipped ? _colors.highlight : _colors.slotInnerRing, (equipped ? 0.5f : 1.0f) * _alpha),
-							kCircleSegments, std::max(1.0f, Px(1.0f)));
-		_drawList.AddCircle(center, radius, Color(Mix(_colors.slotBorder, _colors.highlight, hover), SlotAlpha(a_slot) * _alpha), kCircleSegments,
-							std::max(1.0f, Px(2.0f + hover)));
+		if (const ImVec4 ring = equipped ? _colors.slotEquippedRing : _colors.slotInnerRing; ring.w > 0.0f)
+		{
+			_drawList.AddCircle(center, radius - Px(kSlotInnerRingInset), Color(ring, _alpha), kCircleSegments, std::max(1.0f, Px(1.0f)));
+		}
+		if (const ImVec4 border = Mix(_colors.slotBorder, _colors.slotHighlightBorder, hover); border.w > 0.0f)
+		{
+			_drawList.AddCircle(center, radius, Color(border, SlotAlpha(a_slot) * _alpha), kCircleSegments, std::max(1.0f, Px(2.0f + hover)));
+		}
 	}
 
 	void Painter::DrawSkinSlot(int a_slot) const

@@ -106,4 +106,13 @@ namespace Orbit::Config::SettingsMenu
 		}
 		_save |= ImGuiMCP::IsItemDeactivatedAfterEdit();
 	}
+
+	void MenuFrameworkBase::Color(const char *a_label, bool &a_show, std::uint32_t &a_argb)
+	{
+		ImGuiMCP::PushID(a_label);
+		Check("##show", a_show, "Turn off to disable");
+		ImGuiMCP::PopID();
+		ImGuiMCP::SameLine();
+		Color(a_label, a_argb);
+	}
 }
