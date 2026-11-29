@@ -54,6 +54,7 @@ namespace Orbit::UI::OrbitMenu
 		void Image(const Graphics::CachedImage &a_image, ImVec2 a_center, float a_size, ImU32 a_color) const;
 		void RotatedImage(const Graphics::CachedImage &a_image, ImVec2 a_center, ImVec2 a_up, ImVec2 a_right, ImU32 a_color) const;
 		void DrawBackdrop() const;
+		float ItemDescriptionBackgroundAlpha() const;
 		void DrawItemDescriptionBackground() const;
 		void DrawItemDescriptionIcon() const;
 		void DrawItemDescription() const;
@@ -81,5 +82,6 @@ namespace Orbit::UI::OrbitMenu
 		float _strength;
 		int _descriptionSlot;
 		float _descriptionStrength;
+		bool _hasLastEquipped;
 	};
 }

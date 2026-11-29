@@ -7,23 +7,28 @@ namespace Orbit::UI::OrbitMenu
 		constexpr std::size_t kSlots = static_cast<std::size_t>(Core::kSlotCount);
 	}
 
+	float Painter::ItemDescriptionBackgroundAlpha() const
+	{
+		const auto &settings = _scene.settings;
+		if (!settings.showItemDescriptionBackgroundOnHighlight || (settings.showLastEquippedItemBackground && _hasLastEquipped))
+		{
+			return _alpha;
+		}
+		float highlighted = 0.0f;
+		for (const float hover : _scene.motion.hover)
+		{
+			highlighted += hover;
+		}
+		return _alpha * std::min(1.0f, highlighted);
+	}
+
 	void Painter::DrawItemDescriptionBackground() const
 	{
-		float alpha = _alpha;
-		if (_scene.settings.showItemDescriptionBackgroundOnHighlight)
+		const float alpha = ItemDescriptionBackgroundAlpha();
+		if (alpha <= kHidden)
 		{
-			float highlighted = 0.0f;
-			for (const float hover : _scene.motion.hover)
-			{
-				highlighted += hover;
-			}
-			if (highlighted <= kHidden)
-			{
-				return;
-			}
-			alpha *= std::min(1.0f, highlighted);
+			return;
 		}
-
 		if (const auto skin = _scene.skin.Find(Skins::Part::kItemDescriptionBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};

@@ -80,6 +80,7 @@ namespace Orbit::Config
 		std::int32_t controlsHintY{};
 		bool showItemDescription{};
 		bool showLastEquippedItem{};
+		bool showLastEquippedItemBackground{};
 		bool showItemIconDescription{};
 		std::int32_t itemIconDescriptionSize{};
 		bool staticItemDescription{};

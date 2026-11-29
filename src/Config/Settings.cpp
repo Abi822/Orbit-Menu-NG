@@ -128,6 +128,7 @@ namespace Orbit::Config
 		controlsHintY = a_from.controlsHintY;
 		showItemDescription = a_from.showItemDescription;
 		showLastEquippedItem = a_from.showLastEquippedItem;
+		showLastEquippedItemBackground = a_from.showLastEquippedItemBackground;
 		showItemIconDescription = a_from.showItemIconDescription;
 		itemIconDescriptionSize = a_from.itemIconDescriptionSize;
 		staticItemDescription = a_from.staticItemDescription;

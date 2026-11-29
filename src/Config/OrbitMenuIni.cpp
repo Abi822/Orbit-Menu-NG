@@ -112,6 +112,7 @@ namespace Orbit::Config
 			a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
 			a_visit(kDisplay, "bShowItemDescription", a_settings.showItemDescription);
 			a_visit(kDisplay, "bShowLastEquippedItem", a_settings.showLastEquippedItem);
+			a_visit(kDisplay, "bShowLastEquippedItemBackground", a_settings.showLastEquippedItemBackground);
 			a_visit(kDisplay, "bShowItemIconDescription", a_settings.showItemIconDescription);
 			a_visit(kDisplay, "iItemIconDescriptionSize", a_settings.itemIconDescriptionSize);
 			a_visit(kDisplay, "bStaticItemDescription", a_settings.staticItemDescription);
