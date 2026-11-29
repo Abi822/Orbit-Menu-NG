@@ -470,7 +470,7 @@ namespace Orbit::Items
 		return _lastEquippedPage == Pages::Get().Current() ? _lastEquippedSlot : -1;
 	}
 
-	void EquipController::Revert()
+	void EquipController::Revert() // Forgets the Show Last Equipped Item after next save load, permanently not stuck to the last equipped item
 	{
 		std::scoped_lock lock{_lock};
 		_lastEquippedPage = -1;
