@@ -5,6 +5,11 @@ namespace Orbit::UI::OrbitMenu
 	namespace
 	{
 		constexpr std::size_t kSlots = static_cast<std::size_t>(Core::kSlotCount);
+
+		std::size_t NextSlot(std::size_t a_slot)
+		{
+			return (a_slot + 1) % kSlots;
+		}
 	}
 
 	float Painter::ItemDescriptionBackgroundAlpha() const
@@ -43,8 +48,6 @@ namespace Orbit::UI::OrbitMenu
 			outer[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius);
 			inner[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius - Px(9.0f));
 		}
-		const auto next = [](std::size_t a_index)
-		{ return (a_index + 1) % kSlots; };
 
 		if (_curve.Active())
 		{
@@ -53,7 +56,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				const std::size_t edge = i / kEdgeSegments;
 				const float t = static_cast<float>(i % kEdgeSegments) / static_cast<float>(kEdgeSegments);
-				fill[i] = outer[edge] + (outer[next(edge)] - outer[edge]) * t;
+				fill[i] = outer[edge] + (outer[NextSlot(edge)] - outer[edge]) * t;
 			}
 			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(fill.size()), Color(_colors.itemDescriptionFill, alpha));
 		}
@@ -65,14 +68,18 @@ namespace Orbit::UI::OrbitMenu
 		{
 			if (_colors.itemDescriptionBorder.w > 0.0f)
 			{
-				Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
+				Line(outer[i], outer[NextSlot(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
 			}
 			if (_colors.itemDescriptionInnerBorder.w > 0.0f)
 			{
-				Line(inner[i], inner[next(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
+				Line(inner[i], inner[NextSlot(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
 			}
 		}
+		DrawItemDescriptionHighlight(outer);
+	}
 
+	void Painter::DrawItemDescriptionHighlight(const Core::PerSlot<ImVec2> &a_outer) const
+	{
 		const auto &motion = _scene.motion;
 		if (_strength <= kHidden || !motion.pointerValid || _colors.itemDescriptionHighlight.w <= 0.0f)
 		{
@@ -86,8 +93,8 @@ namespace Orbit::UI::OrbitMenu
 			{
 				continue;
 			}
-			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
-			Line(outer[i], outer[next(i)], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
+			Line(a_outer[i], a_outer[NextSlot(i)], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
+			Line(a_outer[i], a_outer[NextSlot(i)], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
 		}
 	}
 

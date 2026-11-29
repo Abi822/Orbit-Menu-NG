@@ -55,6 +55,7 @@ namespace Orbit::UI::OrbitMenu
 		void DrawBackdrop() const;
 		float ItemDescriptionBackgroundAlpha() const;
 		void DrawItemDescriptionBackground() const;
+		void DrawItemDescriptionHighlight(const Core::PerSlot<ImVec2> &a_outer) const;
 		void DrawItemDescriptionIcon() const;
 		void DrawItemDescription() const;
 		void DrawPointer() const;
