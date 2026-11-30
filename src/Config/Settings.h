@@ -32,7 +32,7 @@ namespace Orbit::Config
 		std::uint32_t gamepadLeftHandKey{};
 		std::uint32_t gamepadRightHandKey{};
 		std::uint32_t gamepadSwapHandsKey{};
-		Core::PerSlot<std::uint32_t> slotKeys{}
+		Core::PerSlot<std::uint32_t> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};
 		std::uint32_t nextPageKey{};

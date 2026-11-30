@@ -34,6 +34,15 @@ namespace Orbit::Items::Icons
 			return a_form.GetFormID() & 0x00FFFFFF;
 		}
 
+		Slot MainPart(const RE::TESObjectARMO &a_armor)
+		{
+			if (BaseId(a_armor) == kVampireLordArmor)
+			{
+				return Slot::kBody;
+			}
+			return static_cast<Slot>(MainPartOf(a_armor.GetSlotMask().underlying()));
+		}
+
 		std::string_view WeaponLabel(const RE::TESObjectWEAP &a_weapon)
 		{
 			const auto base = BaseId(a_weapon);
@@ -68,89 +77,6 @@ namespace Orbit::Items::Icons
 				return "weapon_crossbow";
 			default:
 				return "default_weapon";
-			}
-		}
-
-		std::string_view WeaponSubType(const RE::TESObjectWEAP &a_weapon)
-		{
-			const auto base = BaseId(a_weapon);
-			if (std::ranges::find(kPickaxes, base) != kPickaxes.end())
-			{
-				return "Pickaxe";
-			}
-			if (std::ranges::find(kWoodAxes, base) != kWoodAxes.end())
-			{
-				return "WoodAxe";
-			}
-
-			switch (a_weapon.GetWeaponType())
-			{
-			case RE::WEAPON_TYPE::kOneHandSword:
-				return "Sword";
-			case RE::WEAPON_TYPE::kOneHandDagger:
-				return "Dagger";
-			case RE::WEAPON_TYPE::kOneHandAxe:
-				return "WarAxe";
-			case RE::WEAPON_TYPE::kOneHandMace:
-				return "Mace";
-			case RE::WEAPON_TYPE::kTwoHandSword:
-				return "Greatsword";
-			case RE::WEAPON_TYPE::kTwoHandAxe:
-				return a_weapon.HasKeywordString("WeapTypeWarhammer") ? "Warhammer" : "Battleaxe";
-			case RE::WEAPON_TYPE::kBow:
-				return "Bow";
-			case RE::WEAPON_TYPE::kStaff:
-				return "Staff";
-			case RE::WEAPON_TYPE::kCrossbow:
-				return "Crossbow";
-			default:
-				return "Melee";
-			}
-		}
-
-		Slot MainPart(const RE::TESObjectARMO &a_armor)
-		{
-			if (BaseId(a_armor) == kVampireLordArmor)
-			{
-				return Slot::kBody;
-			}
-			return static_cast<Slot>(MainPartOf(a_armor.GetSlotMask().underlying()));
-		}
-
-		std::string_view ArmorSubType(Slot a_part)
-		{
-			switch (a_part)
-			{
-			case Slot::kHead:
-				return "Head";
-			case Slot::kHair:
-				return "Hair";
-			case Slot::kLongHair:
-				return "LongHair";
-			case Slot::kBody:
-				return "Body";
-			case Slot::kForearms:
-				return "Forearms";
-			case Slot::kHands:
-				return "Hands";
-			case Slot::kShield:
-				return "Shield";
-			case Slot::kCalves:
-				return "Calves";
-			case Slot::kFeet:
-				return "Feet";
-			case Slot::kCirclet:
-				return "Circlet";
-			case Slot::kAmulet:
-				return "Amulet";
-			case Slot::kEars:
-				return "Ears";
-			case Slot::kRing:
-				return "Ring";
-			case Slot::kTail:
-				return "Tail";
-			default:
-				return {};
 			}
 		}
 
@@ -310,6 +236,115 @@ namespace Orbit::Items::Icons
 			}
 		}
 
+		SkyUIIcon DestructionIcon(const RE::SpellItem &a_spell)
+		{
+			switch (Resistance(a_spell))
+			{
+			case RE::ActorValue::kResistFire:
+				return {"magic_fire", 0xC73636};
+			case RE::ActorValue::kResistShock:
+				return {"magic_shock", 0xEAAB00};
+			case RE::ActorValue::kResistFrost:
+				return {"magic_frost", 0x1FFBFF};
+			default:
+				return {"default_destruction", std::nullopt};
+			}
+		}
+
+		SkyUIIcon SpellIcon(const RE::SpellItem &a_spell)
+		{
+			const auto *effect = CostliestEffect(a_spell);
+			switch (effect ? effect->GetMagickSkill() : RE::ActorValue::kNone)
+			{
+			case RE::ActorValue::kAlteration:
+				return {"default_alteration", std::nullopt};
+			case RE::ActorValue::kConjuration:
+				return {"default_conjuration", std::nullopt};
+			case RE::ActorValue::kDestruction:
+				return DestructionIcon(a_spell);
+			case RE::ActorValue::kIllusion:
+				return {"default_illusion", std::nullopt};
+			case RE::ActorValue::kRestoration:
+				return {"default_restoration", std::nullopt};
+			default:
+				return {"default_power", std::nullopt};
+			}
+		}
+
+		std::string_view WeaponSubType(const RE::TESObjectWEAP &a_weapon)
+		{
+			const auto base = BaseId(a_weapon);
+			if (std::ranges::find(kPickaxes, base) != kPickaxes.end())
+			{
+				return "Pickaxe";
+			}
+			if (std::ranges::find(kWoodAxes, base) != kWoodAxes.end())
+			{
+				return "WoodAxe";
+			}
+
+			switch (a_weapon.GetWeaponType())
+			{
+			case RE::WEAPON_TYPE::kOneHandSword:
+				return "Sword";
+			case RE::WEAPON_TYPE::kOneHandDagger:
+				return "Dagger";
+			case RE::WEAPON_TYPE::kOneHandAxe:
+				return "WarAxe";
+			case RE::WEAPON_TYPE::kOneHandMace:
+				return "Mace";
+			case RE::WEAPON_TYPE::kTwoHandSword:
+				return "Greatsword";
+			case RE::WEAPON_TYPE::kTwoHandAxe:
+				return a_weapon.HasKeywordString("WeapTypeWarhammer") ? "Warhammer" : "Battleaxe";
+			case RE::WEAPON_TYPE::kBow:
+				return "Bow";
+			case RE::WEAPON_TYPE::kStaff:
+				return "Staff";
+			case RE::WEAPON_TYPE::kCrossbow:
+				return "Crossbow";
+			default:
+				return "Melee";
+			}
+		}
+
+		std::string_view ArmorSubType(Slot a_part)
+		{
+			switch (a_part)
+			{
+			case Slot::kHead:
+				return "Head";
+			case Slot::kHair:
+				return "Hair";
+			case Slot::kLongHair:
+				return "LongHair";
+			case Slot::kBody:
+				return "Body";
+			case Slot::kForearms:
+				return "Forearms";
+			case Slot::kHands:
+				return "Hands";
+			case Slot::kShield:
+				return "Shield";
+			case Slot::kCalves:
+				return "Calves";
+			case Slot::kFeet:
+				return "Feet";
+			case Slot::kCirclet:
+				return "Circlet";
+			case Slot::kAmulet:
+				return "Amulet";
+			case Slot::kEars:
+				return "Ears";
+			case Slot::kRing:
+				return "Ring";
+			case Slot::kTail:
+				return "Tail";
+			default:
+				return {};
+			}
+		}
+
 		std::string_view PotionSubType(const RE::AlchemyItem &a_potion)
 		{
 			if (a_potion.data.flags.any(RE::AlchemyItem::AlchemyFlag::kFoodItem))
@@ -350,41 +385,6 @@ namespace Orbit::Items::Icons
 				return "FrostResist";
 			default:
 				return "Potion";
-			}
-		}
-
-		SkyUIIcon DestructionIcon(const RE::SpellItem &a_spell)
-		{
-			switch (Resistance(a_spell))
-			{
-			case RE::ActorValue::kResistFire:
-				return {"magic_fire", 0xC73636};
-			case RE::ActorValue::kResistShock:
-				return {"magic_shock", 0xEAAB00};
-			case RE::ActorValue::kResistFrost:
-				return {"magic_frost", 0x1FFBFF};
-			default:
-				return {"default_destruction", std::nullopt};
-			}
-		}
-
-		SkyUIIcon SpellIcon(const RE::SpellItem &a_spell)
-		{
-			const auto *effect = CostliestEffect(a_spell);
-			switch (effect ? effect->GetMagickSkill() : RE::ActorValue::kNone)
-			{
-			case RE::ActorValue::kAlteration:
-				return {"default_alteration", std::nullopt};
-			case RE::ActorValue::kConjuration:
-				return {"default_conjuration", std::nullopt};
-			case RE::ActorValue::kDestruction:
-				return DestructionIcon(a_spell);
-			case RE::ActorValue::kIllusion:
-				return {"default_illusion", std::nullopt};
-			case RE::ActorValue::kRestoration:
-				return {"default_restoration", std::nullopt};
-			default:
-				return {"default_power", std::nullopt};
 			}
 		}
 	}
