@@ -113,7 +113,7 @@ namespace Orbit::UI::OrbitMenu
 		switch (_scene.content.View(a_slot).state)
 		{
 		case Core::SlotState::kMissing:
-			return kNoneLeftAlpha;
+			return kMissingAlpha;
 		case Core::SlotState::kEmpty:
 			return 0.7f;
 		default:

@@ -118,7 +118,7 @@ namespace Orbit::UI::OrbitMenu
 				center = _layout.center + ImVec2{Px(static_cast<float>(settings.itemIconDescriptionX)), Px(static_cast<float>(settings.itemIconDescriptionY))};
 			}
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kNoneLeftAlpha : 1.0f) * _descriptionStrength * _alpha));
+			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kMissingAlpha : 1.0f) * _descriptionStrength * _alpha));
 		}
 	}
 

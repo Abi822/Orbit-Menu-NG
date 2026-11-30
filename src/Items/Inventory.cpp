@@ -3,6 +3,25 @@
 
 namespace Orbit::Items
 {
+	namespace
+	{
+		RE::ExtraDataList *FindWorn(const RE::InventoryEntryData &a_entry, RE::ExtraDataType a_worn)
+		{
+			if (!a_entry.extraLists)
+			{
+				return nullptr;
+			}
+			for (auto *list : *a_entry.extraLists)
+			{
+				if (list && list->HasType(a_worn))
+				{
+					return list;
+				}
+			}
+			return nullptr;
+		}
+	}
+
 	RE::TESForm *Inventory::HeldItem(bool a_leftHand) const
 	{
 		if (auto *item = _player.GetEquippedObject(a_leftHand))
@@ -34,13 +53,13 @@ namespace Orbit::Items
 		{
 			return false;
 		}
-		const char *heldName = HeldName(*object, a_leftHand);
+		const char *heldName = HeldCopyName(*object, a_leftHand);
 		if (!heldName)
 		{
 			return std::ranges::none_of(_slots, [&](const AssignedItem &a_slot)
 										{ return a_slot.formID == a_item.GetFormID() && a_slot.name != a_name; });
 		}
-		return a_name == heldName || (!CarriesNamed(*object, a_name) && !IsOnOtherSlot(a_item, heldName, a_name));
+		return a_name == heldName || (!CarriesCopyNamed(*object, a_name) && !IsOnOtherSlot(a_item, heldName, a_name));
 	}
 
 	bool Inventory::IsEquipped(const RE::TESForm &a_item, std::string_view a_name) const
@@ -101,37 +120,22 @@ namespace Orbit::Items
 		{
 			return nullptr;
 		}
-		const auto worn = a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn;
-		for (auto *list : *entry->extraLists)
+		if (auto *list = FindWorn(*entry, a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn))
 		{
-			if (list && list->HasType(worn))
-			{
-				return list;
-			}
+			return list;
 		}
 		return entry->extraLists->empty() ? nullptr : entry->extraLists->front();
 	}
 
 	RE::ExtraDataList *Inventory::WornExtraList(RE::TESBoundObject &a_object) const
 	{
-		const auto entry = Entry(a_object).second;
-		if (!entry || !entry->extraLists)
-		{
-			return nullptr;
-		}
-		for (auto *list : *entry->extraLists)
-		{
-			if (list && list->HasType(RE::ExtraDataType::kWorn))
-			{
-				return list;
-			}
-		}
-		return nullptr;
+		const auto entry = InventoryEntry(a_object).second;
+		return entry ? FindWorn(*entry, RE::ExtraDataType::kWorn) : nullptr;
 	}
 
 	std::optional<CarriedCopy> Inventory::FindCarriedCopy(RE::TESBoundObject &a_object, std::string_view a_name, const CarriedCopy *a_taken) const
 	{
-		const auto [total, entry] = Entry(a_object);
+		const auto [total, entry] = InventoryEntry(a_object);
 		if (total <= 0)
 		{
 			return std::nullopt;
@@ -141,9 +145,9 @@ namespace Orbit::Items
 		const bool inLeft = HeldItem(kLeftHand) == &a_object;
 		std::int32_t countInLists = 0;
 		std::int32_t usable = 0;
-		RE::ExtraDataList *firstFree = nullptr;
+		RE::ExtraDataList *anyFree = nullptr;
 		RE::ExtraDataList *namedFree = nullptr;
-		RE::ExtraDataList *firstHeld = nullptr;
+		RE::ExtraDataList *anyHeld = nullptr;
 		RE::ExtraDataList *namedHeld = nullptr;
 		if (entry && entry->extraLists)
 		{
@@ -165,11 +169,11 @@ namespace Orbit::Items
 					continue;
 				}
 				const bool held = (inRight && list->HasType(RE::ExtraDataType::kWorn)) || (inLeft && list->HasType(RE::ExtraDataType::kWornLeft));
-				auto &first = held ? firstHeld : firstFree;
+				auto &any = held ? anyHeld : anyFree;
 				auto &named = held ? namedHeld : namedFree;
-				if (!first)
+				if (!any)
 				{
-					first = list;
+					any = list;
 				}
 				if (!named && listName && a_name == listName)
 				{
@@ -178,12 +182,9 @@ namespace Orbit::Items
 			}
 		}
 
-		std::int32_t plain = 0;
-		if (!IsOnOtherSlot(a_object, a_object.GetName(), a_name))
-		{
-			usable += total - countInLists;
-			plain = total - countInLists - (a_taken && !a_taken->extraList ? 1 : 0);
-		}
+		std::int32_t plain = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
+		usable += plain;
+		plain -= a_taken && !a_taken->extraList ? 1 : 0;
 		if (namedFree)
 		{
 			return CarriedCopy{namedFree, usable};
@@ -192,7 +193,7 @@ namespace Orbit::Items
 		{
 			return CarriedCopy{nullptr, usable};
 		}
-		for (auto *list : {firstFree, namedHeld, firstHeld})
+		for (auto *list : {anyFree, namedHeld, anyHeld})
 		{
 			if (list)
 			{
@@ -202,34 +203,33 @@ namespace Orbit::Items
 		return std::nullopt;
 	}
 
-	const char *Inventory::HeldName(RE::TESBoundObject &a_object, bool a_leftHand) const
+	const char *Inventory::HeldCopyName(RE::TESBoundObject &a_object, bool a_leftHand) const
 	{
-		const auto entry = Entry(a_object).second;
-		if (entry && entry->extraLists)
+		if (const auto entry = InventoryEntry(a_object).second)
 		{
-			const bool leftOnly = a_object.Is(RE::FormType::Armor, RE::FormType::Light);
-			const auto worn = a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn;
-			for (auto *list : *entry->extraLists)
+			auto *list = FindWorn(*entry, a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn);
+			if (!list && a_object.Is(RE::FormType::Armor, RE::FormType::Light))
 			{
-				if (list && (list->HasType(worn) || (leftOnly && list->HasType(RE::ExtraDataType::kWorn))))
-				{
-					return list->GetDisplayName(&a_object);
-				}
+				list = FindWorn(*entry, RE::ExtraDataType::kWorn);
+			}
+			if (list)
+			{
+				return list->GetDisplayName(&a_object);
 			}
 		}
 		auto *equipped = _player.GetEquippedEntryData(a_leftHand);
 		return equipped ? equipped->GetDisplayName() : nullptr;
 	}
 
-	bool Inventory::IsOnOtherSlot(const RE::TESForm &a_item, std::string_view a_copyName, std::string_view a_name) const
+	bool Inventory::IsOnOtherSlot(const RE::TESForm &a_item, std::string_view a_copyName, std::string_view a_slotName) const
 	{
-		return a_copyName != a_name && std::ranges::any_of(_slots, [&](const AssignedItem &a_slot)
+		return a_copyName != a_slotName && std::ranges::any_of(_slots, [&](const AssignedItem &a_slot)
 														   { return a_slot.formID == a_item.GetFormID() && a_slot.name == a_copyName; });
 	}
 
-	bool Inventory::CarriesNamed(RE::TESBoundObject &a_object, std::string_view a_name) const
+	bool Inventory::CarriesCopyNamed(RE::TESBoundObject &a_object, std::string_view a_name) const
 	{
-		const auto [total, entry] = Entry(a_object);
+		const auto [total, entry] = InventoryEntry(a_object);
 		std::int32_t countInLists = 0;
 		if (entry && entry->extraLists)
 		{
@@ -250,7 +250,7 @@ namespace Orbit::Items
 		return total > countInLists && a_name == a_object.GetName();
 	}
 
-	RE::TESObjectREFR::InventoryItemMap::mapped_type Inventory::Entry(RE::TESBoundObject &a_object) const
+	RE::TESObjectREFR::InventoryItemMap::mapped_type Inventory::InventoryEntry(RE::TESBoundObject &a_object) const
 	{
 		auto inventory = _player.GetInventory([&a_object](RE::TESBoundObject &a_candidate)
 											  { return &a_candidate == &a_object; });

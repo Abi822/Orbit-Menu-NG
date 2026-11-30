@@ -193,7 +193,7 @@ namespace Orbit::Items
 						UnequipFromHand(a_object, kLeftHand);
 						return;
 					}
-					if (copy->total < 2)
+					if (copy->usable < 2)
 					{
 						if (!inRight)
 						{
@@ -352,12 +352,12 @@ namespace Orbit::Items
 					if (a_hand != Input::Hand::kDefault)
 					{
 						auto *worn = _inventory.WornExtraList(a_ammo);
-						const auto count = worn ? worn->GetCount() : copy->total;
+						const auto count = worn ? worn->GetCount() : copy->usable;
 						_equipManager.UnequipObject(&_player, &a_ammo, worn, static_cast<std::uint32_t>(count));
 					}
 					return;
 				}
-				const auto count = copy->extraList ? copy->extraList->GetCount() : copy->total;
+				const auto count = copy->extraList ? copy->extraList->GetCount() : copy->usable;
 				_equipManager.EquipObject(&_player, &a_ammo, copy->extraList, static_cast<std::uint32_t>(count));
 			}
 

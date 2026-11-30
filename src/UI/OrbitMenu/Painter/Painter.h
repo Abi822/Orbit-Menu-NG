@@ -40,7 +40,7 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr std::size_t kEdgeSegments = 8;
 		static constexpr float kSlotInnerRingInset = 6.0f;
 		static constexpr float kHidden = 0.01f;
-		static constexpr float kNoneLeftAlpha = 0.45f;
+		static constexpr float kMissingAlpha = 0.45f;
 		float Px(float a_base) const;
 		float TextPx(std::int32_t a_size) const;
 		float SlotRadius(int a_slot) const;

@@ -68,7 +68,7 @@ namespace Orbit::Items
 			extraList = copy->extraList;
 			if (counted)
 			{
-				count = copy->total;
+				count = copy->usable;
 			}
 		}
 		const auto state = _inventory.IsEquipped(a_form, a_name) ? Core::SlotState::kEquipped : Core::SlotState::kReady;
