@@ -59,13 +59,14 @@ namespace Orbit::Items
 		}
 		else
 		{
+			const bool counted = a_kind == ItemKind::kConsumable || a_kind == ItemKind::kAmmo || a_kind == ItemKind::kScroll || a_kind == ItemKind::kMisc;
 			const auto copy = _inventory.FindCarriedCopy(*a_form.As<RE::TESBoundObject>(), a_name);
 			if (!copy)
 			{
-				return Missing(a_name, Translation::Translate("None left"));
+				return Missing(a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
 			}
 			extraList = copy->extraList;
-			if (a_kind == ItemKind::kConsumable || a_kind == ItemKind::kAmmo || a_kind == ItemKind::kScroll || a_kind == ItemKind::kMisc)
+			if (counted)
 			{
 				count = copy->total;
 			}
