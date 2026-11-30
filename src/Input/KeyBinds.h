@@ -7,6 +7,13 @@ namespace Orbit::Input
 	inline constexpr std::uint32_t kMouseLeft = InputMap::kMacro_MouseButtonOffset;
 	inline constexpr std::uint32_t kMouseWheelUp = InputMap::kMacro_MouseWheelOffset;
 	inline constexpr std::uint32_t kMouseWheelDown = kMouseWheelUp + 1;
+	inline constexpr int kBindingActivation = -1;
+	inline constexpr int kBindingLeftHand = -2;
+	inline constexpr int kBindingRightHand = -3;
+	inline constexpr int kBindingSwapHands = -4;
+	inline constexpr int kBindingNextPage = -5;
+	inline constexpr int kBindingPreviousPage = -6;
+	inline constexpr int kBindingActivationModifier = -7;
 
 	constexpr bool IsKeyboardBind(std::uint32_t a_keybind)
 	{
@@ -25,13 +32,6 @@ namespace Orbit::Input
 
 	std::optional<std::uint32_t> ToKeyBind(const RE::ButtonEvent &a_event);
 	std::string KeyName(std::uint32_t a_keybind);
-	inline constexpr int kBindingActivation = -1;
-	inline constexpr int kBindingLeftHand = -2;
-	inline constexpr int kBindingRightHand = -3;
-	inline constexpr int kBindingSwapHands = -4;
-	inline constexpr int kBindingNextPage = -5;
-	inline constexpr int kBindingPreviousPage = -6;
-	inline constexpr int kBindingActivationModifier = -7;
 
 	struct KeyBinding
 	{
