@@ -279,8 +279,8 @@ namespace Orbit::Config::SettingsMenu
 			const auto count = _settings.numberOfPages;
 
 			SeparatorText(Translation::Translate("Pages"));
-			Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or deceased.");
-			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages, 1);
+			Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or decreased.");
+			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
 			KeyRow("Next Page:", Input::kBindingNextPage);
 			KeyRow("Previous Page:", Input::kBindingPreviousPage);
 
