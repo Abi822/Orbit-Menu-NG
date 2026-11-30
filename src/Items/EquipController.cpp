@@ -10,6 +10,8 @@ namespace Orbit::Items
 {
 	namespace
 	{
+		constexpr std::uint32_t kVoiceSource = 2;
+
 		const RE::BGSEquipSlot *HandSlot(bool a_left)
 		{
 			const auto *objects = RE::BGSDefaultObjectManager::GetSingleton();
@@ -34,8 +36,6 @@ namespace Orbit::Items
 			static REL::Relocation<func_t> func{RELOCATION_ID(37948, 38904)};
 			func(&a_equipManager, &a_actor, &a_shout);
 		}
-
-		constexpr std::uint32_t kVoiceSource = 2;
 
 		void UnequipPower(RE::ActorEquipManager &a_equipManager, RE::Actor &a_actor, RE::SpellItem &a_power)
 		{
@@ -79,7 +79,7 @@ namespace Orbit::Items
 				return Equipper{*player, *equipManager};
 			}
 
-			void Use(RE::TESForm &a_form, const AssignedItem &a_slot, Input::Hand a_hand)
+			void Use(RE::TESForm &a_form, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
 				switch (GetItemKind(&a_form))
 				{
@@ -87,24 +87,24 @@ namespace Orbit::Items
 				case ItemKind::kScroll:
 				case ItemKind::kShield:
 				case ItemKind::kTorch:
-					EquipHeld(*a_form.As<RE::TESBoundObject>(), a_slot, a_hand);
+					EquipHeld(*a_form.As<RE::TESBoundObject>(), a_assigned, a_hand);
 					break;
 				case ItemKind::kArmor:
-					EquipArmor(*a_form.As<RE::TESObjectARMO>(), a_slot, a_hand);
+					EquipArmor(*a_form.As<RE::TESObjectARMO>(), a_assigned, a_hand);
 					break;
 				case ItemKind::kSpell:
-					EquipSpell(*a_form.As<RE::SpellItem>(), a_slot, a_hand);
+					EquipSpell(*a_form.As<RE::SpellItem>(), a_assigned, a_hand);
 					break;
 				case ItemKind::kPower:
 				case ItemKind::kShout:
-					EquipPowerOrShout(a_form, a_slot, a_hand);
+					EquipPowerOrShout(a_form, a_assigned, a_hand);
 					break;
 				case ItemKind::kAmmo:
-					EquipAmmo(*a_form.As<RE::TESAmmo>(), a_slot, a_hand);
+					EquipAmmo(*a_form.As<RE::TESAmmo>(), a_assigned, a_hand);
 					break;
 				case ItemKind::kConsumable:
 				case ItemKind::kMisc:
-					Consume(*a_form.As<RE::TESBoundObject>(), a_slot);
+					UseItem(*a_form.As<RE::TESBoundObject>(), a_assigned);
 					break;
 				default:
 					break;
@@ -120,8 +120,8 @@ namespace Orbit::Items
 					return;
 				}
 
-				auto *rightList = right ? ListForMove(*right, kRightHand) : nullptr;
-				auto *leftList = left ? ListForMove(*left, kLeftHand) : nullptr;
+				auto *rightList = right ? ExtraListToMove(*right, kRightHand) : nullptr;
+				auto *leftList = left ? ExtraListToMove(*left, kLeftHand) : nullptr;
 				if (!left)
 				{
 					UnequipItemFromHand(*right, kRightHand);
@@ -148,17 +148,26 @@ namespace Orbit::Items
 			{
 			}
 
-			void EquipHeld(RE::TESBoundObject &a_object, const AssignedItem &a_slot, Input::Hand a_hand)
+			std::optional<CarriedCopy> FindCopy(RE::TESBoundObject &a_object, const AssignedItem &a_assigned) const
 			{
-				const auto copy = _inventory.FindCarriedCopy(a_object, a_slot.name);
+				const auto copy = _inventory.FindCarriedCopy(a_object, a_assigned.name);
 				if (!copy)
 				{
-					logger::info("Equip Controller: {} is not in inventory", a_slot.name);
+					logger::info("Equip Controller: {} is not in inventory", a_assigned.name);
+				}
+				return copy;
+			}
+
+			void EquipHeld(RE::TESBoundObject &a_object, const AssignedItem &a_assigned, Input::Hand a_hand)
+			{
+				const auto copy = FindCopy(a_object, a_assigned);
+				if (!copy)
+				{
 					return;
 				}
 
-				const bool inRight = _inventory.IsInHand(a_object, a_slot.name, kRightHand);
-				const bool inLeft = _inventory.IsInHand(a_object, a_slot.name, kLeftHand);
+				const bool inRight = _inventory.IsInHand(a_object, a_assigned.name, kRightHand);
+				const bool inLeft = _inventory.IsInHand(a_object, a_assigned.name, kLeftHand);
 				const auto equip = [&](const RE::BGSEquipSlot *a_where)
 				{ _equipManager.EquipObject(&_player, &a_object, copy->extraList, 1, a_where); };
 
@@ -189,8 +198,8 @@ namespace Orbit::Items
 				{
 					if (inRight && inLeft)
 					{
-						UnequipFromHand(a_object, kRightHand);
-						UnequipFromHand(a_object, kLeftHand);
+						UnequipObjectFromHand(a_object, kRightHand);
+						UnequipObjectFromHand(a_object, kLeftHand);
 						return;
 					}
 					if (copy->usable < 2)
@@ -201,7 +210,7 @@ namespace Orbit::Items
 						}
 						return;
 					}
-					const auto other = inRight ? copy : _inventory.FindCarriedCopy(a_object, a_slot.name, &*copy);
+					const auto other = inRight ? copy : _inventory.FindCarriedCopy(a_object, a_assigned.name, &*copy);
 					if (!inRight)
 					{
 						equip(HandSlot(kRightHand));
@@ -216,7 +225,7 @@ namespace Orbit::Items
 				const bool left = a_hand == Input::Hand::kLeft;
 				if (left ? inLeft : inRight)
 				{
-					UnequipFromHand(a_object, left);
+					UnequipObjectFromHand(a_object, left);
 				}
 				else
 				{
@@ -224,16 +233,16 @@ namespace Orbit::Items
 				}
 			}
 
-			void EquipSpell(RE::SpellItem &a_spell, const AssignedItem &a_slot, Input::Hand a_hand)
+			void EquipSpell(RE::SpellItem &a_spell, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
 				if (!_inventory.Knows(a_spell))
 				{
-					logger::info("Equip Controller: Player doesn't know {}", a_slot.name);
+					logger::info("Equip Controller: Player doesn't know {}", a_assigned.name);
 					return;
 				}
 
-				const bool inLeft = _inventory.IsInHand(a_spell, a_slot.name, kLeftHand);
-				const bool inRight = _inventory.IsInHand(a_spell, a_slot.name, kRightHand);
+				const bool inLeft = _inventory.IsInHand(a_spell, a_assigned.name, kLeftHand);
+				const bool inRight = _inventory.IsInHand(a_spell, a_assigned.name, kRightHand);
 				const auto equip = [&](bool a_left)
 				{ _equipManager.EquipSpell(&_player, &a_spell, HandSlot(a_left)); };
 
@@ -284,14 +293,14 @@ namespace Orbit::Items
 				}
 			}
 
-			void EquipPowerOrShout(RE::TESForm &a_form, const AssignedItem &a_slot, Input::Hand a_hand)
+			void EquipPowerOrShout(RE::TESForm &a_form, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
 				if (!_inventory.Knows(a_form))
 				{
-					logger::info("Equip Controller: Player doesn't know {}", a_slot.name);
+					logger::info("Equip Controller: Player doesn't know {}", a_assigned.name);
 					return;
 				}
-				const bool unequip = _inventory.IsEquipped(a_form, a_slot.name);
+				const bool unequip = _inventory.IsEquipped(a_form, a_assigned.name);
 				if (unequip && a_hand == Input::Hand::kDefault)
 				{
 					return;
@@ -320,7 +329,7 @@ namespace Orbit::Items
 				}
 			}
 
-			void EquipArmor(RE::TESObjectARMO &a_armor, const AssignedItem &a_slot, Input::Hand a_hand)
+			void EquipArmor(RE::TESObjectARMO &a_armor, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
 				if (auto *worn = _inventory.WornExtraList(a_armor))
 				{
@@ -330,24 +339,22 @@ namespace Orbit::Items
 					}
 					return;
 				}
-				const auto copy = _inventory.FindCarriedCopy(a_armor, a_slot.name);
+				const auto copy = FindCopy(a_armor, a_assigned);
 				if (!copy)
 				{
-					logger::info("Equip Controller: {} is not in inventory", a_slot.name);
 					return;
 				}
 				_equipManager.EquipObject(&_player, &a_armor, copy->extraList);
 			}
 
-			void EquipAmmo(RE::TESAmmo &a_ammo, const AssignedItem &a_slot, Input::Hand a_hand)
+			void EquipAmmo(RE::TESAmmo &a_ammo, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
-				const auto copy = _inventory.FindCarriedCopy(a_ammo, a_slot.name);
+				const auto copy = FindCopy(a_ammo, a_assigned);
 				if (!copy)
 				{
-					logger::info("Equip Controller: {} is not in inventory", a_slot.name);
 					return;
 				}
-				if (_inventory.IsEquipped(a_ammo, a_slot.name))
+				if (_inventory.IsEquipped(a_ammo, a_assigned.name))
 				{
 					if (a_hand != Input::Hand::kDefault)
 					{
@@ -361,19 +368,19 @@ namespace Orbit::Items
 				_equipManager.EquipObject(&_player, &a_ammo, copy->extraList, static_cast<std::uint32_t>(count));
 			}
 
-			void Consume(RE::TESBoundObject &a_item, const AssignedItem &a_slot)
+			void UseItem(RE::TESBoundObject &a_item, const AssignedItem &a_assigned)
 			{
-				const auto copy = _inventory.FindCarriedCopy(a_item, a_slot.name);
+				const auto copy = _inventory.FindCarriedCopy(a_item, a_assigned.name);
 				if (!copy)
 				{
-					logger::info("Equip Controller: Player has no {} left", a_slot.name);
+					logger::info("Equip Controller: Player has no {} left", a_assigned.name);
 					return;
 				}
 				const bool misc = a_item.Is(RE::FormType::Misc); //Checks Misc items, so they equip right away and their scripts run, for mods like Skyrim's Got Talent
 				_equipManager.EquipObject(&_player, &a_item, copy->extraList, 1, nullptr, !misc, misc);
 			}
 
-			void UnequipFromHand(RE::TESBoundObject &a_object, bool a_leftHand)
+			void UnequipObjectFromHand(RE::TESBoundObject &a_object, bool a_leftHand)
 			{
 				_equipManager.UnequipObject(&_player, &a_object, _inventory.HeldExtraList(a_leftHand), 1, HandSlot(a_leftHand));
 			}
@@ -390,7 +397,7 @@ namespace Orbit::Items
 				}
 			}
 
-			RE::ExtraDataList *ListForMove(const RE::TESForm &a_item, bool a_leftHand)
+			RE::ExtraDataList *ExtraListToMove(const RE::TESForm &a_item, bool a_leftHand)
 			{
 				auto *entry = _player.GetEquippedEntryData(a_leftHand);
 				const char *name = entry ? entry->GetDisplayName() : nullptr;
@@ -409,7 +416,7 @@ namespace Orbit::Items
 				}
 				else if (auto *object = a_item.As<RE::TESBoundObject>())
 				{
-					UnequipFromHand(*object, a_leftHand);
+					UnequipObjectFromHand(*object, a_leftHand);
 				}
 			}
 

@@ -14,14 +14,21 @@ namespace Orbit::UI::Skins
 		std::optional<Graphics::CachedImage> Find(Part a_part) const;
 
 	private:
+		struct Sizes
+		{
+			float pixelScale = 0.0f;
+			float slotKey = 0.0f;
+			float pointer = 0.0f;
+			float slot = 0.0f;
+			float itemDescriptionBackground = 0.0f;
+			float pageIndicator = 0.0f;
+			bool operator==(const Sizes &) const = default;
+		};
+
+		static float PartSize(Part a_part, const Sizes &a_sizes);
 		Graphics::GpuTexture _texture;
 		std::array<std::optional<Graphics::CachedImage>, kPartCount> _images{};
 		std::uint32_t _generation = 0;
-		float _pixelScale = 0.0f;
-		float _slotKeySize = 0.0f;
-		float _pointerSize = 0.0f;
-		float _slotSize = 0.0f;
-		float _itemDescriptionBackgroundSize = 0.0f;
-		float _pageIndicatorSize = 0.0f;
+		Sizes _sizes;
 	};
 }
