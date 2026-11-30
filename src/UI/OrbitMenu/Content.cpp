@@ -206,13 +206,6 @@ namespace Orbit::UI::OrbitMenu
 		_controlsHint = Measure(a_text, BuildControlsHint(keys));
 	}
 
-	TextLine Content::Measure(const Graphics::TextMeasure &a_text, std::string a_line)
-	{
-		constexpr float kReferenceSize = 32.0f;
-		const float width = a_text.Width(kReferenceSize, a_line);
-		return {std::move(a_line), width / kReferenceSize};
-	}
-
 	std::string Content::BuildControlsHint(const ControlsHintKeys &a_keys)
 	{
 		const bool equip = a_keys.releaseToEquip && !a_keys.assign;
@@ -245,5 +238,12 @@ namespace Orbit::UI::OrbitMenu
 			controlsHint += kSeparator + Translation::Translate("Swap hands: {}", Input::KeyName(a_keys.swap));
 		}
 		return controlsHint;
+	}
+
+	TextLine Content::Measure(const Graphics::TextMeasure &a_text, std::string a_line)
+	{
+		constexpr float kReferenceSize = 32.0f;
+		const float width = a_text.Width(kReferenceSize, a_line);
+		return {std::move(a_line), width / kReferenceSize};
 	}
 }

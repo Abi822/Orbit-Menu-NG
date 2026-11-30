@@ -65,8 +65,8 @@ namespace Orbit::UI::OrbitMenu
 		void LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		static std::string BuildControlsHint(const ControlsHintKeys &a_keys);
+		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		const ImFont *_font = nullptr;
 		bool _ready = false;
 		bool _gamepad = false;
