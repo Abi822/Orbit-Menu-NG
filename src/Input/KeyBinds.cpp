@@ -29,6 +29,6 @@ namespace Orbit::Input
 			return Translation::Translate("Not bound");
 		}
 		auto name = InputMap::GetKeyName(a_keybind);
-		return name.empty() ? std::format("Key {}", a_keybind) : name;
+		return name.empty() ? Translation::Translate("Key {}", a_keybind) : name;
 	}
 }

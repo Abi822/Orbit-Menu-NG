@@ -14,7 +14,6 @@ namespace Orbit::Config::SettingsMenu
 {
 	namespace
 	{
-		// Used by MenuFrameworkBase::BoundKey, which returns where a binding's key is stored in the settings
 		constexpr std::array kSlotTextPositions{"Top left", "Top middle", "Top right", "Bottom left", "Bottom middle", "Bottom right", "Next to name"};
 	}
 
@@ -280,8 +279,8 @@ namespace Orbit::Config::SettingsMenu
 			const auto count = _settings.numberOfPages;
 
 			SeparatorText(Translation::Translate("Pages"));
-			Check("Enable Pages##orbit", _settings.enablePages);
-			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
+			Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or deceased.");
+			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages, 1);
 			KeyRow("Next Page:", Input::kBindingNextPage);
 			KeyRow("Previous Page:", Input::kBindingPreviousPage);
 
@@ -312,6 +311,7 @@ namespace Orbit::Config::SettingsMenu
 				_settings.CopyPages(SettingsStore::Get().Defaults());
 				RequestSave();
 			}
+			Tooltip("Page 2 and beyond are not saved while Pages is off.");
 
 			if (_settings.enablePages != enabled || _settings.numberOfPages != count)
 			{
