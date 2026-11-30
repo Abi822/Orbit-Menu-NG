@@ -103,20 +103,6 @@ namespace Orbit::Items
 		return race && race->actorEffects && race->actorEffects->GetIndex(spell).has_value();
 	}
 
-	RE::ExtraDataList *Inventory::HeldExtraList(bool a_leftHand) const
-	{
-		auto *entry = _player.GetEquippedEntryData(a_leftHand);
-		if (!entry || !entry->extraLists)
-		{
-			return nullptr;
-		}
-		if (auto *list = FindWorn(*entry, a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn))
-		{
-			return list;
-		}
-		return entry->extraLists->empty() ? nullptr : entry->extraLists->front();
-	}
-
 	RE::ExtraDataList *Inventory::WornExtraList(RE::TESBoundObject &a_object, bool a_leftHand) const
 	{
 		const auto entry = InventoryEntry(a_object).second;
