@@ -34,13 +34,13 @@ namespace Orbit::Items::Icons
 			return a_form.GetFormID() & 0x00FFFFFF;
 		}
 
-		Slot MainPart(const RE::TESObjectARMO &a_armor)
+		Slot ArmorBodyPart(const RE::TESObjectARMO &a_armor)
 		{
 			if (BaseId(a_armor) == kVampireLordArmor)
 			{
 				return Slot::kBody;
 			}
-			return static_cast<Slot>(MainPartOf(a_armor.GetSlotMask().underlying()));
+			return static_cast<Slot>(BodyPartFromMask(a_armor.GetSlotMask().underlying()));
 		}
 
 		std::string_view WeaponLabel(const RE::TESObjectWEAP &a_weapon)
@@ -173,7 +173,7 @@ namespace Orbit::Items::Icons
 
 		SkyUIIcon ArmorIcon(const RE::TESObjectARMO &a_armor)
 		{
-			const auto part = MainPart(a_armor);
+			const auto part = ArmorBodyPart(a_armor);
 			const auto weight = WeightOf(a_armor, part);
 			std::uint32_t color = kArmorColor;
 			if (weight == Weight::kLight)
@@ -433,7 +433,7 @@ namespace Orbit::Items::Icons
 		case RE::FormType::Weapon:
 			return WeaponSubType(*a_form.As<RE::TESObjectWEAP>());
 		case RE::FormType::Armor:
-			return ArmorSubType(MainPart(*a_form.As<RE::TESObjectARMO>()));
+			return ArmorSubType(ArmorBodyPart(*a_form.As<RE::TESObjectARMO>()));
 		case RE::FormType::Ammo:
 			return a_form.As<RE::TESAmmo>()->GetRuntimeData().data.flags.none(RE::AMMO_DATA::Flag::kNonBolt) ? "Bolt" : "Arrow";
 		case RE::FormType::AlchemyItem:
@@ -443,7 +443,7 @@ namespace Orbit::Items::Icons
 		}
 	}
 
-	std::uint32_t MainPartOf(std::uint32_t a_slotMask)
+	std::uint32_t BodyPartFromMask(std::uint32_t a_slotMask)
 	{
 		for (const auto part : kPartOrder)
 		{

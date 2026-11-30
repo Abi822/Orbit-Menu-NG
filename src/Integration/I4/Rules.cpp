@@ -21,7 +21,7 @@ namespace Orbit::Integration::I4
 		case Type::kMainPart:
 		{
 			const auto part = static_cast<std::uint32_t>(std::get<double>(value));
-			return number && part != 0 && Items::Icons::MainPartOf(static_cast<std::uint32_t>(*number)) == part;
+			return number && part != 0 && Items::Icons::BodyPartFromMask(static_cast<std::uint32_t>(*number)) == part;
 		}
 		case Type::kAnyOf:
 			return std::ranges::any_of(parts, [&a_itemValue](const Condition &a_part)

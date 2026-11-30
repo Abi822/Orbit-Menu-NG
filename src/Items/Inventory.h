@@ -20,7 +20,7 @@ namespace Orbit::Items
 		explicit Inventory(RE::PlayerCharacter &a_player) : _player(a_player), _slots(SlotStore::Get().Snapshot()) {}
 		RE::TESForm *HeldItem(bool a_leftHand) const;
 		bool IsInHand(const RE::TESForm &a_item, std::string_view a_name, bool a_leftHand) const;
-		bool IsEquipped(const RE::TESForm &a_item, std::string_view a_name) const;
+		bool IsEquipped(RE::TESForm &a_item, std::string_view a_name) const;
 		Core::HeldIn HandsHolding(const RE::TESForm &a_item, std::string_view a_name) const;
 		bool Knows(RE::TESForm &a_magic) const;
 		RE::ExtraDataList *HeldExtraList(bool a_leftHand) const;
@@ -29,6 +29,8 @@ namespace Orbit::Items
 
 	private:
 		const char *HeldCopyName(RE::TESBoundObject &a_object, bool a_leftHand) const;
+		bool IsWornCopy(RE::TESBoundObject &a_object, std::string_view a_name) const;
+		bool IsSlotCopy(RE::TESBoundObject &a_object, const char *a_copyName, std::string_view a_name) const;
 		bool IsOnOtherSlot(const RE::TESForm &a_item, std::string_view a_copyName, std::string_view a_slotName) const;
 		bool CarriesCopyNamed(RE::TESBoundObject &a_object, std::string_view a_name) const;
 		RE::TESObjectREFR::InventoryItemMap::mapped_type InventoryEntry(RE::TESBoundObject &a_object) const;

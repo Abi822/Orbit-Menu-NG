@@ -49,32 +49,22 @@ namespace Orbit::Items
 			return true;
 		}
 		auto *object = held->As<RE::TESBoundObject>();
-		if (!object)
-		{
-			return false;
-		}
-		const char *heldName = HeldCopyName(*object, a_leftHand);
-		if (!heldName)
-		{
-			return std::ranges::none_of(_slots, [&](const AssignedItem &a_slot)
-										{ return a_slot.formID == a_item.GetFormID() && a_slot.name != a_name; });
-		}
-		return a_name == heldName || (!CarriesCopyNamed(*object, a_name) && !IsOnOtherSlot(a_item, heldName, a_name));
+		return object && IsSlotCopy(*object, HeldCopyName(*object, a_leftHand), a_name);
 	}
 
-	bool Inventory::IsEquipped(const RE::TESForm &a_item, std::string_view a_name) const
+	bool Inventory::IsEquipped(RE::TESForm &a_item, std::string_view a_name) const
 	{
-		if (a_item.IsAmmo())
+		if (auto *ammo = a_item.As<RE::TESAmmo>())
 		{
-			return _player.GetCurrentAmmo() == &a_item;
+			return _player.GetCurrentAmmo() == ammo && IsWornCopy(*ammo, a_name);
 		}
 		if (_player.GetActorRuntimeData().selectedPower == &a_item)
 		{
 			return true;
 		}
-		if (const auto *armor = a_item.As<RE::TESObjectARMO>(); armor && !armor->IsShield())
+		if (auto *armor = a_item.As<RE::TESObjectARMO>(); armor && !armor->IsShield())
 		{
-			return _player.GetWornArmor(armor->GetFormID()) != nullptr;
+			return _player.GetWornArmor(armor->GetFormID()) && IsWornCopy(*armor, a_name);
 		}
 		return IsInHand(a_item, a_name, kRightHand) || IsInHand(a_item, a_name, kLeftHand);
 	}
@@ -219,6 +209,22 @@ namespace Orbit::Items
 		}
 		auto *equipped = _player.GetEquippedEntryData(a_leftHand);
 		return equipped ? equipped->GetDisplayName() : nullptr;
+	}
+
+	bool Inventory::IsWornCopy(RE::TESBoundObject &a_object, std::string_view a_name) const
+	{
+		auto *list = WornExtraList(a_object);
+		return IsSlotCopy(a_object, list ? list->GetDisplayName(&a_object) : nullptr, a_name);
+	}
+
+	bool Inventory::IsSlotCopy(RE::TESBoundObject &a_object, const char *a_copyName, std::string_view a_name) const
+	{
+		if (!a_copyName)
+		{
+			return std::ranges::none_of(_slots, [&](const AssignedItem &a_slot)
+										{ return a_slot.formID == a_object.GetFormID() && a_slot.name != a_name; });
+		}
+		return a_name == a_copyName || (!CarriesCopyNamed(a_object, a_name) && !IsOnOtherSlot(a_object, a_copyName, a_name));
 	}
 
 	bool Inventory::IsOnOtherSlot(const RE::TESForm &a_item, std::string_view a_copyName, std::string_view a_slotName) const

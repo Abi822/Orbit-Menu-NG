@@ -79,7 +79,7 @@ namespace Orbit::Items
 				return Equipper{*player, *equipManager};
 			}
 
-			void Use(RE::TESForm &a_form, const AssignedItem &a_assigned, Input::Hand a_hand)
+			void EquipOrUse(RE::TESForm &a_form, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
 				switch (GetItemKind(&a_form))
 				{
@@ -331,11 +331,11 @@ namespace Orbit::Items
 
 			void EquipArmor(RE::TESObjectARMO &a_armor, const AssignedItem &a_assigned, Input::Hand a_hand)
 			{
-				if (auto *worn = _inventory.WornExtraList(a_armor))
+				if (_inventory.IsEquipped(a_armor, a_assigned.name))
 				{
 					if (a_hand != Input::Hand::kDefault)
 					{
-						_equipManager.UnequipObject(&_player, &a_armor, worn);
+						_equipManager.UnequipObject(&_player, &a_armor, _inventory.WornExtraList(a_armor));
 					}
 					return;
 				}
@@ -462,7 +462,7 @@ namespace Orbit::Items
 			return;
 		}
 		logger::info("Equip Controller: Slot {}: {}", a_slot + 1, slot.name);
-		equipper->Use(*form, slot, a_hand);
+		equipper->EquipOrUse(*form, slot, a_hand);
 		{
 			std::scoped_lock lock{_lock};
 			_lastEquippedPage = Pages::Get().Current();
