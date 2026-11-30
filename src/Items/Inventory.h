@@ -24,7 +24,7 @@ namespace Orbit::Items
 		Core::HeldIn HandsHolding(const RE::TESForm &a_item, std::string_view a_name) const;
 		bool Knows(RE::TESForm &a_magic) const;
 		RE::ExtraDataList *HeldExtraList(bool a_leftHand) const;
-		RE::ExtraDataList *WornExtraList(RE::TESBoundObject &a_object) const;
+		RE::ExtraDataList *WornExtraList(RE::TESBoundObject &a_object, bool a_leftHand = kRightHand) const;
 		std::optional<CarriedCopy> FindCarriedCopy(RE::TESBoundObject &a_object, std::string_view a_name, const CarriedCopy *a_taken = nullptr) const;
 
 	private:

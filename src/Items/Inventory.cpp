@@ -117,10 +117,15 @@ namespace Orbit::Items
 		return entry->extraLists->empty() ? nullptr : entry->extraLists->front();
 	}
 
-	RE::ExtraDataList *Inventory::WornExtraList(RE::TESBoundObject &a_object) const
+	RE::ExtraDataList *Inventory::WornExtraList(RE::TESBoundObject &a_object, bool a_leftHand) const
 	{
 		const auto entry = InventoryEntry(a_object).second;
-		return entry ? FindWorn(*entry, RE::ExtraDataType::kWorn) : nullptr;
+		if (!entry)
+		{
+			return nullptr;
+		}
+		auto *list = FindWorn(*entry, a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn);
+		return !list && a_object.Is(RE::FormType::Armor, RE::FormType::Light) ? FindWorn(*entry, RE::ExtraDataType::kWorn) : list;
 	}
 
 	std::optional<CarriedCopy> Inventory::FindCarriedCopy(RE::TESBoundObject &a_object, std::string_view a_name, const CarriedCopy *a_taken) const
@@ -195,17 +200,9 @@ namespace Orbit::Items
 
 	const char *Inventory::HeldCopyName(RE::TESBoundObject &a_object, bool a_leftHand) const
 	{
-		if (const auto entry = InventoryEntry(a_object).second)
+		if (auto *list = WornExtraList(a_object, a_leftHand))
 		{
-			auto *list = FindWorn(*entry, a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn);
-			if (!list && a_object.Is(RE::FormType::Armor, RE::FormType::Light))
-			{
-				list = FindWorn(*entry, RE::ExtraDataType::kWorn);
-			}
-			if (list)
-			{
-				return list->GetDisplayName(&a_object);
-			}
+			return list->GetDisplayName(&a_object);
 		}
 		auto *equipped = _player.GetEquippedEntryData(a_leftHand);
 		return equipped ? equipped->GetDisplayName() : nullptr;

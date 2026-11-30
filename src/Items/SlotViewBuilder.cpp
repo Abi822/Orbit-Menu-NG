@@ -49,6 +49,7 @@ namespace Orbit::Items
 	Core::SlotView SlotViewBuilder::DescribeForm(RE::TESForm &a_form, const std::string &a_name, ItemKind a_kind) const
 	{
 		std::int32_t count = 0;
+		RE::TESBoundObject *object = nullptr;
 		RE::ExtraDataList *extraList = nullptr;
 		if (a_kind == ItemKind::kSpell || a_kind == ItemKind::kPower || a_kind == ItemKind::kShout)
 		{
@@ -60,7 +61,8 @@ namespace Orbit::Items
 		else
 		{
 			const bool counted = a_kind == ItemKind::kConsumable || a_kind == ItemKind::kAmmo || a_kind == ItemKind::kScroll || a_kind == ItemKind::kMisc;
-			const auto copy = _inventory.FindCarriedCopy(*a_form.As<RE::TESBoundObject>(), a_name);
+			object = a_form.As<RE::TESBoundObject>();
+			const auto copy = _inventory.FindCarriedCopy(*object, a_name);
 			if (!copy)
 			{
 				return MissingView(a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
@@ -79,6 +81,13 @@ namespace Orbit::Items
 		}
 		if (_settings.showItemDescription)
 		{
+			if (object && state == Core::SlotState::kEquipped)
+			{
+				if (auto *worn = _inventory.WornExtraList(*object, view.heldIn == Core::HeldIn::kLeft))
+				{
+					extraList = worn;
+				}
+			}
 			view.description = DescribeItem(_player, a_form, view.title, a_kind, extraList);
 		}
 		return view;
