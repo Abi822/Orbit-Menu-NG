@@ -12,9 +12,9 @@ namespace Orbit::Items
 		static Pages &Get();
 		int Current() const { return _current; }
 		void Turn(int a_step);
-		void Fit(const Config::Settings &a_settings);
+		void LeaveHiddenPage(const Config::Settings &a_settings);
 		void ClearExtraPages();
-		std::string Line(const Config::Settings &a_settings, bool a_gamepad) const;
+		std::string PageHint(const Config::Settings &a_settings, bool a_gamepad) const;
 		PageArray Snapshot() const;
 		void Restore(PageArray a_pages);
 		void Revert();

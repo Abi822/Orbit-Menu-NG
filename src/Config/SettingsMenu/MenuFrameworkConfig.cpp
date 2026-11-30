@@ -315,7 +315,7 @@ namespace Orbit::Config::SettingsMenu
 
 			if (_settings.enablePages != enabled || _settings.numberOfPages != count)
 			{
-				Items::Pages::Get().Fit(_settings);
+				Items::Pages::Get().LeaveHiddenPage(_settings);
 			}
 		}
 

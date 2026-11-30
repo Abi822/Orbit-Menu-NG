@@ -98,7 +98,7 @@ namespace Orbit::UI::OrbitMenu
 		if (settingsChanged || modeChanged || fontChanged || page != _page)
 		{
 			_page = page;
-			_pageLine = a_settings.enablePages ? Measure(text, Items::Pages::Get().Line(a_settings, _gamepad)) : TextLine{};
+			_pageLine = a_settings.enablePages ? Measure(text, Items::Pages::Get().PageHint(a_settings, _gamepad)) : TextLine{};
 		}
 		_ready = true;
 	}

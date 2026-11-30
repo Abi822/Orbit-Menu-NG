@@ -22,7 +22,7 @@ namespace Orbit::Items
 		ShowLocked(((Current() + a_step) % count + count) % count);
 	}
 
-	void Pages::Fit(const Config::Settings &a_settings)
+	void Pages::LeaveHiddenPage(const Config::Settings &a_settings)
 	{
 		std::scoped_lock lock{_lock};
 		if (!a_settings.enablePages || Current() >= a_settings.numberOfPages)
@@ -39,7 +39,7 @@ namespace Orbit::Items
 		logger::info("Pages: User cleared pages 2 and up");
 	}
 
-	std::string Pages::Line(const Config::Settings &a_settings, bool a_gamepad) const
+	std::string Pages::PageHint(const Config::Settings &a_settings, bool a_gamepad) const
 	{
 		std::string line = a_settings.showPageIndicator ? std::string{} : Translation::Translate("Page {} of {}", Current() + 1, a_settings.numberOfPages);
 		const auto previous = a_gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;

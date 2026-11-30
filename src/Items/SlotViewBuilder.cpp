@@ -14,13 +14,13 @@ namespace Orbit::Items
 		{
 			return views;
 		}
-		const SlotViewBuilder describer{*player, a_settings};
+		const SlotViewBuilder builder{*player, a_settings};
 		const auto slots = SlotStore::Get().Snapshot();
 		for (std::size_t i = 0; i < views.size(); ++i)
 		{
 			if (!slots[i].IsEmpty())
 			{
-				views[i] = describer.Describe(slots[i]);
+				views[i] = builder.Describe(slots[i]);
 			}
 		}
 		return views;
@@ -32,17 +32,17 @@ namespace Orbit::Items
 	{
 	}
 
-	Core::SlotView SlotViewBuilder::Describe(const AssignedItem &a_slot) const
+	Core::SlotView SlotViewBuilder::Describe(const AssignedItem &a_assigned) const
 	{
-		auto *form = RE::TESForm::LookupByID(a_slot.formID);
+		auto *form = RE::TESForm::LookupByID(a_assigned.formID);
 		const auto kind = GetItemKind(form);
-		Core::SlotView view{a_slot.name, Translation::Translate("Missing"), Core::SlotState::kMissing};
+		Core::SlotView view{a_assigned.name, Translation::Translate("Missing"), Core::SlotState::kMissing};
 		if (kind != ItemKind::kNone)
 		{
-			view = DescribeForm(*form, a_slot.name, kind);
+			view = DescribeForm(*form, a_assigned.name, kind);
 			AddIcon(view, *form);
 		}
-		view.formID = a_slot.formID;
+		view.formID = a_assigned.formID;
 		return view;
 	}
 
@@ -54,7 +54,7 @@ namespace Orbit::Items
 		{
 			if (!_inventory.Knows(a_form))
 			{
-				return Missing(a_name, Translation::Translate("Not known"));
+				return MissingView(a_name, Translation::Translate("Not known"));
 			}
 		}
 		else
@@ -63,7 +63,7 @@ namespace Orbit::Items
 			const auto copy = _inventory.FindCarriedCopy(*a_form.As<RE::TESBoundObject>(), a_name);
 			if (!copy)
 			{
-				return Missing(a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
+				return MissingView(a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
 			}
 			extraList = copy->extraList;
 			if (counted)
@@ -84,7 +84,7 @@ namespace Orbit::Items
 		return view;
 	}
 
-	Core::SlotView SlotViewBuilder::Missing(const std::string &a_name, std::string a_status) const
+	Core::SlotView SlotViewBuilder::MissingView(const std::string &a_name, std::string a_status) const
 	{
 		Core::SlotView view{a_name, std::move(a_status), Core::SlotState::kMissing};
 		if (_settings.showItemDescription)
