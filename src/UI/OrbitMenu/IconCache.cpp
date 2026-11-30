@@ -9,6 +9,7 @@ namespace Orbit::UI::OrbitMenu
 		constexpr int kGap = 2;
 		constexpr int kColumns = 8;
 		constexpr int kRows = 2;
+		constexpr int kIconSizes = 2;
 		constexpr int kCapacity = kColumns * kRows;
 	}
 
@@ -25,7 +26,7 @@ namespace Orbit::UI::OrbitMenu
 			_itemDescriptionPixels = a_itemDescriptionPixels;
 			_cell = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
 			_icons.clear();
-			if (_texture.Create(_cell * kColumns, _cell * 2 * kRows))
+			if (_texture.Create(_cell * kColumns, _cell * kIconSizes * kRows))
 			{
 				_texture.Clear();
 			}
@@ -157,6 +158,6 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / kColumns * 2 + (a_size == IconSize::kSlot ? 0 : 1)) * _cell + kGap / 2;
+		return (a_index / kColumns * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cell + kGap / 2;
 	}
 }
