@@ -26,19 +26,25 @@ namespace Orbit::Config
 		void ForEachSetting(Settings &a_settings, const Visit &a_visit)
 		{
 			a_visit(kControls, "iActivationKey", a_settings.activationKey);
+			a_visit(kControls, "iGamepadActivationKey", a_settings.gamepadActivationKey);
+			a_visit(kControls, "iGamepadActivationModifierKey", a_settings.gamepadActivationModifierKey);
+			a_visit(kControls, "bToggleOrbitMenu", a_settings.toggleOrbitMenu);
+			a_visit(kControls, "bUseRightStick", a_settings.useRightStick);
 			a_visit(kControls, "fMouseSensitivity", a_settings.mouseSensitivity);
 			a_visit(kControls, "iMouseDPI", a_settings.mouseDPI);
+			a_visit(kControls, "bReleaseToEquip", a_settings.releaseToEquip);
 			a_visit(kControls, "iLeftHandKey", a_settings.leftHandKey);
 			a_visit(kControls, "iRightHandKey", a_settings.rightHandKey);
 			a_visit(kControls, "iSwapHandsKey", a_settings.swapHandsKey);
-			a_visit(kControls, "iGamepadActivationKey", a_settings.gamepadActivationKey);
-			a_visit(kControls, "iGamepadActivationModifierKey", a_settings.gamepadActivationModifierKey);
 			a_visit(kControls, "iGamepadLeftHandKey", a_settings.gamepadLeftHandKey);
 			a_visit(kControls, "iGamepadRightHandKey", a_settings.gamepadRightHandKey);
 			a_visit(kControls, "iGamepadSwapHandsKey", a_settings.gamepadSwapHandsKey);
-			a_visit(kControls, "bReleaseToEquip", a_settings.releaseToEquip);
-			a_visit(kControls, "bToggleOrbitMenu", a_settings.toggleOrbitMenu);
-			a_visit(kControls, "bUseRightStick", a_settings.useRightStick);
+
+			for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
+			{
+				a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);
+			}
+
 			a_visit(kPages, "bEnablePages", a_settings.enablePages);
 			a_visit(kPages, "iNumberOfPages", a_settings.numberOfPages);
 			a_visit(kPages, "iNextPageKey", a_settings.nextPageKey);
@@ -53,7 +59,7 @@ namespace Orbit::Config
 			a_visit(kPages, "iPageIndicatorSpacing", a_settings.pageIndicatorSpacing);
 			a_visit(kPages, "iPageIndicatorSize", a_settings.pageIndicatorSize);
 			a_visit(kPages, "sPageIndicatorActiveColor", Color{a_settings.pageIndicatorActiveColor});
-			a_visit(kPages, "sPageIndicatorInactiveColor", Color{a_settings.pageIndicatorInactiveColor});
+			a_visit(kPages, "sPageIndicatorInactiveColor", Color{a_settings.pageIndicatorInactiveColor})
 			a_visit(kSlowMotion, "bEnableSlowMotion", a_settings.enableSlowMotion);
 			a_visit(kSlowMotion, "fSlowMotionTimeSpeed", a_settings.slowMotionTimeSpeed);
 			a_visit(kSlowMotion, "fSlowMotionFadeIn", a_settings.slowMotionFadeIn);
@@ -62,9 +68,9 @@ namespace Orbit::Config
 			a_visit(kDisplay, "iPositionX", a_settings.positionX);
 			a_visit(kDisplay, "iPositionY", a_settings.positionY);
 			a_visit(kDisplay, "iCurve", a_settings.curve);
+			a_visit(kDisplay, "fAnimationSpeed", a_settings.animationSpeed);
+			a_visit(kDisplay, "bShowBackground", a_settings.showBackground);
 			a_visit(kDisplay, "sBackgroundColor", Color{a_settings.backgroundColor});
-			a_visit(kDisplay, "sSlotColor", Color{a_settings.slotColor});
-			a_visit(kDisplay, "sSlotKeyBackgroundColor", Color{a_settings.slotKeyBackgroundColor});
 			a_visit(kDisplay, "bShowHighlightColor", a_settings.showHighlightColor);
 			a_visit(kDisplay, "sHighlightColor", Color{a_settings.highlightColor});
 			a_visit(kDisplay, "bAdvancedHighlightColors", a_settings.advancedHighlightColors);
@@ -84,53 +90,49 @@ namespace Orbit::Config
 			a_visit(kDisplay, "sItemDescriptionBorderColor", Color{a_settings.itemDescriptionBorderColor});
 			a_visit(kDisplay, "bShowItemDescriptionInnerBorder", a_settings.showItemDescriptionInnerBorder);
 			a_visit(kDisplay, "sItemDescriptionInnerBorderColor", Color{a_settings.itemDescriptionInnerBorderColor});
-			a_visit(kDisplay, "sSlotGlowColor", Color{a_settings.slotGlowColor});
-			a_visit(kDisplay, "sPointerColor", Color{a_settings.pointerColor});
-			a_visit(kDisplay, "sItemDescriptionBackgroundColor", Color{a_settings.itemDescriptionBackgroundColor});
-			a_visit(kDisplay, "sSlotNameColor", Color{a_settings.slotNameColor});
-			a_visit(kDisplay, "sSlotEmptyColor", Color{a_settings.slotEmptyColor});
-			a_visit(kDisplay, "sSlotKeyColor", Color{a_settings.slotKeyColor});
-			a_visit(kDisplay, "sHandColor", Color{a_settings.handColor});
-			a_visit(kDisplay, "sEquippedColor", Color{a_settings.equippedColor});
-			a_visit(kDisplay, "sItemDescriptionColor", Color{a_settings.itemDescriptionColor});
-			a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
-			a_visit(kDisplay, "iSlotNameTextSize", a_settings.slotNameTextSize);
-			a_visit(kDisplay, "iSlotEmptyTextSize", a_settings.slotEmptyTextSize);
-			a_visit(kDisplay, "iSlotKeyTextSize", a_settings.slotKeyTextSize);
-			a_visit(kDisplay, "iHandTextSize", a_settings.handTextSize);
-			a_visit(kDisplay, "iEquippedTextSize", a_settings.equippedTextSize);
-			a_visit(kDisplay, "iItemDescriptionTitleTextSize", a_settings.itemDescriptionTitleTextSize);
-			a_visit(kDisplay, "iItemDescriptionTextSize", a_settings.itemDescriptionTextSize);
-			a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
-			a_visit(kDisplay, "bShowSlotName", a_settings.showSlotName);
-			a_visit(kDisplay, "bShowSlotKeys", a_settings.showSlotKeys);
-			a_visit(kDisplay, "bShowSlotKeysOnController", a_settings.showSlotKeysOnController);
-			a_visit(kDisplay, "iSlotDistance", a_settings.slotDistance);
+			a_visit(kDisplay, "bShowSlotBackground", a_settings.showSlotBackground);
+			a_visit(kDisplay, "sSlotColor", Color{a_settings.slotColor});
 			a_visit(kDisplay, "iSlotSize", a_settings.slotSize);
+			a_visit(kDisplay, "iSlotDistance", a_settings.slotDistance);
+			a_visit(kDisplay, "bShowSlotGlow", a_settings.showSlotGlow);
+			a_visit(kDisplay, "sSlotGlowColor", Color{a_settings.slotGlowColor});
 			a_visit(kDisplay, "iSlotIconSize", a_settings.slotIconSize);
 			a_visit(kDisplay, "iSlotIconX", a_settings.slotIconX);
 			a_visit(kDisplay, "iSlotIconY", a_settings.slotIconY);
+			a_visit(kDisplay, "bShowSlotName", a_settings.showSlotName);
+			a_visit(kDisplay, "sSlotNameColor", Color{a_settings.slotNameColor});
+			a_visit(kDisplay, "iSlotNameTextSize", a_settings.slotNameTextSize);
 			a_visit(kDisplay, "iSlotNameX", a_settings.slotNameX);
 			a_visit(kDisplay, "iSlotNameY", a_settings.slotNameY);
-			a_visit(kDisplay, "bShowBackground", a_settings.showBackground);
-			a_visit(kDisplay, "bShowSlotBackground", a_settings.showSlotBackground);
-			a_visit(kDisplay, "bShowItemDescriptionBackground", a_settings.showItemDescriptionBackground);
-			a_visit(kDisplay, "bShowItemDescriptionBackgroundOnHighlight", a_settings.showItemDescriptionBackgroundOnHighlight);
-			a_visit(kDisplay, "iItemDescriptionBackgroundSize", a_settings.itemDescriptionBackgroundSize);
+			a_visit(kDisplay, "bShowSlotEmpty", a_settings.showSlotEmpty);
+			a_visit(kDisplay, "sSlotEmptyColor", Color{a_settings.slotEmptyColor});
+			a_visit(kDisplay, "iSlotEmptyTextSize", a_settings.slotEmptyTextSize);
+			a_visit(kDisplay, "bShowSlotKeys", a_settings.showSlotKeys);
+			a_visit(kDisplay, "bShowSlotKeysOnController", a_settings.showSlotKeysOnController);
+			a_visit(kDisplay, "sSlotKeyColor", Color{a_settings.slotKeyColor});
+			a_visit(kDisplay, "sSlotKeyBackgroundColor", Color{a_settings.slotKeyBackgroundColor});
+			a_visit(kDisplay, "iSlotKeyTextSize", a_settings.slotKeyTextSize);
 			a_visit(kDisplay, "iSlotKeyPosition", a_settings.slotKeyPosition);
 			a_visit(kDisplay, "bShowHand", a_settings.showHand);
+			a_visit(kDisplay, "sHandColor", Color{a_settings.handColor});
+			a_visit(kDisplay, "iHandTextSize", a_settings.handTextSize);
 			a_visit(kDisplay, "iHandPosition", a_settings.handPosition);
 			a_visit(kDisplay, "bShowEquipped", a_settings.showEquipped);
+			a_visit(kDisplay, "sEquippedColor", Color{a_settings.equippedColor});
+			a_visit(kDisplay, "iEquippedTextSize", a_settings.equippedTextSize);
 			a_visit(kDisplay, "iEquippedPosition", a_settings.equippedPosition);
-			a_visit(kDisplay, "bShowSlotEmpty", a_settings.showSlotEmpty);
-			a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
-			a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
-			a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
 			a_visit(kDisplay, "bShowItemDescription", a_settings.showItemDescription);
-			a_visit(kDisplay, "bShowLastEquippedItem", a_settings.showLastEquippedItem);
-			a_visit(kDisplay, "bShowLastEquippedItemBackground", a_settings.showLastEquippedItemBackground);
+			a_visit(kDisplay, "sItemDescriptionColor", Color{a_settings.itemDescriptionColor});
+			a_visit(kDisplay, "iItemDescriptionTitleTextSize", a_settings.itemDescriptionTitleTextSize);
+			a_visit(kDisplay, "iItemDescriptionTextSize", a_settings.itemDescriptionTextSize);
 			a_visit(kDisplay, "bShowItemIconDescription", a_settings.showItemIconDescription);
 			a_visit(kDisplay, "iItemIconDescriptionSize", a_settings.itemIconDescriptionSize);
+			a_visit(kDisplay, "bShowLastEquippedItem", a_settings.showLastEquippedItem);
+			a_visit(kDisplay, "bShowLastEquippedItemBackground", a_settings.showLastEquippedItemBackground);
+			a_visit(kDisplay, "bShowItemDescriptionBackground", a_settings.showItemDescriptionBackground);
+			a_visit(kDisplay, "bShowItemDescriptionBackgroundOnHighlight", a_settings.showItemDescriptionBackgroundOnHighlight);
+			a_visit(kDisplay, "sItemDescriptionBackgroundColor", Color{a_settings.itemDescriptionBackgroundColor});
+			a_visit(kDisplay, "iItemDescriptionBackgroundSize", a_settings.itemDescriptionBackgroundSize);
 			a_visit(kDisplay, "bStaticItemDescription", a_settings.staticItemDescription);
 			a_visit(kDisplay, "iItemIconDescriptionX", a_settings.itemIconDescriptionX);
 			a_visit(kDisplay, "iItemIconDescriptionY", a_settings.itemIconDescriptionY);
@@ -142,22 +144,22 @@ namespace Orbit::Config
 			a_visit(kDisplay, "bItemDescriptionTextFollowsTitle", a_settings.itemDescriptionTextFollowsTitle);
 			a_visit(kDisplay, "iItemDescriptionWidth", a_settings.itemDescriptionWidth);
 			a_visit(kDisplay, "fItemDescriptionLineSpacing", a_settings.itemDescriptionLineSpacing);
-			a_visit(kDisplay, "bShowSlotGlow", a_settings.showSlotGlow);
 			a_visit(kDisplay, "bShowPointer", a_settings.showPointer);
+			a_visit(kDisplay, "sPointerColor", Color{a_settings.pointerColor});
 			a_visit(kDisplay, "iPointerSize", a_settings.pointerSize);
 			a_visit(kDisplay, "iPointerDistance", a_settings.pointerDistance);
 			a_visit(kDisplay, "iPointerRotation", a_settings.pointerRotation);
-			a_visit(kDisplay, "fAnimationSpeed", a_settings.animationSpeed);
+			a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
+			a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
+			a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
+			a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
+			a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
 			a_visit(kSkins, "sSkinPath", a_settings.skinPath);
 			a_visit(kSkins, "sFontPath", a_settings.fontPath);
 			a_visit(kTranslation, "sLanguagePath", a_settings.languagePath);
 			a_visit(kIntegration, "bUseI4", a_settings.useI4);
+			a_visit(kIntegration, "sI4Path", a_settings.i4Path);
 			a_visit(kMessages, "bShowHudMessages", a_settings.showHudMessages);
-
-			for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
-			{
-				a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);
-			}
 		}
 
 		class IniReader
@@ -213,7 +215,7 @@ namespace Orbit::Config
 				const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
 				if (digits.empty() || digits.size() > 8 || error != std::errc{} || end != digits.data() + digits.size())
 				{
-					logger::warn("Settings Ini: {} = {} is not a colour", a_key, text);
+					logger::warn("Orbit Menu Ini: {} = {} is not a colour!", a_key, text);
 					return;
 				}
 				a_color.value = digits.size() == 8 ? value : value | 0xFF000000;
@@ -294,7 +296,7 @@ namespace Orbit::Config
 		const SI_Error result = _ini.SaveFile(a_path.c_str(), false);
 		if (result < 0)
 		{
-			logger::error("Settings Ini: Could not write {} Ini error {}", a_path.string(), static_cast<int>(result));
+			logger::error("Orbit Menu Ini: Could not write {} Ini error!{}", a_path.string(), static_cast<int>(result));
 			return false;
 		}
 		return true;

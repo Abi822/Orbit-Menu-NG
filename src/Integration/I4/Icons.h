@@ -16,7 +16,7 @@ namespace Orbit::Integration::I4
 
 		static Icons &Get();
 		static bool IsInstalled();
-		void Load();
+		void Load(std::string_view a_path);
 		Look Evaluate(const RE::TESForm &a_form, bool a_equipped, Look a_look) const;
 
 	private:

@@ -144,6 +144,7 @@
     "Controls Hint": "Controls Hint",
     "Reset Display To Defaults": "Reset Display To Defaults",
     "Enable Pages": "Enable Pages",
+    "Page 2 and beyond are not saved while Pages is off or decreased.": "Page 2 and beyond are not saved while Pages is off or decreased.",
     "Number of Pages": "Number of Pages",
     "Next Page:": "Next Page:",
     "Previous Page:": "Previous Page:",
@@ -157,6 +158,7 @@
     "Inactive Colour": "Inactive Colour",
     "Clear All Pages": "Clear All Pages",
     "Only clears from page 2 and beyond. Page 1 is kept.": "Only clears from page 2 and beyond. Page 1 is kept.",
+    "Page 2 and beyond are not saved while Pages is off.": "Page 2 and beyond are not saved while Pages is off.",
     "Reset Pages To Defaults": "Reset Pages To Defaults",
     "Enable Slow Motion": "Enable Slow Motion",
     "Time Speed": "Time Speed",
@@ -171,6 +173,7 @@
     "Click, then press the new controller button.": "Click, then press the new controller button.",
     "Click, then press the new keyboard or mouse button.": "Click, then press the new keyboard or mouse button.",
     "Not bound": "Not bound",
+    "Key {}": "Key {}",
     "Unbind": "Unbind",
     "Could not write the settings file - see OrbitMenu.log.": "Could not write the settings file - see OrbitMenu.log."
 }

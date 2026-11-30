@@ -44,11 +44,11 @@ namespace
 
 		case SKSE::MessagingInterface::kDataLoaded:
 		{
-			Orbit::Integration::I4::Icons::Get().Load();
+			const auto settings = Orbit::Config::SettingsStore::Get().Snapshot();
+			Orbit::Integration::I4::Icons::Get().Load(settings.i4Path);
 			Orbit::Items::EquipController::Get().Register();
 			Orbit::UI::ImGuiLayer::Setup();
 			input.Enable();
-			const auto settings = Orbit::Config::SettingsStore::Get().Snapshot();
 			const auto key = settings.activationKey != Orbit::Input::kKeyBindNone ? settings.activationKey : settings.gamepadActivationKey;
 			if (key == Orbit::Input::kKeyBindNone)
 			{

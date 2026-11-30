@@ -14,11 +14,13 @@ namespace Orbit::Config
 			}
 		};
 		checkKey(activationKey, a_valueDefault.activationKey, false);
+		checkKey(gamepadActivationKey, a_valueDefault.gamepadActivationKey, true);
+		checkKey(gamepadActivationModifierKey, a_valueDefault.gamepadActivationModifierKey, true);
+		mouseSensitivity = std::clamp(mouseSensitivity, kMinSensitivity, kMaxSensitivity);
+		mouseDPI = std::clamp(mouseDPI, kMinMouseDPI, kMaxMouseDPI);
 		checkKey(leftHandKey, a_valueDefault.leftHandKey, false);
 		checkKey(rightHandKey, a_valueDefault.rightHandKey, false);
 		checkKey(swapHandsKey, a_valueDefault.swapHandsKey, false);
-		checkKey(gamepadActivationKey, a_valueDefault.gamepadActivationKey, true);
-		checkKey(gamepadActivationModifierKey, a_valueDefault.gamepadActivationModifierKey, true);
 		checkKey(gamepadLeftHandKey, a_valueDefault.gamepadLeftHandKey, true);
 		checkKey(gamepadRightHandKey, a_valueDefault.gamepadRightHandKey, true);
 		checkKey(gamepadSwapHandsKey, a_valueDefault.gamepadSwapHandsKey, true);
@@ -26,11 +28,11 @@ namespace Orbit::Config
 		{
 			checkKey(slotKeys[i], a_valueDefault.slotKeys[i], false);
 		}
+		numberOfPages = std::clamp(numberOfPages, kMinNumberOfPages, kMaxNumberOfPages);
 		checkKey(nextPageKey, a_valueDefault.nextPageKey, false);
 		checkKey(previousPageKey, a_valueDefault.previousPageKey, false);
 		checkKey(gamepadNextPageKey, a_valueDefault.gamepadNextPageKey, true);
 		checkKey(gamepadPreviousPageKey, a_valueDefault.gamepadPreviousPageKey, true);
-		numberOfPages = std::clamp(numberOfPages, kMinNumberOfPages, kMaxNumberOfPages);
 		pageIndicatorX = std::clamp(pageIndicatorX, kMinPosition, kMaxPosition);
 		pageIndicatorY = std::clamp(pageIndicatorY, kMinPosition, kMaxPosition);
 		pageIndicatorRotation = std::clamp(pageIndicatorRotation, 0, kMaxPageIndicatorRotation);
@@ -40,34 +42,30 @@ namespace Orbit::Config
 		slowMotionTimeSpeed = std::clamp(slowMotionTimeSpeed, kMinSlowMotionTimeSpeed, kMaxSlowMotionTimeSpeed);
 		slowMotionFadeIn = std::clamp(slowMotionFadeIn, 0.0f, kMaxSlowMotionFade);
 		slowMotionFadeOut = std::clamp(slowMotionFadeOut, 0.0f, kMaxSlowMotionFade);
-		mouseSensitivity = std::clamp(mouseSensitivity, kMinSensitivity, kMaxSensitivity);
-		mouseDPI = std::clamp(mouseDPI, kMinMouseDPI, kMaxMouseDPI);
 		orbitMenuScale = std::clamp(orbitMenuScale, kMinOrbitMenuScale, kMaxOrbitMenuScale);
 		positionX = std::clamp(positionX, kMinPosition, kMaxPosition);
 		positionY = std::clamp(positionY, kMinPosition, kMaxPosition);
-		controlsHintX = std::clamp(controlsHintX, kMinPosition, kMaxPosition);
-		controlsHintY = std::clamp(controlsHintY, kMinPosition, kMaxPosition);
 		curve = std::clamp(curve, kMinCurve, kMaxCurve);
-		slotNameTextSize = std::clamp(slotNameTextSize, kMinTextSize, kMaxTextSize);
-		slotEmptyTextSize = std::clamp(slotEmptyTextSize, kMinTextSize, kMaxTextSize);
-		slotKeyTextSize = std::clamp(slotKeyTextSize, kMinTextSize, kMaxTextSize);
-		handTextSize = std::clamp(handTextSize, kMinTextSize, kMaxTextSize);
-		equippedTextSize = std::clamp(equippedTextSize, kMinTextSize, kMaxTextSize);
-		itemDescriptionTitleTextSize = std::clamp(itemDescriptionTitleTextSize, kMinTextSize, kMaxTextSize);
-		itemDescriptionTextSize = std::clamp(itemDescriptionTextSize, kMinTextSize, kMaxTextSize);
-		controlsHintTextSize = std::clamp(controlsHintTextSize, kMinTextSize, kMaxTextSize);
-		slotDistance = std::clamp(slotDistance, kMinSlotDistance, kMaxSlotDistance);
+		animationSpeed = std::clamp(animationSpeed, kMinAnimationSpeed, kMaxAnimationSpeed);
 		slotSize = std::clamp(slotSize, kMinSlotSize, kMaxSlotSize);
+		slotDistance = std::clamp(slotDistance, kMinSlotDistance, kMaxSlotDistance);
 		slotIconSize = std::clamp(slotIconSize, kMinSlotIconSize, kMaxSlotIconSize);
 		for (auto *position : {&slotIconX, &slotIconY, &slotNameX, &slotNameY})
 		{
 			*position = std::clamp(*position, kMinSlotPosition, kMaxSlotPosition);
 		}
-		itemDescriptionBackgroundSize = std::clamp(itemDescriptionBackgroundSize, kMinItemDescriptionBackgroundSize, kMaxItemDescriptionBackgroundSize);
+		slotNameTextSize = std::clamp(slotNameTextSize, kMinTextSize, kMaxTextSize);
+		slotEmptyTextSize = std::clamp(slotEmptyTextSize, kMinTextSize, kMaxTextSize);
+		slotKeyTextSize = std::clamp(slotKeyTextSize, kMinTextSize, kMaxTextSize);
 		slotKeyPosition = std::clamp(slotKeyPosition, 0, kLastSlotKeyPosition);
+		handTextSize = std::clamp(handTextSize, kMinTextSize, kMaxTextSize);
 		handPosition = std::clamp(handPosition, 0, kLastHandPosition);
+		equippedTextSize = std::clamp(equippedTextSize, kMinTextSize, kMaxTextSize);
 		equippedPosition = std::clamp(equippedPosition, 0, kLastEquippedPosition);
+		itemDescriptionTitleTextSize = std::clamp(itemDescriptionTitleTextSize, kMinTextSize, kMaxTextSize);
+		itemDescriptionTextSize = std::clamp(itemDescriptionTextSize, kMinTextSize, kMaxTextSize);
 		itemIconDescriptionSize = std::clamp(itemIconDescriptionSize, kMinItemIconDescriptionSize, kMaxItemIconDescriptionSize);
+		itemDescriptionBackgroundSize = std::clamp(itemDescriptionBackgroundSize, kMinItemDescriptionBackgroundSize, kMaxItemDescriptionBackgroundSize);
 		for (auto *position : {&itemIconDescriptionX, &itemIconDescriptionY, &itemDescriptionTitleX, &itemDescriptionTitleY, &itemDescriptionTextX, &itemDescriptionTextY})
 		{
 			*position = std::clamp(*position, kMinItemDescriptionPosition, kMaxItemDescriptionPosition);
@@ -78,7 +76,9 @@ namespace Orbit::Config
 		pointerSize = std::clamp(pointerSize, kMinPointerSize, kMaxPointerSize);
 		pointerDistance = std::clamp(pointerDistance, kMinPointerDistance, kMaxPointerDistance);
 		pointerRotation = std::clamp(pointerRotation, 0, kMaxPointerRotation);
-		animationSpeed = std::clamp(animationSpeed, kMinAnimationSpeed, kMaxAnimationSpeed);
+		controlsHintTextSize = std::clamp(controlsHintTextSize, kMinTextSize, kMaxTextSize);
+		controlsHintX = std::clamp(controlsHintX, kMinPosition, kMaxPosition);
+		controlsHintY = std::clamp(controlsHintY, kMinPosition, kMaxPosition);
 	}
 
 	void Settings::CopyDisplay(const Settings &a_from)
@@ -87,9 +87,9 @@ namespace Orbit::Config
 		positionX = a_from.positionX;
 		positionY = a_from.positionY;
 		curve = a_from.curve;
+		animationSpeed = a_from.animationSpeed;
+		showBackground = a_from.showBackground;
 		backgroundColor = a_from.backgroundColor;
-		slotColor = a_from.slotColor;
-		slotKeyBackgroundColor = a_from.slotKeyBackgroundColor;
 		showHighlightColor = a_from.showHighlightColor;
 		highlightColor = a_from.highlightColor;
 		advancedHighlightColors = a_from.advancedHighlightColors;
@@ -109,53 +109,49 @@ namespace Orbit::Config
 		itemDescriptionBorderColor = a_from.itemDescriptionBorderColor;
 		showItemDescriptionInnerBorder = a_from.showItemDescriptionInnerBorder;
 		itemDescriptionInnerBorderColor = a_from.itemDescriptionInnerBorderColor;
-		slotGlowColor = a_from.slotGlowColor;
-		pointerColor = a_from.pointerColor;
-		itemDescriptionBackgroundColor = a_from.itemDescriptionBackgroundColor;
-		slotNameColor = a_from.slotNameColor;
-		slotEmptyColor = a_from.slotEmptyColor;
-		slotKeyColor = a_from.slotKeyColor;
-		handColor = a_from.handColor;
-		equippedColor = a_from.equippedColor;
-		itemDescriptionColor = a_from.itemDescriptionColor;
-		controlsHintColor = a_from.controlsHintColor;
-		slotNameTextSize = a_from.slotNameTextSize;
-		slotEmptyTextSize = a_from.slotEmptyTextSize;
-		slotKeyTextSize = a_from.slotKeyTextSize;
-		handTextSize = a_from.handTextSize;
-		equippedTextSize = a_from.equippedTextSize;
-		itemDescriptionTitleTextSize = a_from.itemDescriptionTitleTextSize;
-		itemDescriptionTextSize = a_from.itemDescriptionTextSize;
-		controlsHintTextSize = a_from.controlsHintTextSize;
-		showSlotName = a_from.showSlotName;
-		showSlotKeys = a_from.showSlotKeys;
-		showSlotKeysOnController = a_from.showSlotKeysOnController;
-		slotDistance = a_from.slotDistance;
+		showSlotBackground = a_from.showSlotBackground;
+		slotColor = a_from.slotColor;
 		slotSize = a_from.slotSize;
+		slotDistance = a_from.slotDistance;
+		showSlotGlow = a_from.showSlotGlow;
+		slotGlowColor = a_from.slotGlowColor;
 		slotIconSize = a_from.slotIconSize;
 		slotIconX = a_from.slotIconX;
 		slotIconY = a_from.slotIconY;
+		showSlotName = a_from.showSlotName;
+		slotNameColor = a_from.slotNameColor;
+		slotNameTextSize = a_from.slotNameTextSize;
 		slotNameX = a_from.slotNameX;
 		slotNameY = a_from.slotNameY;
-		showBackground = a_from.showBackground;
-		showSlotBackground = a_from.showSlotBackground;
-		showItemDescriptionBackground = a_from.showItemDescriptionBackground;
-		showItemDescriptionBackgroundOnHighlight = a_from.showItemDescriptionBackgroundOnHighlight;
-		itemDescriptionBackgroundSize = a_from.itemDescriptionBackgroundSize;
+		showSlotEmpty = a_from.showSlotEmpty;
+		slotEmptyColor = a_from.slotEmptyColor;
+		slotEmptyTextSize = a_from.slotEmptyTextSize;
+		showSlotKeys = a_from.showSlotKeys;
+		showSlotKeysOnController = a_from.showSlotKeysOnController;
+		slotKeyColor = a_from.slotKeyColor;
+		slotKeyBackgroundColor = a_from.slotKeyBackgroundColor;
+		slotKeyTextSize = a_from.slotKeyTextSize;
 		slotKeyPosition = a_from.slotKeyPosition;
 		showHand = a_from.showHand;
+		handColor = a_from.handColor;
+		handTextSize = a_from.handTextSize;
 		handPosition = a_from.handPosition;
 		showEquipped = a_from.showEquipped;
+		equippedColor = a_from.equippedColor;
+		equippedTextSize = a_from.equippedTextSize;
 		equippedPosition = a_from.equippedPosition;
-		showSlotEmpty = a_from.showSlotEmpty;
-		showControlsHint = a_from.showControlsHint;
-		controlsHintX = a_from.controlsHintX;
-		controlsHintY = a_from.controlsHintY;
 		showItemDescription = a_from.showItemDescription;
-		showLastEquippedItem = a_from.showLastEquippedItem;
-		showLastEquippedItemBackground = a_from.showLastEquippedItemBackground;
+		itemDescriptionColor = a_from.itemDescriptionColor;
+		itemDescriptionTitleTextSize = a_from.itemDescriptionTitleTextSize;
+		itemDescriptionTextSize = a_from.itemDescriptionTextSize;
 		showItemIconDescription = a_from.showItemIconDescription;
 		itemIconDescriptionSize = a_from.itemIconDescriptionSize;
+		showLastEquippedItem = a_from.showLastEquippedItem;
+		showLastEquippedItemBackground = a_from.showLastEquippedItemBackground;
+		showItemDescriptionBackground = a_from.showItemDescriptionBackground;
+		showItemDescriptionBackgroundOnHighlight = a_from.showItemDescriptionBackgroundOnHighlight;
+		itemDescriptionBackgroundColor = a_from.itemDescriptionBackgroundColor;
+		itemDescriptionBackgroundSize = a_from.itemDescriptionBackgroundSize;
 		staticItemDescription = a_from.staticItemDescription;
 		itemIconDescriptionX = a_from.itemIconDescriptionX;
 		itemIconDescriptionY = a_from.itemIconDescriptionY;
@@ -167,12 +163,17 @@ namespace Orbit::Config
 		itemDescriptionTextFollowsTitle = a_from.itemDescriptionTextFollowsTitle;
 		itemDescriptionWidth = a_from.itemDescriptionWidth;
 		itemDescriptionLineSpacing = a_from.itemDescriptionLineSpacing;
-		showSlotGlow = a_from.showSlotGlow;
 		showPointer = a_from.showPointer;
+		pointerColor = a_from.pointerColor;
 		pointerSize = a_from.pointerSize;
 		pointerDistance = a_from.pointerDistance;
 		pointerRotation = a_from.pointerRotation;
-		animationSpeed = a_from.animationSpeed;
+		showControlsHint = a_from.showControlsHint;
+		controlsHintColor = a_from.controlsHintColor;
+		controlsHintTextSize = a_from.controlsHintTextSize;
+		controlsHintX = a_from.controlsHintX;
+		controlsHintY = a_from.controlsHintY;
+
 		skinPath = a_from.skinPath;
 	}
 
@@ -242,7 +243,7 @@ namespace Orbit::Config
 			}
 			else
 			{
-				logger::error("Settings: {} could not be read! Ini error {}",
+				logger::error("Settings: {} could not be read!{}",
 							  OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
 			}
 			defaults.Clamp(Settings{});
@@ -258,7 +259,7 @@ namespace Orbit::Config
 			}
 			else
 			{
-				logger::warn("Settings: {} could not be read! Ini error {}, using the default settings!",
+				logger::warn("Settings: {} could not be read! {}, using the default settings!",
 							 OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
 			}
 		}
