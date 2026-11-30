@@ -148,8 +148,8 @@ namespace Orbit::Items
 
 		private:
 			Equipper(RE::PlayerCharacter &a_player, RE::ActorEquipManager &a_equipManager) : _player(a_player),
-																						_equipManager(a_equipManager),
-																						_inventory(a_player)
+																							 _equipManager(a_equipManager),
+																							 _inventory(a_player)
 			{
 			}
 
@@ -399,7 +399,7 @@ namespace Orbit::Items
 					logger::info("Equip Controller: Player has no {} left", a_assigned.name);
 					return;
 				}
-				const bool misc = a_item.Is(RE::FormType::Misc); //Checks Misc items, so they equip right away and their scripts run, for mods like Skyrim's Got Talent
+				const bool misc = a_item.Is(RE::FormType::Misc); // Checks Misc items, so they equip right away and their scripts run, for mods like Skyrim's Got Talent
 				_equipManager.EquipObject(&_player, &a_item, copy->extraList, 1, nullptr, !misc, misc);
 			}
 
