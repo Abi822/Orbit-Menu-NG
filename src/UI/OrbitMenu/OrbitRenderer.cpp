@@ -36,7 +36,8 @@ namespace Orbit::UI::OrbitMenu
 		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
 		_skinImages.Update(_skin, pixelScale, _settings);
 		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
-		_icons.Update(_content.IconRequests(), _content.IconRevision(), Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
+		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
+		_icons.Update(_content.IconRequests(), _content.IconRevision(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
 	}
 
 	void OrbitRenderer::Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display)
