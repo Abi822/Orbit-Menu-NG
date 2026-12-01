@@ -9,6 +9,18 @@ namespace Orbit::Items::Icons
 	{
 		using Slot = RE::BGSBipedObjectForm::BipedObjectSlot;
 
+		struct MiscItem
+		{
+			RE::FormID baseId;
+			std::string_view subType;
+		};
+
+		struct MiscKeyword
+		{
+			std::string_view keyword;
+			std::string_view subType;
+		};
+
 		struct SubTypeIcon
 		{
 			std::string_view subType;
@@ -40,6 +52,41 @@ namespace Orbit::Items::Icons
 		constexpr std::uint32_t kLeatherColor = 0xBA8D23;
 		constexpr std::array kPartOrder{Slot::kBody, Slot::kHair, Slot::kHands, Slot::kForearms, Slot::kFeet, Slot::kCalves, Slot::kShield,
 										Slot::kAmulet, Slot::kRing, Slot::kLongHair, Slot::kEars, Slot::kHead, Slot::kCirclet, Slot::kTail};
+
+		constexpr std::array kMiscItems{MiscItem{0x06851E, "Gem"},
+										MiscItem{0x04B56C, "DragonClaw"},
+										MiscItem{0x0AB7BB, "DragonClaw"},
+										MiscItem{0x07C260, "DragonClaw"},
+										MiscItem{0x05AF48, "DragonClaw"},
+										MiscItem{0x0ED417, "DragonClaw"},
+										MiscItem{0x0AB375, "DragonClaw"},
+										MiscItem{0x08CDFA, "DragonClaw"},
+										MiscItem{0x0B634C, "DragonClaw"},
+										MiscItem{0x0999E7, "DragonClaw"},
+										MiscItem{0x0663D7, "DragonClaw"},
+										MiscItem{0x039647, "DragonClaw"},
+										MiscItem{0x00000A, "Lockpick"},
+										MiscItem{0x00000F, "Gold"},
+										MiscItem{0x0DB5D2, "Leather"},
+										MiscItem{0x0800E4, "LeatherStrips"}};
+
+		constexpr std::array kMiscKeywords{MiscKeyword{"BYOHAdoptionClothesKeyword", "ChildrensClothes"},
+										   MiscKeyword{"BYOHAdoptionToyKeyword", "Toy"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryWeaponRacks", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryShelf", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryFurniture", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryExterior", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryContainers", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategoryBuilding", "HousePart"},
+										   MiscKeyword{"BYOHHouseCraftingCategorySmithing", "HousePart"},
+										   MiscKeyword{"VendorItemDaedricArtifact", "Artifact"},
+										   MiscKeyword{"VendorItemGem", "Gem"},
+										   MiscKeyword{"VendorItemAnimalHide", "Hide"},
+										   MiscKeyword{"VendorItemTool", "Tool"},
+										   MiscKeyword{"VendorItemAnimalPart", "Remains"},
+										   MiscKeyword{"VendorItemOreIngot", "Ingot"},
+										   MiscKeyword{"VendorItemClutter", "Clutter"},
+										   MiscKeyword{"VendorItemFirewood", "Firewood"}};
 
 		constexpr std::array kWeaponIcons{SubTypeIcon{"Sword", {"weapon_sword", kWeaponColor}},
 										  SubTypeIcon{"Dagger", {"weapon_dagger", kWeaponColor}},
@@ -267,6 +314,18 @@ namespace Orbit::Items::Icons
 			}
 		}
 
+		std::string_view MiscSubType(const RE::TESObjectMISC &a_misc)
+		{
+			const auto item = std::ranges::find(kMiscItems, BaseId(a_misc), &MiscItem::baseId);
+			if (item != kMiscItems.end())
+			{
+				return item->subType;
+			}
+			const auto keyword = std::ranges::find_if(kMiscKeywords, [&a_misc](const MiscKeyword &a_row)
+													  { return a_misc.HasKeywordString(a_row.keyword); });
+			return keyword != kMiscKeywords.end() ? keyword->subType : std::string_view{};
+		}
+
 		SkyUIIcon IconOf(std::span<const SubTypeIcon> a_icons, std::string_view a_subType, SkyUIIcon a_default)
 		{
 			const auto row = std::ranges::find(a_icons, a_subType, &SubTypeIcon::subType);
@@ -364,6 +423,9 @@ namespace Orbit::Items::Icons
 			break;
 		case RE::FormType::AlchemyItem:
 			type.subType = PotionSubType(*a_form.As<RE::AlchemyItem>());
+			break;
+		case RE::FormType::Misc:
+			type.subType = MiscSubType(*a_form.As<RE::TESObjectMISC>());
 			break;
 		default:
 			break;
