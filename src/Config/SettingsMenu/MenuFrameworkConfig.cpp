@@ -325,7 +325,7 @@ namespace Orbit::Config::SettingsMenu
 			SeparatorText(Translation::Translate("Slow Motion"));
 			Check("Enable Slow Motion##orbit", _settings.enableSlowMotion);
 			Slider("Time Speed##orbit", _settings.slowMotionTimeSpeed, Settings::kMinSlowMotionTimeSpeed, Settings::kMaxSlowMotionTimeSpeed, "%.2f",
-				   "1 is off. I do not recommend 0.30 or lower, it can mess up physics and mods like HDT-SMP.");
+				   "I do not recommend lower than 0.30, it can mess up physics and mods like HDT-SMP.");
 			Slider("Fade In##orbit", _settings.slowMotionFadeIn, 0.0f, Settings::kMaxSlowMotionFade, "%.2f s", "0 is off");
 			Slider("Fade Out##orbit", _settings.slowMotionFadeOut, 0.0f, Settings::kMaxSlowMotionFade, "%.2f s", "0 is off");
 

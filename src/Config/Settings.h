@@ -160,7 +160,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinPageIndicatorSize = 4;
 		static constexpr std::int32_t kMaxPageIndicatorSize = 128;
 		static constexpr float kMinSlowMotionTimeSpeed = 0.1f;
-		static constexpr float kMaxSlowMotionTimeSpeed = 1.0f;
+		static constexpr float kMaxSlowMotionTimeSpeed = 0.99f;
 		static constexpr float kMaxSlowMotionFade = 1.0f;
 		static constexpr float kMinOrbitMenuScale = 0.5f;
 		static constexpr float kMaxOrbitMenuScale = 1.5f;
