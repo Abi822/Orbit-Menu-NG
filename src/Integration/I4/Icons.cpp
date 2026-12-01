@@ -37,13 +37,13 @@ namespace Orbit::Integration::I4
 		_rules.clear();
 		if (!IsInstalled())
 		{
-			logger::info("Icons: I4 is not installed.");
+			logger::info("I4 Icons: I4 is not installed.");
 			return;
 		}
 		const std::filesystem::path folder{std::u8string{a_path.begin(), a_path.end()}};
 		if (folder.has_root_name() || folder.relative_path().empty())
 		{
-			logger::warn("Icons: {} is not a folder inside Data", a_path);
+			logger::warn("I4 Icons: {} is not a folder inside Data", a_path);
 			return;
 		}
 		auto *data = RE::TESDataHandler::GetSingleton();
@@ -74,7 +74,7 @@ namespace Orbit::Integration::I4
 			bool broken = static_cast<bool>(glz::read<kReadOptions>(ruleFile, text));
 			if (broken && ruleFile.rules.empty())
 			{
-				logger::warn("Icons: could not read {}", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}));
+				logger::warn("I4 Icons: could not read {}", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}));
 				continue;
 			}
 			++files;
@@ -93,10 +93,10 @@ namespace Orbit::Integration::I4
 			}
 			if (broken)
 			{
-				logger::warn("Icons: {} has errors, {} rule(s) could be read", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}), _rules.size() - rulesBefore);
+				logger::warn("I4 Icons: {} has errors, {} rule(s) could be read", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}), _rules.size() - rulesBefore);
 			}
 		}
-		logger::info("Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), files);
+		logger::info("I4 Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), files);
 	}
 
 	Core::ItemType Icons::ChangeType(Values &a_itemData, const Core::ItemType &a_type) const
