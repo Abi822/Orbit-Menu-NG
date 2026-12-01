@@ -44,6 +44,6 @@ namespace Orbit::UI::OrbitMenu
 		int _slotPixels = 0;
 		int _itemDescriptionPixels = 0;
 		int _cell = 0;
-		int _rows = 0;
+		int _capacity = 0;
 	};
 }

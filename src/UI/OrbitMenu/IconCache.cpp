@@ -13,22 +13,29 @@ namespace Orbit::UI::OrbitMenu
 
 	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
 	{
-		if (a_revision == _revision && a_pages == _pages && a_slotPixels == _slotPixels && a_itemDescriptionPixels == _itemDescriptionPixels)
+		const bool pagesChanged = a_pages != _pages;
+		const bool restart = pagesChanged || a_slotPixels != _slotPixels || a_itemDescriptionPixels != _itemDescriptionPixels;
+		if (a_revision == _revision && !restart)
 		{
 			return;
 		}
 		_revision = a_revision;
-		if (a_pages != _pages || a_slotPixels != _slotPixels || a_itemDescriptionPixels != _itemDescriptionPixels)
+		if (restart)
 		{
 			_pages = a_pages;
 			_slotPixels = a_slotPixels;
 			_itemDescriptionPixels = a_itemDescriptionPixels;
 			_cell = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
-			_rows = std::min(a_pages + 1, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
+			const int rows = std::min(a_pages + 1, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
+			_capacity = kColumns * rows;
 			_icons.clear();
-			if (_texture.Create(_cell * kColumns, _cell * kIconSizes * _rows))
+			if (_texture.Create(_cell * kColumns, _cell * kIconSizes * rows))
 			{
 				_texture.Clear();
+				if (pagesChanged)
+				{
+					logger::info("Icon Cache: Room for {} icons, {} page(s)", _capacity, _pages);
+				}
 			}
 		}
 		_slotIcons.fill(-1);
@@ -47,6 +54,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
+		int drawn = 0;
 		for (std::size_t slot = 0; slot < a_requests.size(); ++slot)
 		{
 			const auto &request = a_requests[slot];
@@ -63,14 +71,19 @@ namespace Orbit::UI::OrbitMenu
 					continue;
 				}
 				Store(index, request);
+				++drawn;
 			}
 			_slotIcons[slot] = index;
+		}
+		if (drawn > 0 && !restart)
+		{
+			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _capacity);
 		}
 	}
 
 	void IconCache::Preload(const std::vector<IconRequest> &a_requests)
 	{
-		if (a_requests.empty() || !_texture.Valid())
+		if (!_texture.Valid())
 		{
 			return;
 		}
@@ -86,18 +99,20 @@ namespace Orbit::UI::OrbitMenu
 				continue;
 			}
 			int index = static_cast<int>(_icons.size());
-			if (index >= kColumns * _rows)
+			if (index >= _capacity)
 			{
 				const auto unused = std::ranges::find_if(_icons, [&](const IconRequest &a_icon)
 														 { return std::ranges::find(a_requests, a_icon) == a_requests.end(); });
 				if (unused == _icons.end())
 				{
-					return;
+					logger::warn("Icon Cache: No room left");
+					break;
 				}
 				index = static_cast<int>(unused - _icons.begin());
 			}
 			Store(index, request);
 		}
+		logger::info("Icon Cache: Loading finished {} of {} cached", _icons.size(), _capacity);
 	}
 
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const
@@ -122,12 +137,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::FreeIndex() const
 	{
-		const int capacity = kColumns * _rows;
-		if (static_cast<int>(_icons.size()) < capacity)
+		if (static_cast<int>(_icons.size()) < _capacity)
 		{
 			return static_cast<int>(_icons.size());
 		}
-		for (int index = 0; index < capacity; ++index)
+		for (int index = 0; index < _capacity; ++index)
 		{
 			if (std::ranges::find(_slotIcons, index) == _slotIcons.end())
 			{
