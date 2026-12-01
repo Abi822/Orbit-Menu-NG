@@ -29,9 +29,7 @@ namespace Orbit::UI::Skins
 										  TypeName{"Warhammer", "warhammer_two_handed"},
 										  TypeName{"Bow", "bow"},
 										  TypeName{"Crossbow", "crossbow"},
-										  TypeName{"Staff", "staff"},
-										  TypeName{"Pickaxe", "pickaxe"},
-										  TypeName{"WoodAxe", "woodaxe"}};
+										  TypeName{"Staff", "staff"}};
 
 		constexpr std::array kArmorNames{ArmorName{"Head", "armor_light_head", "armor_heavy_head", "armor_clothing_head"},
 										 ArmorName{"Hair", "armor_light_head", "armor_heavy_head", "armor_clothing_head"},
@@ -59,7 +57,6 @@ namespace Orbit::UI::Skins
 										  TypeName{"ElectricResist", "potion_shock_resist"},
 										  TypeName{"FrostResist", "potion_frost_resist"},
 										  TypeName{"Potion", "potion_default"},
-										  TypeName{"Drink", "food"},
 										  TypeName{"Food", "food"},
 										  TypeName{"Poison", "poison_default"}};
 
@@ -74,7 +71,7 @@ namespace Orbit::UI::Skins
 			const auto row = std::ranges::find(kArmorNames, a_type.subType, &ArmorName::subType);
 			if (row == kArmorNames.end())
 			{
-				return "armor_default";
+				return {};
 			}
 			switch (a_type.weightClass)
 			{
@@ -116,7 +113,7 @@ namespace Orbit::UI::Skins
 					return "destruction";
 				}
 			default:
-				return "spell_default";
+				return {};
 			}
 		}
 
@@ -132,6 +129,10 @@ namespace Orbit::UI::Skins
 
 	std::string_view TypeIconName(const Core::ItemType &a_type)
 	{
+		if (a_type.customType)
+		{
+			return {};
+		}
 		switch (a_type.formType)
 		{
 		case RE::FormType::Weapon:
@@ -141,7 +142,7 @@ namespace Orbit::UI::Skins
 		case RE::FormType::Light:
 			return "torch";
 		case RE::FormType::Ammo:
-			return "arrow";
+			return a_type.subType == "Arrow" ? "arrow" : std::string_view{};
 		case RE::FormType::Scroll:
 			return "scroll";
 		case RE::FormType::Spell:

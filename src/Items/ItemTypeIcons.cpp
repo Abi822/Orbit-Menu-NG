@@ -38,6 +38,8 @@ namespace Orbit::Items::Icons
 
 		constexpr std::array kPickaxes{0x0E3C16u, 0x06A707u, 0x1019D4u};
 		constexpr std::array kWoodAxes{0x02F2F4u, 0x0AE086u};
+		constexpr std::array<std::string_view, 9> kWeaponKeywords{"WeapTypeSword", "WeapTypeDagger", "WeapTypeWarAxe", "WeapTypeMace", "WeapTypeGreatsword",
+																  "WeapTypeBattleaxe", "WeapTypeWarhammer", "WeapTypeBow", "WeapTypeStaff"};
 		constexpr RE::FormID kWeddingWreath = 0x08895A;
 		constexpr RE::FormID kVampireLordArmor = 0x011A84;
 		constexpr RE::FormID kPotionUseSound = 0x000B6435;
@@ -397,6 +399,23 @@ namespace Orbit::Items::Icons
 				return {"default_power", std::nullopt};
 			}
 		}
+
+		bool HasCustomType(const RE::TESObjectWEAP &a_weapon)
+		{
+			for (const auto *keyword : a_weapon.GetKeywords())
+			{
+				if (!keyword)
+				{
+					continue;
+				}
+				const std::string_view name = keyword->formEditorID;
+				if (name.starts_with("WeapType") && std::ranges::find(kWeaponKeywords, name) == kWeaponKeywords.end())
+				{
+					return true;
+				}
+			}
+			return false;
+		}
 	}
 
 	Core::ItemType ItemTypeOf(const RE::TESForm &a_form)
@@ -405,8 +424,12 @@ namespace Orbit::Items::Icons
 		switch (type.formType)
 		{
 		case RE::FormType::Weapon:
-			type.subType = WeaponSubType(*a_form.As<RE::TESObjectWEAP>());
+		{
+			const auto &weapon = *a_form.As<RE::TESObjectWEAP>();
+			type.subType = WeaponSubType(weapon);
+			type.customType = HasCustomType(weapon);
 			break;
+		}
 		case RE::FormType::Armor:
 		{
 			const auto &armor = *a_form.As<RE::TESObjectARMO>();

@@ -17,6 +17,7 @@ namespace Orbit::Core
 	{
 		RE::FormType formType = RE::FormType::None;
 		std::string_view subType;
+		bool customType = false;
 		WeightClass weightClass = WeightClass::kNone;
 		RE::ActorValue school = RE::ActorValue::kNone;
 		RE::ActorValue resistance = RE::ActorValue::kNone;
