@@ -141,7 +141,7 @@ namespace Orbit::Items
 		private:
 			Equipper(RE::PlayerCharacter &a_player, RE::ActorEquipManager &a_equipManager) : _player(a_player),
 																							 _equipManager(a_equipManager),
-																							 _inventory(a_player)
+																							 _inventory(a_player, SlotStore::Get().Snapshot())
 			{
 			}
 

@@ -15,7 +15,7 @@ namespace Orbit::UI::OrbitMenu
 		static OrbitRenderer &Get();
 		void LoadSkin();
 		void PreloadContent(ImFont &a_font);
-		void UpdateImages(ImVec2 a_display);
+		void PreloadImages(ImVec2 a_display);
 		void Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display);
 		bool IsVisible() const { return _animation.IsVisible(); }
 		bool IsPreviewing() const { return _animation.IsPreviewing(); }
@@ -25,6 +25,7 @@ namespace Orbit::UI::OrbitMenu
 		OrbitRenderer() = default;
 		bool SyncSettings();
 		void UpdateContent(ImFont &a_font, const MenuInput &a_input);
+		void UpdateImages(ImVec2 a_display);
 		Animation _animation;
 		Config::Settings _settings;
 		std::optional<std::uint32_t> _settingsVersion;

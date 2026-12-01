@@ -36,11 +36,13 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kTitleWidthRatio = 10.625f;
 		static constexpr float kTitleLineSpacing = 1.15f;
 		void Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input);
+		void PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		const Core::SlotView &View(int a_slot) const { return _views[static_cast<std::size_t>(a_slot)]; }
 		const SlotText &Text(int a_slot) const { return _text[static_cast<std::size_t>(a_slot)]; }
 		const ItemDescriptionLayout &Description(int a_slot) const { return _descriptions[static_cast<std::size_t>(a_slot)]; }
 		const Core::PerSlot<IconRequest> &IconRequests() const { return _icons; }
 		std::uint32_t IconRevision() const { return _iconRevision; }
+		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
 		const Palette &Colors() const { return _colors; }
 		const TextLine &ControlsHint() const { return _controlsHint; }
 		const TextLine &PageLine() const { return _pageLine; }
@@ -79,6 +81,7 @@ namespace Orbit::UI::OrbitMenu
 		std::uint32_t _iconRevision = 1;
 		Core::PerSlot<Core::SlotView> _views{};
 		Core::PerSlot<IconRequest> _icons{};
+		std::vector<IconRequest> _pageIcons;
 		Core::PerSlot<SlotText> _text{};
 		Core::PerSlot<ItemDescriptionLayout> _descriptions{};
 		Palette _colors{};

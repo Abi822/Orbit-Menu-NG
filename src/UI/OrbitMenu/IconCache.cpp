@@ -68,6 +68,38 @@ namespace Orbit::UI::OrbitMenu
 		}
 	}
 
+	void IconCache::Preload(const std::vector<IconRequest> &a_requests)
+	{
+		if (a_requests.empty() || !_texture.Valid())
+		{
+			return;
+		}
+		const Graphics::GpuTexture::RenderTarget target{_texture};
+		if (!target.Bound())
+		{
+			return;
+		}
+		for (const auto &request : a_requests)
+		{
+			if (IndexOf(request) >= 0)
+			{
+				continue;
+			}
+			int index = static_cast<int>(_icons.size());
+			if (index >= kColumns * _rows)
+			{
+				const auto unused = std::ranges::find_if(_icons, [&](const IconRequest &a_icon)
+														 { return std::ranges::find(a_requests, a_icon) == a_requests.end(); });
+				if (unused == _icons.end())
+				{
+					return;
+				}
+				index = static_cast<int>(unused - _icons.begin());
+			}
+			Store(index, request);
+		}
+	}
+
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const
 	{
 		if (!Core::IsValidSlot(a_slot) || !_texture.Valid())

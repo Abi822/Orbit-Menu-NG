@@ -17,7 +17,7 @@ namespace Orbit::Items
 	class Inventory
 	{
 	public:
-		explicit Inventory(RE::PlayerCharacter &a_player) : _player(a_player), _slots(SlotStore::Get().Snapshot()) {}
+		Inventory(RE::PlayerCharacter &a_player, const SlotArray &a_slots) : _player(a_player), _slots(a_slots) {}
 		RE::TESForm *HeldItem(bool a_leftHand) const;
 		bool IsInHand(const RE::TESForm &a_item, std::string_view a_name, bool a_leftHand) const;
 		bool IsEquipped(RE::TESForm &a_item, std::string_view a_name) const;

@@ -25,6 +25,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 	public:
 		void Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_pages, int a_slotPixels, int a_itemDescriptionPixels);
+		void Preload(const std::vector<IconRequest> &a_requests);
 		std::optional<Graphics::CachedImage> Find(int a_slot, IconSize a_size) const;
 
 	private:

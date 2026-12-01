@@ -129,7 +129,7 @@ namespace Orbit::UI
 		{
 			return;
 		}
-		OrbitMenu::OrbitRenderer::Get().UpdateImages(screen);
+		OrbitMenu::OrbitRenderer::Get().PreloadImages(screen);
 		ImGui_ImplDX11_UpdateTexture(ImGui::GetIO().Fonts->TexData);
 	}
 }

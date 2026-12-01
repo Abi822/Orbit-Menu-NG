@@ -6,7 +6,7 @@
 
 namespace Orbit::Items
 {
-	Core::PerSlot<Core::SlotView> SlotViewBuilder::DescribeAll(const Config::Settings &a_settings)
+	Core::PerSlot<Core::SlotView> SlotViewBuilder::DescribeAll(const SlotArray &a_slots, const Config::Settings &a_settings)
 	{
 		Core::PerSlot<Core::SlotView> views{};
 		auto *player = RE::PlayerCharacter::GetSingleton();
@@ -14,21 +14,20 @@ namespace Orbit::Items
 		{
 			return views;
 		}
-		const SlotViewBuilder builder{*player, a_settings};
-		const auto slots = SlotStore::Get().Snapshot();
+		const SlotViewBuilder builder{*player, a_slots, a_settings};
 		for (std::size_t i = 0; i < views.size(); ++i)
 		{
-			if (!slots[i].IsEmpty())
+			if (!a_slots[i].IsEmpty())
 			{
-				views[i] = builder.Describe(slots[i]);
+				views[i] = builder.Describe(a_slots[i]);
 			}
 		}
 		return views;
 	}
 
-	SlotViewBuilder::SlotViewBuilder(RE::PlayerCharacter &a_player, const Config::Settings &a_settings) : _player(a_player),
-																										  _inventory(a_player),
-																										  _settings(a_settings)
+	SlotViewBuilder::SlotViewBuilder(RE::PlayerCharacter &a_player, const SlotArray &a_slots, const Config::Settings &a_settings) : _player(a_player),
+																																	_inventory(a_player, a_slots),
+																																	_settings(a_settings)
 	{
 	}
 

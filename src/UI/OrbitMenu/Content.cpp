@@ -103,6 +103,29 @@ namespace Orbit::UI::OrbitMenu
 		_ready = true;
 	}
 
+	void Content::PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin)
+	{
+		_pageIcons.clear();
+		if (!a_settings.enablePages)
+		{
+			return;
+		}
+		auto settings = a_settings;
+		settings.showItemDescription = false;
+		const auto pages = Items::Pages::Get().Snapshot();
+		for (std::size_t page = 0; page < static_cast<std::size_t>(a_settings.numberOfPages); ++page)
+		{
+			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))
+			{
+				auto icon = IconFor(view, a_skin);
+				if (!icon.Empty())
+				{
+					_pageIcons.push_back(std::move(icon));
+				}
+			}
+		}
+	}
+
 	int Content::FirstFilledSlot() const
 	{
 		const auto filled = std::ranges::find_if(_views, [](const Core::SlotView &a_view)
@@ -122,7 +145,7 @@ namespace Orbit::UI::OrbitMenu
 		_seenEquipChanges = equipChanges;
 		_lastEquippedSlot = Items::EquipController::Get().LastEquippedSlot();
 
-		auto views = Items::SlotViewBuilder::DescribeAll(a_settings);
+		auto views = Items::SlotViewBuilder::DescribeAll(Items::SlotStore::Get().Snapshot(), a_settings);
 		if (views == _views)
 		{
 			return false;

@@ -12,10 +12,10 @@ namespace Orbit::Items
 	class SlotViewBuilder
 	{
 	public:
-		static Core::PerSlot<Core::SlotView> DescribeAll(const Config::Settings &a_settings);
+		static Core::PerSlot<Core::SlotView> DescribeAll(const SlotArray &a_slots, const Config::Settings &a_settings);
 
 	private:
-		SlotViewBuilder(RE::PlayerCharacter &a_player, const Config::Settings &a_settings);
+		SlotViewBuilder(RE::PlayerCharacter &a_player, const SlotArray &a_slots, const Config::Settings &a_settings);
 		Core::SlotView Describe(const AssignedItem &a_assigned) const;
 		Core::SlotView DescribeForm(RE::TESForm &a_form, const std::string &a_name, ItemKind a_kind) const;
 		Core::SlotView MissingView(const std::string &a_name, std::string a_status) const;

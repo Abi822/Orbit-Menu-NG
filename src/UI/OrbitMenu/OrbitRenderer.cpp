@@ -29,15 +29,13 @@ namespace Orbit::UI::OrbitMenu
 	void OrbitRenderer::PreloadContent(ImFont &a_font)
 	{
 		UpdateContent(a_font, kPreloadInput);
+		_content.PreloadPageIcons(_settings, _skin);
 	}
 
-	void OrbitRenderer::UpdateImages(ImVec2 a_display)
+	void OrbitRenderer::PreloadImages(ImVec2 a_display)
 	{
-		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
-		_skinImages.Update(_skin, pixelScale, _settings);
-		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
-		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
-		_icons.Update(_content.IconRequests(), _content.IconRevision(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
+		UpdateImages(a_display);
+		_icons.Preload(_content.PageIcons());
 	}
 
 	void OrbitRenderer::Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display)
@@ -75,5 +73,14 @@ namespace Orbit::UI::OrbitMenu
 			_skin.Load(_settings.skinPath);
 		}
 		_content.Refresh(a_font, _settings, settingsChanged, _skin, a_input);
+	}
+
+	void OrbitRenderer::UpdateImages(ImVec2 a_display)
+	{
+		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
+		_skinImages.Update(_skin, pixelScale, _settings);
+		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
+		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
+		_icons.Update(_content.IconRequests(), _content.IconRevision(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
 	}
 }
