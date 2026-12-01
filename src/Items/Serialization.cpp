@@ -142,7 +142,7 @@ namespace Orbit::Items::Serialization
 				return;
 			}
 			Pages::Get().Restore(std::move(pages));
-			logger::info("Serialization: SKSE co-save {} more page(s) loaded", count);
+			logger::info("Serialization: SKSE co-save pages 1 to {} loaded", count + 1);
 		}
 
 		void OnSave(SKSE::SerializationInterface *a_intfc)
