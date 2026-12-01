@@ -1,6 +1,5 @@
 #include "Integration/I4/ItemData.h"
 #include "Integration/I4/ValueNames.h"
-#include "Items/ItemIcons.h"
 
 namespace Orbit::Integration::I4
 {
@@ -18,29 +17,6 @@ namespace Orbit::Integration::I4
 				}
 			}
 			return keywords;
-		}
-
-		Value WeightClassOf(const RE::TESObjectARMO &a_armor)
-		{
-			std::string_view name;
-			if (a_armor.IsLightArmor())
-			{
-				name = "Light";
-			}
-			else if (a_armor.IsHeavyArmor())
-			{
-				name = "Heavy";
-			}
-			else if (a_armor.HasKeywordString("VendorItemClothing"))
-			{
-				name = "Clothing";
-			}
-			else if (a_armor.HasKeywordString("VendorItemJewelry"))
-			{
-				name = "Jewelry";
-			}
-			const auto number = ValueOf(kWeightClasses, name);
-			return number ? Value{*number} : Value{};
 		}
 
 		void AddMagicData(const RE::MagicItem &a_magic, Values &a_itemData)
@@ -91,9 +67,22 @@ namespace Orbit::Integration::I4
 			a_itemData["resistance"] = static_cast<double>(std::to_underlying(data.resistVariable));
 			a_itemData.try_emplace("subType", static_cast<double>(std::to_underlying(data.associatedSkill)));
 		}
+
+		std::optional<std::uint32_t> NumberIn(const Values &a_itemData, std::string_view a_key)
+		{
+			const auto entry = a_itemData.find(a_key);
+			const auto *number = entry != a_itemData.end() ? std::get_if<double>(&entry->second) : nullptr;
+			return number && *number >= 0.0 ? std::optional{static_cast<std::uint32_t>(*number)} : std::nullopt;
+		}
+
+		RE::ActorValue ActorValueIn(const Values &a_itemData, std::string_view a_key, RE::ActorValue a_default)
+		{
+			const auto number = NumberIn(a_itemData, a_key);
+			return number ? static_cast<RE::ActorValue>(*number) : a_default;
+		}
 	}
 
-	Values ItemDataFor(const RE::TESForm &a_form, bool a_equipped)
+	Values ItemDataFor(const RE::TESForm &a_form, const Core::ItemType &a_type, bool a_equipped)
 	{
 		Values itemData{{"formType", static_cast<double>(std::to_underlying(a_form.GetFormType()))},
 					 {"formId", static_cast<double>(a_form.GetFormID())},
@@ -103,15 +92,9 @@ namespace Orbit::Integration::I4
 		{
 			itemData["keywords"] = KeywordsOf(*keywords);
 		}
-		if (const auto subType = IndexOf(SubTypeNames(a_form.GetFormType()), Items::Icons::SkyUISubType(a_form)))
+		if (const auto subType = IndexOf(SubTypeNames(a_type.formType), a_type.subType))
 		{
 			itemData["subType"] = *subType;
-		}
-		if (const auto *armor = a_form.As<RE::TESObjectARMO>())
-		{
-			itemData["partMask"] = static_cast<double>(armor->GetSlotMask().underlying());
-			itemData["weightClass"] = WeightClassOf(*armor);
-			itemData["isEnchanted"] = armor->formEnchanting != nullptr;
 		}
 		if (const auto *weapon = a_form.As<RE::TESObjectWEAP>())
 		{
@@ -129,6 +112,12 @@ namespace Orbit::Integration::I4
 				itemData["equipSlot"] = static_cast<double>(slot->GetFormID());
 			}
 		}
+		if (const auto *armor = a_form.As<RE::TESObjectARMO>())
+		{
+			itemData["partMask"] = static_cast<double>(armor->GetSlotMask().underlying());
+			itemData["weightClass"] = a_type.weightClass == Core::WeightClass::kNone ? Value{} : Value{static_cast<double>(std::to_underlying(a_type.weightClass))};
+			itemData["isEnchanted"] = armor->formEnchanting != nullptr;
+		}
 		if (const auto *ammo = a_form.As<RE::TESAmmo>())
 		{
 			itemData["flags"] = static_cast<double>(ammo->GetRuntimeData().data.flags.underlying());
@@ -138,5 +127,21 @@ namespace Orbit::Integration::I4
 			AddMagicData(*magic, itemData);
 		}
 		return itemData;
+	}
+
+	Core::ItemType ItemTypeIn(const Values &a_itemData, Core::ItemType a_type)
+	{
+		if (const auto names = SubTypeNames(a_type.formType); !names.empty())
+		{
+			const auto subType = NumberIn(a_itemData, "subType");
+			a_type.subType = subType && *subType < names.size() ? names[*subType] : std::string_view{};
+		}
+		const auto weightClass = NumberIn(a_itemData, "weightClass");
+		const bool known = weightClass && *weightClass <= static_cast<std::uint32_t>(Core::WeightClass::kJewelry);
+		a_type.weightClass = known ? static_cast<Core::WeightClass>(*weightClass) : Core::WeightClass::kNone;
+		a_type.school = ActorValueIn(a_itemData, "school", a_type.school);
+		a_type.resistance = ActorValueIn(a_itemData, "resistance", a_type.resistance);
+		a_type.actorValue = ActorValueIn(a_itemData, "actorValue", a_type.actorValue);
+		return a_type;
 	}
 }

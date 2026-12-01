@@ -35,14 +35,16 @@ namespace Orbit::Integration::I4
 	{
 		switch (a_formType)
 		{
-		case RE::FormType::Armor:
-			return kArmorSubTypes;
 		case RE::FormType::Weapon:
 			return kWeaponSubTypes;
+		case RE::FormType::Armor:
+			return kArmorSubTypes;
 		case RE::FormType::Ammo:
 			return kAmmoSubTypes;
 		case RE::FormType::AlchemyItem:
 			return kPotionSubTypes;
+		case RE::FormType::Misc:
+			return kMiscSubTypes;
 		default:
 			return {};
 		}
@@ -50,17 +52,17 @@ namespace Orbit::Integration::I4
 
 	std::span<const Name> FlagNames(std::string_view a_key, RE::FormType a_formType)
 	{
-		if (a_key == "effectFlags")
+		if (a_key == "flags" && a_formType == RE::FormType::Ammo)
 		{
-			return kEffectFlags;
+			return kAmmoFlags;
 		}
 		if (a_key == "flags" && a_formType == RE::FormType::AlchemyItem)
 		{
 			return kPotionFlags;
 		}
-		if (a_key == "flags" && a_formType == RE::FormType::Ammo)
+		if (a_key == "effectFlags")
 		{
-			return kAmmoFlags;
+			return kEffectFlags;
 		}
 		return {};
 	}

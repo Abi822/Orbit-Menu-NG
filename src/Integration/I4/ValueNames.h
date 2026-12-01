@@ -26,7 +26,55 @@ namespace Orbit::Integration::I4
 		Name{"Weapon", std::to_underlying(RE::FormType::Weapon)},
 	};
 
+	inline constexpr auto kWeaponTypes = std::to_array<std::string_view>({"HandToHandMelee", "OneHandSword", "OneHandDagger", "OneHandAxe", "OneHandMace",
+																		  "TwoHandSword", "TwoHandAxe", "Bow", "Staff", "Crossbow"});
+
 	inline constexpr std::array kWeightClasses{Name{"Light", 0}, Name{"Heavy", 1}, Name{"Clothing", 3}, Name{"Jewelry", 4}};
+
+	inline constexpr auto kWeaponSubTypes = std::to_array<std::string_view>({"Melee", "Sword", "Dagger", "WarAxe", "Mace", "Greatsword", "Battleaxe",
+																			 "Warhammer", "Bow", "Crossbow", "Staff", "Pickaxe", "WoodAxe"});
+
+	inline constexpr auto kArmorSubTypes = std::to_array<std::string_view>({"Head", "Hair", "LongHair", "Body", "Forearms", "Hands", "Shield", "Calves",
+																			"Feet", "Circlet", "Amulet", "Ears", "Ring", "Tail"});
+
+	inline constexpr auto kAmmoSubTypes = std::to_array<std::string_view>({"Arrow", "Bolt"});
+
+	inline constexpr auto kPotionSubTypes = std::to_array<std::string_view>({"Health", "HealRate", "HealRateMult", "Magicka", "MagickaRate",
+																			 "MagickaRateMult", "Stamina", "StaminaRate", "StaminaRateMult", "FireResist",
+																			 "ElectricResist", "FrostResist", "Potion", "Drink", "Food", "Poison"});
+
+	inline constexpr auto kMiscSubTypes = std::to_array<std::string_view>({"Gem", "DragonClaw", "Artifact", "Leather", "LeatherStrips", "Hide", "Remains",
+																		   "Ingot", "Tool", "ChildrensClothes", "Toy", "Firewood", "Fastener", "WeaponRack",
+																		   "Shelf", "Furniture", "Exterior", "Container", "HousePart", "Clutter", "Lockpick", "Gold"});
+
+	inline constexpr auto kSpellTypes = std::to_array<std::string_view>({"Spell", "Disease", "Power", "LesserPower", "Ability", "Poison", "Enchantment",
+																		 "Potion", "WortCraft", "LeveledSpell", "Addiction", "VoicePower", "StaffEnchantment", "Scroll"});
+
+	inline constexpr auto kArchetypes = std::to_array<std::string_view>({"ValueModifier", "Script", "Dispel", "CureDisease", "Absorb", "DualValueModifier",
+																		 "Calm", "Demoralize", "Frenzy", "Disarm", "CommandSummoned", "Invisibility", "Light",
+																		 "Darkness", "NightEye", "Lock", "Open", "BoundWeapon", "SummonCreature", "DetectLife",
+																		 "Telekinesis", "Paralysis", "Reanimate", "SoulTrap", "TurnUndead", "Guide",
+																		 "WerewolfFeed", "CureParalysis", "CureAddiction", "CurePoison", "Concussion",
+																		 "ValueAndParts", "AccumulateMagnitude", "Stagger", "PeakValueModifier", "Cloak",
+																		 "Werewolf", "SlowTime", "Rally", "EnhanceWeapon", "SpawnHazard", "Etherealize", "Banish",
+																		 "SpawnScriptedRef", "Disguise", "GrabActor", "VampireLord"});
+
+	inline constexpr auto kDeliveryTypes = std::to_array<std::string_view>({"Self", "Touch", "Aimed", "TargetActor", "TargetLocation"});
+
+	inline constexpr auto kCastTypes = std::to_array<std::string_view>({"ConstantEffect", "FireAndForget", "Concentration", "Scroll"});
+
+	inline constexpr std::array kAmmoFlags{
+		Name{"IgnoresNormalWeaponResistance", std::to_underlying(RE::AMMO_DATA::Flag::kIgnoresNormalWeaponResistance)},
+		Name{"NonPlayable", std::to_underlying(RE::AMMO_DATA::Flag::kNonPlayable)},
+		Name{"NonBolt", std::to_underlying(RE::AMMO_DATA::Flag::kNonBolt)},
+	};
+
+	inline constexpr std::array kPotionFlags{
+		Name{"ManualCalc", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kCostOverride)},
+		Name{"Food", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kFoodItem)},
+		Name{"Medicine", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kMedicine)},
+		Name{"Poison", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kPoison)},
+	};
 
 	inline constexpr std::array kEffectFlags{
 		Name{"Hostile", std::to_underlying(RE::EffectSetting::EffectSettingData::Flag::kHostile)},
@@ -47,50 +95,6 @@ namespace Orbit::Integration::I4
 		Name{"NoHitEffect", std::to_underlying(RE::EffectSetting::EffectSettingData::Flag::kNoHitEffect)},
 		Name{"NoDeathDispel", std::to_underlying(RE::EffectSetting::EffectSettingData::Flag::kNoDeathDispel)},
 	};
-
-	inline constexpr std::array kPotionFlags{
-		Name{"ManualCalc", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kCostOverride)},
-		Name{"Food", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kFoodItem)},
-		Name{"Medicine", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kMedicine)},
-		Name{"Poison", std::to_underlying(RE::AlchemyItem::AlchemyFlag::kPoison)},
-	};
-
-	inline constexpr std::array kAmmoFlags{
-		Name{"IgnoresNormalWeaponResistance", std::to_underlying(RE::AMMO_DATA::Flag::kIgnoresNormalWeaponResistance)},
-		Name{"NonPlayable", std::to_underlying(RE::AMMO_DATA::Flag::kNonPlayable)},
-		Name{"NonBolt", std::to_underlying(RE::AMMO_DATA::Flag::kNonBolt)},
-	};
-
-	inline constexpr auto kWeaponTypes = std::to_array<std::string_view>({"HandToHandMelee", "OneHandSword", "OneHandDagger", "OneHandAxe", "OneHandMace",
-																		  "TwoHandSword", "TwoHandAxe", "Bow", "Staff", "Crossbow"});
-
-	inline constexpr auto kSpellTypes = std::to_array<std::string_view>({"Spell", "Disease", "Power", "LesserPower", "Ability", "Poison", "Enchantment",
-																		 "Potion", "WortCraft", "LeveledSpell", "Addiction", "VoicePower", "StaffEnchantment", "Scroll"});
-
-	inline constexpr auto kDeliveryTypes = std::to_array<std::string_view>({"Self", "Touch", "Aimed", "TargetActor", "TargetLocation"});
-
-	inline constexpr auto kCastTypes = std::to_array<std::string_view>({"ConstantEffect", "FireAndForget", "Concentration", "Scroll"});
-
-	inline constexpr auto kArchetypes = std::to_array<std::string_view>({"ValueModifier", "Script", "Dispel", "CureDisease", "Absorb", "DualValueModifier",
-																		 "Calm", "Demoralize", "Frenzy", "Disarm", "CommandSummoned", "Invisibility", "Light",
-																		 "Darkness", "NightEye", "Lock", "Open", "BoundWeapon", "SummonCreature", "DetectLife",
-																		 "Telekinesis", "Paralysis", "Reanimate", "SoulTrap", "TurnUndead", "Guide",
-																		 "WerewolfFeed", "CureParalysis", "CureAddiction", "CurePoison", "Concussion",
-																		 "ValueAndParts", "AccumulateMagnitude", "Stagger", "PeakValueModifier", "Cloak",
-																		 "Werewolf", "SlowTime", "Rally", "EnhanceWeapon", "SpawnHazard", "Etherealize", "Banish",
-																		 "SpawnScriptedRef", "Disguise", "GrabActor", "VampireLord"});
-
-	inline constexpr auto kArmorSubTypes = std::to_array<std::string_view>({"Head", "Hair", "LongHair", "Body", "Forearms", "Hands", "Shield", "Calves",
-																			"Feet", "Circlet", "Amulet", "Ears", "Ring", "Tail"});
-
-	inline constexpr auto kWeaponSubTypes = std::to_array<std::string_view>({"Melee", "Sword", "Dagger", "WarAxe", "Mace", "Greatsword", "Battleaxe",
-																			 "Warhammer", "Bow", "Crossbow", "Staff", "Pickaxe", "WoodAxe"});
-
-	inline constexpr auto kAmmoSubTypes = std::to_array<std::string_view>({"Arrow", "Bolt"});
-
-	inline constexpr auto kPotionSubTypes = std::to_array<std::string_view>({"Health", "HealRate", "HealRateMult", "Magicka", "MagickaRate",
-																			 "MagickaRateMult", "Stamina", "StaminaRate", "StaminaRateMult", "FireResist",
-																			 "ElectricResist", "FrostResist", "Potion", "Drink", "Food", "Poison"});
 
 	bool SameName(std::string_view a_lhs, std::string_view a_rhs);
 

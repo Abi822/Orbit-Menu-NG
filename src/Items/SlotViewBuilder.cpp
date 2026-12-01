@@ -1,7 +1,7 @@
 #include "Items/SlotViewBuilder.h"
 #include "Integration/I4/Icons.h"
 #include "Items/ItemDescription.h"
-#include "Items/ItemIcons.h"
+#include "Items/ItemTypeIcons.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -104,15 +104,22 @@ namespace Orbit::Items
 
 	void SlotViewBuilder::AddIcon(Core::SlotView &a_view, const RE::TESForm &a_form) const
 	{
-		const auto skyui = Icons::SkyUIIconFor(a_form);
-		a_view.iconLabel = skyui.label;
-		a_view.iconColor = skyui.color;
+		const auto &i4 = Integration::I4::Icons::Get();
+		a_view.type = Icons::ItemTypeOf(a_form);
+		Integration::I4::Values itemData;
+		if (_settings.useI4)
+		{
+			itemData = Integration::I4::ItemDataFor(a_form, a_view.type, a_view.state == Core::SlotState::kEquipped);
+			a_view.type = i4.ChangeType(itemData, a_view.type);
+		}
+		const auto icon = Icons::SkyUIIconFor(a_view.type);
+		a_view.iconLabel = icon.label;
+		a_view.iconColor = icon.color;
 		if (!_settings.useI4)
 		{
 			return;
 		}
-		const bool equipped = a_view.state == Core::SlotState::kEquipped;
-		auto look = Integration::I4::Icons::Get().Evaluate(a_form, equipped, {{}, a_view.iconLabel, a_view.iconColor});
+		auto look = i4.ChangeIcon(std::move(itemData), icon);
 		a_view.iconSource = std::move(look.iconSource);
 		a_view.iconLabel = std::move(look.iconLabel);
 		a_view.iconColor = look.iconColor;

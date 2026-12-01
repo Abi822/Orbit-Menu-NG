@@ -1,5 +1,5 @@
 #include "Integration/I4/Rules.h"
-#include "Items/ItemIcons.h"
+#include "Items/ItemTypeIcons.h"
 
 namespace Orbit::Integration::I4
 {

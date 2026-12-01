@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/ItemType.h"
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -45,11 +46,12 @@ namespace Orbit::Core
 		std::string status;
 		SlotState state = SlotState::kEmpty;
 		HeldIn heldIn = HeldIn::kNone;
+		RE::FormID formID = 0;
+		ItemType type;
 		std::string iconSource;
 		std::string iconLabel;
 		std::optional<std::uint32_t> iconColor;
 		ItemDescription description;
-		RE::FormID formID = 0;
 		bool operator==(const SlotView &) const = default;
 	};
 }

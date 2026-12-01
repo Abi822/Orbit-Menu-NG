@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/ItemType.h"
+
 namespace Orbit::Items::Icons
 {
 	struct SkyUIIcon
@@ -8,7 +10,7 @@ namespace Orbit::Items::Icons
 		std::optional<std::uint32_t> color;
 	};
 
-	SkyUIIcon SkyUIIconFor(const RE::TESForm &a_form);
-	std::string_view SkyUISubType(const RE::TESForm &a_form);
+	Core::ItemType ItemTypeOf(const RE::TESForm &a_form);
+	SkyUIIcon SkyUIIconFor(const Core::ItemType &a_type);
 	std::uint32_t BodyPartFromMask(std::uint32_t a_slotMask);
 }

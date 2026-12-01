@@ -22,7 +22,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			if (const auto *form = RE::TESForm::LookupByID(a_view.formID))
 			{
-				request.skinFile = a_skin.IconFile(*form);
+				request.skinFile = a_skin.IconFile(*form, a_view.type);
 			}
 			if (request.skinFile.empty())
 			{

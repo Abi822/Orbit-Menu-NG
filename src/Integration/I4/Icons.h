@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Integration/I4/Rules.h"
+#include "Items/ItemTypeIcons.h"
 
 namespace Orbit::Integration::I4
 {
@@ -17,7 +18,8 @@ namespace Orbit::Integration::I4
 		static Icons &Get();
 		static bool IsInstalled();
 		void Load(std::string_view a_path);
-		Look Evaluate(const RE::TESForm &a_form, bool a_equipped, Look a_look) const;
+		Core::ItemType ChangeType(Values &a_itemData, const Core::ItemType &a_type) const;
+		Look ChangeIcon(Values a_itemData, const Items::Icons::SkyUIIcon &a_icon) const;
 
 	private:
 		Icons() = default;

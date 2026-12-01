@@ -1,5 +1,5 @@
 #include "UI/Skins/Skin.h"
-#include "UI/Skins/SkinIconNames.h"
+#include "UI/Skins/SkinTypeIcons.h"
 #include <charconv>
 
 namespace Orbit::UI::Skins
@@ -85,9 +85,9 @@ namespace Orbit::UI::Skins
 		_loaded = true;
 		++_generation;
 		_parts = {};
-		_typeIcons.clear();
-		_keywordIcons.clear();
 		_itemIcons.clear();
+		_keywordIcons.clear();
+		_typeIcons.clear();
 
 		const auto folder = SkinFolder(a_path);
 		if (folder.empty())
@@ -114,7 +114,7 @@ namespace Orbit::UI::Skins
 		return _parts[static_cast<std::size_t>(a_part)];
 	}
 
-	std::filesystem::path Skin::IconFile(const RE::TESForm &a_form) const
+	std::filesystem::path Skin::IconFile(const RE::TESForm &a_form, const Core::ItemType &a_type) const
 	{
 		if (const auto item = _itemIcons.find(a_form.GetFormID()); item != _itemIcons.end())
 		{
@@ -142,7 +142,7 @@ namespace Orbit::UI::Skins
 				return best->second;
 			}
 		}
-		if (const auto type = _typeIcons.find(TypeIconName(a_form)); type != _typeIcons.end())
+		if (const auto type = _typeIcons.find(TypeIconName(a_type)); type != _typeIcons.end())
 		{
 			return type->second;
 		}
@@ -168,16 +168,16 @@ namespace Orbit::UI::Skins
 						_parts[part] = a_file;
 					}
 				}
-				else if (name.starts_with("KWD_"))
-				{
-					_keywordIcons.emplace(name.substr(4), a_file);
-				}
 				else if (name.starts_with("FID_"))
 				{
 					if (const auto formID = data ? ItemFormID(*data, name.substr(4)) : 0; formID != 0)
 					{
 						_itemIcons.emplace(formID, a_file);
 					}
+				}
+				else if (name.starts_with("KWD_"))
+				{
+					_keywordIcons.emplace(name.substr(4), a_file);
 				}
 				else
 				{
