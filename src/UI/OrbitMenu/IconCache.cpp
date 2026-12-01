@@ -26,7 +26,7 @@ namespace Orbit::UI::OrbitMenu
 			_slotPixels = a_slotPixels;
 			_itemDescriptionPixels = a_itemDescriptionPixels;
 			_cell = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
-			const int rows = std::min(a_pages + 1, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
+			const int rows = std::min(a_pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
 			_capacity = kColumns * rows;
 			_icons.clear();
 			if (_texture.Create(_cell * kColumns, _cell * kIconSizes * rows))
