@@ -5,12 +5,15 @@
   "dependencies": [
     "directxtk",
     {
+      "name": "glaze",
+      "version>=": "9.1.0"
+    },
+    {
       "name": "imgui",
       "version>=": "1.92.8",
       "features": ["dx11-binding"]
     },
     "nanosvg",
-    "nlohmann-json",
     "rapidcsv",
     "simpleini",
     "spdlog"

@@ -2,10 +2,25 @@
 #include "Integration/I4/ItemData.h"
 #include "Integration/I4/RuleParser.h"
 #include <fstream>
-#include <nlohmann/json.hpp>
+#include <glaze/json.hpp>
 
 namespace Orbit::Integration::I4
 {
+	struct RuleFile
+	{
+		std::vector<glz::raw_json> rules;
+	};
+
+	namespace
+	{
+		struct ReadOptions : glz::opts
+		{
+			bool validate_utf8 = false;
+		};
+
+		constexpr ReadOptions kReadOptions{{.comments = true, .error_on_unknown_keys = false}};
+	}
+
 	Icons &Icons::Get()
 	{
 		static Icons instance;
@@ -50,19 +65,35 @@ namespace Orbit::Integration::I4
 			{
 				continue;
 			}
-			const auto root = nlohmann::json::parse(stream, nullptr, false, true);
-			if (root.is_discarded() || !root.contains("rules") || !root["rules"].is_array())
+			std::string text{std::istreambuf_iterator<char>{stream}, {}};
+			if (text.starts_with("\xEF\xBB\xBF"))
+			{
+				text.erase(0, 3);
+			}
+			RuleFile ruleFile;
+			bool broken = static_cast<bool>(glz::read<kReadOptions>(ruleFile, text));
+			if (broken && ruleFile.rules.empty())
 			{
 				logger::warn("Icons: could not read {}", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}));
 				continue;
 			}
 			++files;
-			for (const auto &rule : root["rules"])
+			const auto rulesBefore = _rules.size();
+			for (const auto &json : ruleFile.rules)
 			{
-				if (auto parsed = ParseRule(rule))
+				glz::generic_sorted::object_t rule;
+				if (glz::read<kReadOptions>(rule, json.str))
+				{
+					broken = true;
+				}
+				else if (auto parsed = ParseRule(rule))
 				{
 					_rules.push_back(std::move(*parsed));
 				}
+			}
+			if (broken)
+			{
+				logger::warn("Icons: {} has errors, {} rule(s) could be read", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}), _rules.size() - rulesBefore);
 			}
 		}
 		logger::info("Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), files);

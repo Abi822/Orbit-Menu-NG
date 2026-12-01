@@ -1,7 +1,7 @@
 #include "Translation/Translation.h"
 #include <fstream>
+#include <glaze/json.hpp>
 #include <map>
-#include <nlohmann/json.hpp>
 
 namespace Orbit::Translation
 {
@@ -13,21 +13,22 @@ namespace Orbit::Translation
 		{
 			const auto name = SKSE::stl::utf16_to_utf8(a_file.filename().native()).value_or(std::string{});
 			std::ifstream stream{a_file};
-			const auto root = nlohmann::json::parse(stream, nullptr, false, true);
-			if (root.is_discarded() || !root.is_object())
+			std::string text{std::istreambuf_iterator<char>{stream}, {}};
+			if (text.starts_with("\xEF\xBB\xBF"))
+			{
+				text.erase(0, 3);
+			}
+			glz::generic_sorted::object_t root;
+			if (glz::read<glz::opts{.comments = true}>(root, text))
 			{
 				logger::warn("Translation: Could not read {}", name);
 				return;
 			}
 			std::size_t count = 0;
-			for (const auto &[english, text] : root.items())
+			for (const auto &[english, value] : root)
 			{
-				if (!text.is_string())
-				{
-					continue;
-				}
-				const auto &translated = text.get_ref<const std::string &>();
-				if (!translated.empty() && translated != english && g_texts.emplace(english, translated).second)
+				const auto *translated = value.get_if<std::string>();
+				if (translated && !translated->empty() && *translated != english && g_texts.emplace(english, *translated).second)
 				{
 					++count;
 				}

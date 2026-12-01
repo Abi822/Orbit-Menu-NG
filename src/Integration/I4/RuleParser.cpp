@@ -1,7 +1,6 @@
 #include "Integration/I4/RuleParser.h"
 #include "Integration/I4/ValueNames.h"
 #include <charconv>
-#include <nlohmann/json.hpp>
 
 namespace Orbit::Integration::I4
 {
@@ -147,34 +146,41 @@ namespace Orbit::Integration::I4
 			return {Condition::Type::kEquals, a_number};
 		}
 
-		void ParseSpec(const nlohmann::json &a_spec, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_out)
+		template <class T>
+		const T *Find(const glz::generic_sorted::object_t &a_object, std::string_view a_key)
 		{
-			if (a_spec.is_string())
+			const auto entry = a_object.find(a_key);
+			return entry != a_object.end() ? entry->second.get_if<T>() : nullptr;
+		}
+
+		void ParseSpec(const glz::generic_sorted &a_spec, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_out)
+		{
+			if (const auto *text = a_spec.get_if<std::string>())
 			{
-				a_out.push_back(TextCondition(a_key, a_formType, a_spec.get<std::string>()));
+				a_out.push_back(TextCondition(a_key, a_formType, *text));
 			}
-			else if (a_spec.is_number())
+			else if (const auto *number = a_spec.get_if<double>())
 			{
-				a_out.push_back(NumberCondition(a_key, a_spec.get<double>()));
+				a_out.push_back(NumberCondition(a_key, *number));
 			}
-			else if (a_spec.is_boolean())
+			else if (const auto *boolean = a_spec.get_if<bool>())
 			{
-				a_out.push_back({Condition::Type::kEquals, a_spec.get<bool>()});
+				a_out.push_back({Condition::Type::kEquals, *boolean});
 			}
 			else if (a_spec.is_null())
 			{
 				a_out.emplace_back();
 			}
-			else if (a_spec.is_array())
+			else if (const auto *list = a_spec.get_if<glz::generic_sorted::array_t>())
 			{
-				for (const auto &item : a_spec)
+				for (const auto &item : *list)
 				{
 					ParseSpec(item, a_key, a_formType, a_out);
 				}
 			}
-			else if (a_spec.is_object())
+			else if (const auto *object = a_spec.get_if<glz::generic_sorted::object_t>())
 			{
-				if (const auto anyOf = a_spec.find("anyOf"); anyOf != a_spec.end() && anyOf->is_array())
+				if (const auto *anyOf = Find<glz::generic_sorted::array_t>(*object, "anyOf"))
 				{
 					Condition any{Condition::Type::kAnyOf};
 					for (const auto &item : *anyOf)
@@ -183,53 +189,51 @@ namespace Orbit::Integration::I4
 					}
 					a_out.push_back(std::move(any));
 				}
-				const auto min = a_spec.find("min");
-				const auto max = a_spec.find("max");
-				const bool hasMin = min != a_spec.end() && min->is_number();
-				const bool hasMax = max != a_spec.end() && max->is_number();
-				if (hasMin || hasMax)
+				const auto *min = Find<double>(*object, "min");
+				const auto *max = Find<double>(*object, "max");
+				if (min || max)
 				{
 					Condition range{Condition::Type::kRange};
-					if (hasMin)
+					if (min)
 					{
-						range.min = min->get<double>();
+						range.min = *min;
 					}
-					if (hasMax)
+					if (max)
 					{
-						range.max = max->get<double>();
+						range.max = *max;
 					}
 					a_out.push_back(std::move(range));
 				}
 			}
 		}
 
-		std::optional<Value> AssignedValue(std::string_view a_key, RE::FormType a_formType, const nlohmann::json &a_data)
+		std::optional<Value> AssignedValue(std::string_view a_key, RE::FormType a_formType, const glz::generic_sorted &a_data)
 		{
-			if (a_data.is_boolean())
+			if (const auto *boolean = a_data.get_if<bool>())
 			{
-				return a_data.get<bool>();
+				return *boolean;
 			}
-			if (a_data.is_number())
+			if (const auto *number = a_data.get_if<double>())
 			{
-				return a_data.get<double>();
+				return *number;
 			}
-			if (!a_data.is_string())
+			const auto *text = a_data.get_if<std::string>();
+			if (!text)
 			{
 				return std::nullopt;
 			}
-			const auto &text = a_data.get_ref<const std::string &>();
 			if (a_key == "iconColor")
 			{
-				return ColorOf(text);
+				return ColorOf(*text);
 			}
 			if (a_key == "subType" || a_key == "weightClass")
 			{
-				if (const auto number = IndexOf(a_key == "subType" ? SubTypeNames(a_formType) : kArmorSubTypes, text))
+				if (const auto number = IndexOf(a_key == "subType" ? SubTypeNames(a_formType) : kArmorSubTypes, *text))
 				{
 					return *number;
 				}
 			}
-			return text;
+			return *text;
 		}
 
 		bool IconSourceExists(const std::string &a_source)
@@ -244,26 +248,26 @@ namespace Orbit::Integration::I4
 		}
 	}
 
-	std::optional<Rule> ParseRule(const nlohmann::json &a_rule)
+	std::optional<Rule> ParseRule(const glz::generic_sorted::object_t &a_rule)
 	{
-		const auto match = a_rule.find("match");
-		const auto assign = a_rule.find("assign");
-		if (match == a_rule.end() || assign == a_rule.end() || !match->is_object() || !assign->is_object())
+		const auto *match = Find<glz::generic_sorted::object_t>(a_rule, "match");
+		const auto *assign = Find<glz::generic_sorted::object_t>(a_rule, "assign");
+		if (!match || !assign)
 		{
 			return std::nullopt;
 		}
 
 		auto formType = RE::FormType::None;
-		if (const auto name = match->find("formType"); name != match->end() && name->is_string())
+		if (const auto *name = Find<std::string>(*match, "formType"))
 		{
-			if (const auto value = ValueOf(kFormTypes, name->get_ref<const std::string &>()))
+			if (const auto value = ValueOf(kFormTypes, *name))
 			{
 				formType = static_cast<RE::FormType>(static_cast<int>(*value));
 			}
 		}
 
 		Rule rule;
-		for (const auto &[key, spec] : match->items())
+		for (const auto &[key, spec] : *match)
 		{
 			if (key.empty() || key.starts_with('$'))
 			{
@@ -277,7 +281,7 @@ namespace Orbit::Integration::I4
 			}
 		}
 
-		for (const auto &[key, data] : assign->items())
+		for (const auto &[key, data] : *assign)
 		{
 			if (key.empty() || key.starts_with('$'))
 			{
