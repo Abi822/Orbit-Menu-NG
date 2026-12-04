@@ -107,7 +107,7 @@ namespace Orbit::UI
 
 		if (!_font || !ImGui_ImplDX11_Init(device, context))
 		{
-			logger::error("ImGui: Initialisation failed for Orbit Menu!");
+			logger::error("ImGui: Initialisation failed!");
 			ImGui::DestroyContext();
 			_state = State::kFailed;
 			return;
@@ -115,7 +115,7 @@ namespace Orbit::UI
 		ImGui_ImplDX11_CreateDeviceObjects();
 
 		_state = State::kReady;
-		logger::info("ImGui: {} initialised for Orbit Menu", IMGUI_VERSION);
+		logger::info("ImGui: {} Initialised", IMGUI_VERSION);
 	}
 
 	void ImGuiLayer::PreloadImages()

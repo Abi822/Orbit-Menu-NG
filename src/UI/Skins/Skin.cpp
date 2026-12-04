@@ -12,12 +12,18 @@ namespace Orbit::UI::Skins
 			Part part;
 		};
 
-		constexpr std::array kPartNames{PartName{"orbit_background", Part::kItemDescriptionBackground}, PartName{"wheel_background", Part::kItemDescriptionBackground},
-										PartName{"slot_background", Part::kSlot}, PartName{"slot_highlighted_background", Part::kSlotHovered},
-										PartName{"slot_active_background", Part::kSlotEquipped}, PartName{"orbit_slot_glow", Part::kSlotGlow},
-										PartName{"orbit_pointer", Part::kPointer}, PartName{"slot_key_background", Part::kSlotKeyBackground},
-										PartName{"orbit_indicator_active", Part::kPageIndicatorActive}, PartName{"wheel_indicator_active", Part::kPageIndicatorActive},
-										PartName{"orbit_indicator_inactive", Part::kPageIndicatorInactive}, PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive}};
+		constexpr std::array kPartNames{PartName{"orbit_background", Part::kItemDescriptionBackground},
+										PartName{"wheel_background", Part::kItemDescriptionBackground},
+										PartName{"slot_background", Part::kSlot},
+										PartName{"slot_highlighted_background", Part::kSlotHovered},
+										PartName{"slot_active_background", Part::kSlotEquipped},
+										PartName{"orbit_slot_glow", Part::kSlotGlow},
+										PartName{"orbit_pointer", Part::kPointer},
+										PartName{"slot_key_background", Part::kSlotKeyBackground},
+										PartName{"orbit_indicator_active", Part::kPageIndicatorActive},
+										PartName{"wheel_indicator_active", Part::kPageIndicatorActive},
+										PartName{"orbit_indicator_inactive", Part::kPageIndicatorInactive},
+										PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive}};
 
 		std::filesystem::path SkinFolder(std::string_view a_path)
 		{
@@ -92,7 +98,7 @@ namespace Orbit::UI::Skins
 		const auto folder = SkinFolder(a_path);
 		if (folder.empty())
 		{
-			logger::info("Skin: {} is not a folder inside Data, using the built-in look", a_path);
+			logger::info("Skin: {} is not a folder, using the built-in look", a_path);
 			return;
 		}
 		Index(folder);

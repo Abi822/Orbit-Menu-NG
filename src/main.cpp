@@ -23,8 +23,7 @@ namespace
 		}
 		*path /= std::format("{}.log", SKSE::GetPluginName());
 
-		std::vector<spdlog::sink_ptr> sinks{std::make_shared<spdlog::sinks::msvc_sink_mt>(),
-											std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true)};
+		std::vector<spdlog::sink_ptr> sinks{std::make_shared<spdlog::sinks::msvc_sink_mt>(), std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true)};
 		auto log = std::make_shared<spdlog::logger>("global", sinks.begin(), sinks.end());
 		log->set_level(spdlog::level::info);
 		log->flush_on(spdlog::level::info);
@@ -83,10 +82,8 @@ SKSEPluginLoad(const SKSE::LoadInterface *a_skse)
 {
 	SKSE::Init(a_skse, {.log = false, .trampoline = true, .trampolineSize = 70});
 	OpenLog();
-
 	logger::info("Orbit Menu Starting...");
 	logger::info("Orbit Menu loading on Skyrim {}", REL::Module::get().version().string("."));
-
 	Orbit::Config::SettingsStore::Get().Load();
 	Orbit::Translation::LoadTranslation(Orbit::Config::SettingsStore::Get().Snapshot().languagePath);
 	Orbit::Items::Serialization::Register();

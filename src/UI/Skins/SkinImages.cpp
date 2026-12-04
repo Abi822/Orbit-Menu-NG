@@ -17,6 +17,7 @@ namespace Orbit::UI::Skins
 						  .slot = static_cast<float>(a_settings.slotSize),
 						  .itemDescriptionBackground = static_cast<float>(a_settings.itemDescriptionBackgroundSize),
 						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize)};
+
 		if (a_skin.Generation() == _generation && sizes == _sizes)
 		{
 			return;
