@@ -19,6 +19,13 @@ namespace Orbit::Integration::I4
 			return keywords;
 		}
 
+		bool IsEnchanted(const RE::TESForm &a_form, const RE::ExtraDataList *a_extraList)
+		{
+			const auto *enchantable = a_form.As<RE::TESEnchantableForm>();
+			const auto *extra = a_extraList ? a_extraList->GetByType<RE::ExtraEnchantment>() : nullptr;
+			return (enchantable && enchantable->formEnchanting) || (extra && extra->enchantment);
+		}
+
 		void AddMagicData(const RE::MagicItem &a_magic, Values &a_itemData)
 		{
 			a_itemData["spellName"] = std::string{a_magic.GetFullName()};
@@ -82,7 +89,7 @@ namespace Orbit::Integration::I4
 		}
 	}
 
-	Values ItemDataFor(const RE::TESForm &a_form, const Core::ItemType &a_type, bool a_equipped)
+	Values ItemDataFor(const RE::TESForm &a_form, const RE::ExtraDataList *a_extraList, const Core::ItemType &a_type, bool a_equipped)
 	{
 		Values itemData{{"formType", static_cast<double>(std::to_underlying(a_form.GetFormType()))},
 					 {"formId", static_cast<double>(a_form.GetFormID())},
@@ -106,7 +113,7 @@ namespace Orbit::Integration::I4
 			itemData["maxRange"] = static_cast<double>(weapon->weaponData.maxRange);
 			itemData["critDamage"] = static_cast<double>(weapon->criticalData.damage);
 			itemData["baseDamage"] = static_cast<double>(weapon->GetAttackDamage());
-			itemData["isEnchanted"] = weapon->formEnchanting != nullptr;
+			itemData["isEnchanted"] = IsEnchanted(a_form, a_extraList);
 			if (const auto *slot = weapon->GetEquipSlot())
 			{
 				itemData["equipSlot"] = static_cast<double>(slot->GetFormID());
@@ -116,11 +123,12 @@ namespace Orbit::Integration::I4
 		{
 			itemData["partMask"] = static_cast<double>(armor->GetSlotMask().underlying());
 			itemData["weightClass"] = a_type.weightClass == Core::WeightClass::kNone ? Value{} : Value{static_cast<double>(std::to_underlying(a_type.weightClass))};
-			itemData["isEnchanted"] = armor->formEnchanting != nullptr;
+			itemData["isEnchanted"] = IsEnchanted(a_form, a_extraList);
 		}
 		if (const auto *ammo = a_form.As<RE::TESAmmo>())
 		{
 			itemData["flags"] = static_cast<double>(ammo->GetRuntimeData().data.flags.underlying());
+			itemData["isEnchanted"] = IsEnchanted(a_form, a_extraList);
 		}
 		if (const auto *magic = a_form.As<RE::MagicItem>())
 		{
