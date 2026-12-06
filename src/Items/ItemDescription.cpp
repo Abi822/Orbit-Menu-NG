@@ -29,15 +29,26 @@ namespace Orbit::Items
 			return rounded == std::floor(rounded) ? Rounded(rounded) : std::format("{:.1f}", rounded);
 		}
 
-		std::string MagicDescription(RE::MagicItem *a_magic)
+		std::string PlainText(std::string_view a_text)
 		{
-			if (!a_magic)
+			std::string text;
+			bool inTag = false;
+			for (const char character : a_text)
 			{
-				return {};
+				if (character == '<')
+				{
+					inTag = true;
+				}
+				else if (character == '>')
+				{
+					inTag = false;
+				}
+				else if (!inTag)
+				{
+					text += character;
+				}
 			}
-			RE::BSString text;
-			RE::MagicSystem::GetMagicItemDescription(text, a_magic, "", "");
-			return text.c_str() ? text.c_str() : "";
+			return text;
 		}
 
 		std::string FormDescription(RE::TESForm &a_form)
@@ -50,6 +61,23 @@ namespace Orbit::Items
 			RE::BSString text;
 			description->GetDescription(text, &a_form);
 			return text.c_str() ? text.c_str() : "";
+		}
+
+		std::string MagicDescription(RE::MagicItem *a_magic)
+		{
+			if (!a_magic)
+			{
+				return {};
+			}
+			if (auto text = FormDescription(*a_magic); !text.empty())
+			{
+				return text;
+			}
+			using func_t = void (*)(RE::ItemCard *, RE::MagicItem *, RE::BSString *);
+			static REL::Relocation<func_t> func{RELOCATION_ID(51022, 51900)};
+			RE::BSString text;
+			func(nullptr, a_magic, &text);
+			return PlainText(text.c_str() ? text.c_str() : "");
 		}
 
 		std::string KnownEffects(RE::IngredientItem &a_ingredient)
