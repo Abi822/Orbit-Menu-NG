@@ -13,15 +13,20 @@ namespace Orbit::Items
 			return text;
 		}
 
-		std::string Whole(float a_value)
+		std::string Rounded(float a_value)
 		{
 			return std::to_string(std::lround(a_value));
+		}
+
+		std::string WithoutDecimals(float a_value)
+		{
+			return std::to_string(static_cast<int>(a_value));
 		}
 
 		std::string Decimal(float a_value)
 		{
 			const float rounded = std::round(a_value * 10.0f) / 10.0f;
-			return rounded == std::floor(rounded) ? Whole(rounded) : std::format("{:.1f}", rounded);
+			return rounded == std::floor(rounded) ? Rounded(rounded) : std::format("{:.1f}", rounded);
 		}
 
 		std::string MagicDescription(RE::MagicItem *a_magic)
@@ -106,7 +111,7 @@ namespace Orbit::Items
 			{
 				const bool perSecond = spell->GetCastingType() == RE::MagicSystem::CastingType::kConcentration;
 				item.footer.push_back({Translation::Translate("lvl"), SpellLevel(*spell)});
-				item.footer.push_back({Translation::Translate("COST"), Whole(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
+				item.footer.push_back({Translation::Translate("COST"), WithoutDecimals(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
 			}
 			return item;
 		}
@@ -128,7 +133,7 @@ namespace Orbit::Items
 		switch (a_kind)
 		{
 		case ItemKind::kWeapon:
-			line = Translation::Translate("Deals {} Damage", Whole(a_player.GetDamage(&entry)));
+			line = Translation::Translate("Deals {} Damage", Rounded(a_player.GetDamage(&entry)));
 			break;
 		case ItemKind::kAmmo:
 			line = Translation::Translate("Deals {} Damage", Decimal(a_form.As<RE::TESAmmo>()->GetRuntimeData().data.damage));
