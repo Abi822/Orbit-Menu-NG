@@ -50,7 +50,6 @@ namespace Orbit::Items
 		case RE::FormType::Shout:
 			return ItemKind::kShout;
 		case RE::FormType::AlchemyItem:
-			return a_form->As<RE::AlchemyItem>()->IsPoison() ? ItemKind::kNone : ItemKind::kConsumable;
 		case RE::FormType::Ingredient:
 			return ItemKind::kConsumable;
 		case RE::FormType::Misc:
