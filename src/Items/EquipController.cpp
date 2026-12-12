@@ -162,7 +162,7 @@ namespace Orbit::Items
 					{
 						_equipManager.EquipObject(&_player, &a_object, copy->extraList, 1, nullptr, false);
 					}
-					else if (IsHeldByPressedHand(a_hand, inLeft, inRight))
+					else if (IsHeldByPressedHand(a_hand, inLeft, inRight) || (a_object.Is(RE::FormType::Light) && a_hand != Input::Hand::kDefault))
 					{
 						_equipManager.UnequipObject(&_player, &a_object, _inventory.WornExtraList(a_object, leftOnly), 1, nullptr, false);
 					}
