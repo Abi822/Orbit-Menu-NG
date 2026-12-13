@@ -123,7 +123,8 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return std::nullopt;
 		}
-		return _texture.Image(CellX(index), CellY(index, a_size), Pixels(a_size));
+		const int pixels = Pixels(a_size);
+		return _texture.Image(CellX(index), CellY(index, a_size), pixels, pixels);
 	}
 
 	int IconCache::IndexOf(const IconRequest &a_request) const
@@ -158,8 +159,8 @@ namespace Orbit::UI::OrbitMenu
 		else
 		{
 			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cellSize) * static_cast<std::size_t>(_cellSize) * 4);
-			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _slotPixels, blank);
-			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, blank);
+			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _slotPixels, _slotPixels, blank);
+			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, _itemDescriptionPixels, blank);
 			_icons[index] = a_request;
 		}
 		Draw(a_request, a_index);
@@ -171,14 +172,14 @@ namespace Orbit::UI::OrbitMenu
 		if (!a_request.skinFile.empty())
 		{
 			const Skins::SvgImage image{a_request.skinFile};
-			const auto slotIcon = image.Rasterize(_slotPixels);
-			const auto itemDescriptionIcon = image.Rasterize(_itemDescriptionPixels);
+			const auto slotIcon = image.Rasterize(_slotPixels, _slotPixels);
+			const auto itemDescriptionIcon = image.Rasterize(_itemDescriptionPixels, _itemDescriptionPixels);
 			if (slotIcon.empty() || itemDescriptionIcon.empty())
 			{
 				return;
 			}
-			_texture.Upload(x, CellY(a_index, IconSize::kSlot), _slotPixels, slotIcon);
-			_texture.Upload(x, CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, itemDescriptionIcon);
+			_texture.Upload(x, CellY(a_index, IconSize::kSlot), _slotPixels, _slotPixels, slotIcon);
+			_texture.Upload(x, CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, _itemDescriptionPixels, itemDescriptionIcon);
 			return;
 		}
 		Graphics::SwfIcon icon{a_request.source, a_request.label, a_request.tint};

@@ -21,7 +21,8 @@ namespace Orbit::UI::Skins
 									PartName{"orbit_indicator_active", Part::kPageIndicatorActive},
 									PartName{"wheel_indicator_active", Part::kPageIndicatorActive},
 									PartName{"orbit_indicator_inactive", Part::kPageIndicatorInactive},
-									PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive}};
+									PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive},
+									PartName{"controls_hint_background", Part::kControlsHintBackground}};
 
 	static std::filesystem::path SkinFolder(std::string_view a_path)
 	{

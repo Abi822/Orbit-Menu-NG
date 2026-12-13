@@ -95,7 +95,6 @@ namespace Orbit::Config::SettingsMenu
 			KeyRow("Equip in right hand:", Input::kBindingRightHand);
 			KeyRow("Swap hands:", Input::kBindingSwapHands);
 
-			NewLine();
 			SeparatorText("I4 (Inventory Interface Information Injector)");
 			if (Integration::I4::Icons::IsInstalled())
 			{

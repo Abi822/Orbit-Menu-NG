@@ -2,35 +2,49 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	constexpr float kControlsHintLineSpacing = 1.3f;
-	constexpr float kControlsHintPadding = 1.1f;
+	constexpr float kBarBottomGap = 0.25f;
 
-	void Painter::DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size, float a_textSize) const
+	ImVec2 Painter::HintBarTopLeft(ImVec2 a_size) const
 	{
-		_drawList.AddRectFilled(a_topLeft, a_topLeft + a_size, Color(_colors.controlsHintBackground, _alpha), a_textSize * kHintBarHeight * 0.5f);
+		const auto &settings = _scene.settings;
+		const ImVec2 topCenter = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};
+		return {topCenter.x - a_size.x * 0.5f, std::min(topCenter.y, _display.y - a_size.y * (1.0f + kBarBottomGap))};
+	}
+
+	void Painter::DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const
+	{
+		const ImVec2 bottomRight = a_topLeft + a_size;
+		const auto image = _scene.skin.Find(Skins::Part::kControlsHintBackground);
+		if (!image)
+		{
+			_drawList.AddRectFilled(a_topLeft, bottomRight, Color(_colors.controlsHintBackground, _alpha), a_size.y * 0.5f);
+			return;
+		}
+		const float imageWidth = a_size.y * image->widthPerHeight;
+		const float end = std::min(imageWidth, a_size.x) * 0.5f;
+		const float endUv = (image->uv1.x - image->uv0.x) * end / imageWidth;
+		const std::array x{a_topLeft.x, a_topLeft.x + end, bottomRight.x - end, bottomRight.x};
+		const std::array u{image->uv0.x, image->uv0.x + endUv, image->uv1.x - endUv, image->uv1.x};
+		Graphics::PremultipliedDraw premultiplied{_drawList};
+		for (std::size_t i = 0; i + 1 < x.size(); ++i)
+		{
+			_drawList.AddImage(image->texture, {x[i], a_topLeft.y}, {x[i + 1], bottomRight.y}, {u[i], image->uv0.y}, {u[i + 1], image->uv1.y}, Graphics::PremultipliedColor(_alpha));
+		}
 	}
 
 	void Painter::DrawControlsHint() const
 	{
-		const auto &settings = _scene.settings;
-		if (!settings.showControlsHint || !_scene.input.open)
+		if (!_scene.settings.showControlsHint || !_scene.input.open || _scene.content.ControlsHint().empty())
 		{
 			return;
 		}
-		const float size = TextPx(settings.controlsHintTextSize);
-		const auto &controlsHint = _scene.content.ControlsHint();
-		const auto &pageLine = _scene.content.PageLine();
-		const float pageLineGap = pageLine.text.empty() ? 0.0f : size * kControlsHintLineSpacing;
-		const ImVec2 barSize{std::max(controlsHint.Width(size), pageLine.Width(size)) + size * kControlsHintPadding * 2.0f, size * kHintBarHeight + pageLineGap};
-		ImVec2 at = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};
-		at.y = std::min(at.y, _display.y - barSize.y - size * kHintBarBottomGap);
-		DrawHintBar({at.x - barSize.x * 0.5f, at.y}, barSize, size);
-		at.y += size * (kHintBarHeight - 1.0f) * 0.5f;
-		Text(size, at, _colors.controlsHint, controlsHint);
-		if (pageLineGap > 0.0f)
+		if (_scene.settings.useImGuiIcons)
 		{
-			at.y += pageLineGap;
-			Text(size, at, _colors.controlsHint, pageLine);
+			DrawControlsHintIcon();
+		}
+		else
+		{
+			DrawControlsHintText();
 		}
 	}
 }

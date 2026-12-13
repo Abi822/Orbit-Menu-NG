@@ -56,32 +56,17 @@ namespace Orbit::UI::OrbitMenu
 		std::uint32_t IconChangeCount() const { return _iconChanges; }
 		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
 		const Palette &Colors() const { return _colors; }
-		const TextLine &ControlsHint() const { return _controlsHint; }
-		const TextLine &PageLine() const { return _pageLine; }
-		const std::vector<HintAction> &IconHint() const { return _iconHint; }
+		const std::vector<HintAction> &ControlsHint() const { return _controlsHint; }
 		int Page() const { return _page; }
 		int LastEquippedSlot() const { return _lastEquippedSlot; }
 		const TextLine &EmptyLabel() const { return _empty; }
 		int FirstFilledSlot() const;
 
 	private:
-		struct ControlsHintKeys
-		{
-			std::uint32_t open = Input::kKeyBindNone;
-			std::uint32_t left = Input::kKeyBindNone;
-			std::uint32_t right = Input::kKeyBindNone;
-			std::uint32_t swap = Input::kKeyBindNone;
-			bool assign = false;
-			bool releaseToEquip = false;
-			bool toggle = false;
-		};
-
 		bool DescribeSlots(const Config::Settings &a_settings, bool a_force);
 		void LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		static std::string BuildControlsHint(const ControlsHintKeys &a_keys);
-		void LayoutIconHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label);
 		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		const ImFont *_font = nullptr;
@@ -100,9 +85,7 @@ namespace Orbit::UI::OrbitMenu
 		Core::PerSlot<SlotText> _text{};
 		Core::PerSlot<ItemDescriptionLayout> _descriptions{};
 		Palette _colors{};
-		TextLine _controlsHint;
-		TextLine _pageLine;
-		std::vector<HintAction> _iconHint;
+		std::vector<HintAction> _controlsHint;
 		TextLine _empty;
 	};
 }

@@ -16,10 +16,11 @@ namespace Orbit::UI::Skins
 		kPointer,
 		kSlotKeyBackground,
 		kPageIndicatorActive,
-		kPageIndicatorInactive
+		kPageIndicatorInactive,
+		kControlsHintBackground
 	};
 
-	inline constexpr std::size_t kPartCount = 9;
+	inline constexpr std::size_t kPartCount = 10;
 
 	class Skin
 	{

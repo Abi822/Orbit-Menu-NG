@@ -175,7 +175,6 @@ namespace Orbit::Config
 		controlsHintTextSize = a_from.controlsHintTextSize;
 		controlsHintX = a_from.controlsHintX;
 		controlsHintY = a_from.controlsHintY;
-
 		skinPath = a_from.skinPath;
 	}
 

@@ -15,6 +15,7 @@ namespace Orbit::UI::Graphics
 		ImTextureRef texture;
 		ImVec2 uv0{};
 		ImVec2 uv1{};
+		float widthPerHeight = 1.0f;
 	};
 
 	class GpuTexture
@@ -42,12 +43,12 @@ namespace Orbit::UI::Graphics
 		bool Create(int a_width, int a_height);
 		void Reset();
 		void Clear();
-		void Upload(int a_x, int a_y, int a_size, const std::vector<std::uint8_t> &a_rgba);
+		void Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba);
 
 		bool Valid() const { return _view != nullptr; }
 		int Width() const { return _width; }
 		int Height() const { return _height; }
-		CachedImage Image(int a_x, int a_y, int a_size) const;
+		CachedImage Image(int a_x, int a_y, int a_width, int a_height) const;
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> _texture;

@@ -31,9 +31,14 @@ namespace Orbit::UI::Skins
 		}
 	}
 
-	std::vector<std::uint8_t> SvgImage::Rasterize(int a_size) const
+	float SvgImage::WidthPerHeight() const
 	{
-		if (!_image || a_size < 1)
+		return _image ? _image->width / _image->height : 1.0f;
+	}
+
+	std::vector<std::uint8_t> SvgImage::Rasterize(int a_width, int a_height) const
+	{
+		if (!_image || a_width < 1 || a_height < 1)
 		{
 			return {};
 		}
@@ -43,11 +48,12 @@ namespace Orbit::UI::Skins
 			return {};
 		}
 
-		const float size = static_cast<float>(a_size);
-		const float scale = std::min(size / _image->width, size / _image->height);
-		std::vector<std::uint8_t> pixels(static_cast<std::size_t>(a_size) * static_cast<std::size_t>(a_size) * 4);
-		nsvgRasterize(rasterizer.get(), _image.get(), (size - _image->width * scale) * 0.5f, (size - _image->height * scale) * 0.5f, scale,
-					  pixels.data(), a_size, a_size, a_size * 4);
+		const float width = static_cast<float>(a_width);
+		const float height = static_cast<float>(a_height);
+		const float scale = std::min(width / _image->width, height / _image->height);
+		std::vector<std::uint8_t> pixels(static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4);
+		nsvgRasterize(rasterizer.get(), _image.get(), (width - _image->width * scale) * 0.5f, (height - _image->height * scale) * 0.5f, scale,
+					  pixels.data(), a_width, a_height, a_width * 4);
 
 		for (std::size_t i = 0; i < pixels.size(); i += 4)
 		{

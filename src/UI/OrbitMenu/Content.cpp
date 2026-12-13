@@ -9,7 +9,6 @@ namespace Orbit::UI::OrbitMenu
 {
 	constexpr std::size_t kTitleLines = 2;
 	constexpr std::size_t kKeyLength = 3;
-	constexpr auto kSeparator = "   |   ";
 
 	static IconRequest IconFor(const Core::SlotView &a_view, const Skins::Skin &a_skin)
 	{
@@ -89,14 +88,12 @@ namespace Orbit::UI::OrbitMenu
 			_gamepad = a_input.gamepad;
 			_assign = a_input.assign;
 			LayoutKeys(text, a_settings);
-			LayoutControlsHint(text, a_settings);
 		}
 		const int page = a_settings.enablePages ? Items::Pages::Get().Current() : 0;
 		if (settingsChanged || modeChanged || fontChanged || page != _page)
 		{
 			_page = page;
-			_pageLine = a_settings.enablePages ? Measure(text, Items::Pages::Get().PageHint(a_settings, _gamepad)) : TextLine{};
-			LayoutIconHint(text, a_settings);
+			LayoutControlsHint(text, a_settings);
 		}
 		_ready = true;
 	}
@@ -218,57 +215,8 @@ namespace Orbit::UI::OrbitMenu
 
 	void Content::LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
+		_controlsHint.clear();
 		const auto &s = a_settings;
-		ControlsHintKeys keys = _gamepad ? ControlsHintKeys{s.gamepadActivationKey, s.gamepadLeftHandKey, s.gamepadRightHandKey, s.gamepadSwapHandsKey}
-										 : ControlsHintKeys{s.activationKey, s.leftHandKey, s.rightHandKey, s.swapHandsKey};
-		keys.assign = _assign;
-		keys.releaseToEquip = s.releaseToEquip;
-		keys.toggle = s.toggleOrbitMenu;
-		_controlsHint = Measure(a_text, BuildControlsHint(keys));
-	}
-
-	std::string Content::BuildControlsHint(const ControlsHintKeys &a_keys)
-	{
-		const bool equip = a_keys.releaseToEquip && !a_keys.assign;
-		std::string controlsHint = a_keys.toggle ? Translation::Translate(equip ? "Press {} to equip" : "Press {} to close", Input::KeyName(a_keys.open))
-												 : Translation::Translate(equip ? "Release {} to equip" : "Release {} to close", Input::KeyName(a_keys.open));
-		const bool left = a_keys.left != Input::kKeyBindNone;
-		const bool right = a_keys.right != Input::kKeyBindNone;
-		if (a_keys.assign)
-		{
-			if (left && right)
-			{
-				controlsHint += kSeparator + Translation::Translate("Assign: {} or {}", Input::KeyName(a_keys.left), Input::KeyName(a_keys.right));
-			}
-			else if (left || right)
-			{
-				controlsHint += kSeparator + Translation::Translate("Assign: {}", Input::KeyName(left ? a_keys.left : a_keys.right));
-			}
-			return controlsHint;
-		}
-		if (left && right)
-		{
-			controlsHint += kSeparator + Translation::Translate("Equip in hand: {}, {} or both", Input::KeyName(a_keys.left), Input::KeyName(a_keys.right));
-		}
-		else if (left || right)
-		{
-			controlsHint += kSeparator + Translation::Translate(left ? "Left hand: {}" : "Right hand: {}", Input::KeyName(left ? a_keys.left : a_keys.right));
-		}
-		if (a_keys.swap != Input::kKeyBindNone && a_keys.swap != a_keys.open)
-		{
-			controlsHint += kSeparator + Translation::Translate("Swap hands: {}", Input::KeyName(a_keys.swap));
-		}
-		return controlsHint;
-	}
-
-	void Content::LayoutIconHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
-	{
-		_iconHint.clear();
-		const auto &s = a_settings;
-		if (!s.useImGuiIcons)
-		{
-			return;
-		}
 		const auto open = _gamepad ? s.gamepadActivationKey : s.activationKey;
 		const auto left = _gamepad ? s.gamepadLeftHandKey : s.leftHandKey;
 		const auto right = _gamepad ? s.gamepadRightHandKey : s.rightHandKey;
@@ -283,7 +231,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (s.enablePages)
 		{
-			AddHintAction(a_text, {previousPage, nextPage}, s.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", _page + 1, s.numberOfPages));
+			AddHintAction(a_text, {previousPage, nextPage}, Items::Pages::Get().PageHint(s));
 		}
 	}
 
@@ -300,7 +248,7 @@ namespace Orbit::UI::OrbitMenu
 		if (!action.keys.empty())
 		{
 			action.label = Measure(a_text, std::move(a_label));
-			_iconHint.push_back(std::move(action));
+			_controlsHint.push_back(std::move(action));
 		}
 	}
 

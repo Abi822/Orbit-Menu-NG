@@ -13,7 +13,8 @@ namespace Orbit::UI::Skins
 						  .pointer = static_cast<float>(a_settings.pointerSize),
 						  .slot = static_cast<float>(a_settings.slotSize),
 						  .itemDescriptionBackground = static_cast<float>(a_settings.itemDescriptionBackgroundSize),
-						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize)};
+						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize),
+						  .controlsHint = static_cast<float>(a_settings.controlsHintTextSize) * OrbitMenu::Layout::kControlsHintHeight};
 
 		if (a_skin.ChangeCount() == _seenSkinChanges && sizes == _sizes)
 		{
@@ -24,7 +25,8 @@ namespace Orbit::UI::Skins
 		_sizes = sizes;
 		_images = {};
 		std::array<std::vector<std::uint8_t>, kPartCount> pixels{};
-		std::array<int, kPartCount> pixelSizes{};
+		std::array<int, kPartCount> widths{};
+		std::array<int, kPartCount> heights{};
 		std::array<int, kPartCount> offsets{};
 		int width = kGap;
 		int height = 0;
@@ -37,15 +39,18 @@ namespace Orbit::UI::Skins
 			{
 				continue;
 			}
-			pixelSizes[i] = static_cast<int>(std::ceil(PartSize(part, sizes) * sizes.pixelScale));
-			pixels[i] = SvgImage{file}.Rasterize(pixelSizes[i]);
+			const SvgImage image{file};
+			const float size = std::ceil(PartSize(part, sizes) * sizes.pixelScale);
+			heights[i] = static_cast<int>(size);
+			widths[i] = part == Part::kControlsHintBackground ? static_cast<int>(std::ceil(size * image.WidthPerHeight())) : heights[i];
+			pixels[i] = image.Rasterize(widths[i], heights[i]);
 			if (pixels[i].empty())
 			{
 				continue;
 			}
 			offsets[i] = width;
-			width += pixelSizes[i] + kGap;
-			height = std::max(height, pixelSizes[i] + kGap * 2);
+			width += widths[i] + kGap;
+			height = std::max(height, heights[i] + kGap * 2);
 		}
 
 		if (height == 0)
@@ -62,8 +67,8 @@ namespace Orbit::UI::Skins
 		{
 			if (!pixels[i].empty())
 			{
-				_texture.Upload(offsets[i], kGap, pixelSizes[i], pixels[i]);
-				_images[i] = _texture.Image(offsets[i], kGap, pixelSizes[i]);
+				_texture.Upload(offsets[i], kGap, widths[i], heights[i], pixels[i]);
+				_images[i] = _texture.Image(offsets[i], kGap, widths[i], heights[i]);
 			}
 		}
 	}
@@ -89,6 +94,8 @@ namespace Orbit::UI::Skins
 		case Part::kPageIndicatorActive:
 		case Part::kPageIndicatorInactive:
 			return a_sizes.pageIndicator;
+		case Part::kControlsHintBackground:
+			return a_sizes.controlsHint;
 		default:
 			return largestSlot;
 		}

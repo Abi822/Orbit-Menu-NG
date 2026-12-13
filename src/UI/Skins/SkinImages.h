@@ -22,6 +22,7 @@ namespace Orbit::UI::Skins
 			float slot = 0.0f;
 			float itemDescriptionBackground = 0.0f;
 			float pageIndicator = 0.0f;
+			float controlsHint = 0.0f;
 			bool operator==(const Sizes &) const = default;
 		};
 

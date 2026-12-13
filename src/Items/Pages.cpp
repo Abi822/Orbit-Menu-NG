@@ -1,5 +1,4 @@
 #include "Items/Pages.h"
-#include "Input/KeyBinds.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -39,25 +38,9 @@ namespace Orbit::Items
 		logger::info("Pages: User cleared pages 2 and up");
 	}
 
-	std::string Pages::PageHint(const Config::Settings &a_settings, bool a_gamepad) const
+	std::string Pages::PageHint(const Config::Settings &a_settings) const
 	{
-		std::string line = a_settings.showPageIndicator ? std::string{} : Translation::Translate("Page {} of {}", Current() + 1, a_settings.numberOfPages);
-		const auto previous = a_gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;
-		const auto next = a_gamepad ? a_settings.gamepadNextPageKey : a_settings.nextPageKey;
-		std::string keys;
-		for (const auto key : {previous, next})
-		{
-			if (key != Input::kKeyBindNone)
-			{
-				keys += keys.empty() ? Input::KeyName(key) : ", " + Input::KeyName(key);
-			}
-		}
-		if (!keys.empty())
-		{
-			const auto select = Translation::Translate("Select Page: {}", keys);
-			line += line.empty() ? select : "   |   " + select;
-		}
-		return line;
+		return a_settings.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", Current() + 1, a_settings.numberOfPages);
 	}
 
 	Pages::PageArray Pages::Snapshot() const

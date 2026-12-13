@@ -141,24 +141,24 @@ namespace Orbit::UI::Graphics
 		context->ClearRenderTargetView(_target.Get(), kTransparent);
 	}
 
-	void GpuTexture::Upload(int a_x, int a_y, int a_size, const std::vector<std::uint8_t> &a_rgba)
+	void GpuTexture::Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba)
 	{
 		auto *context = GameContext();
-		const auto bytes = static_cast<std::size_t>(a_size) * static_cast<std::size_t>(a_size) * 4;
-		if (!context || !_texture || a_size < 1 || a_rgba.size() < bytes || a_x + a_size > _width || a_y + a_size > _height)
+		const auto bytes = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4;
+		if (!context || !_texture || a_width < 1 || a_height < 1 || a_rgba.size() < bytes || a_x + a_width > _width || a_y + a_height > _height)
 		{
 			return;
 		}
-		const D3D11_BOX box{static_cast<UINT>(a_x), static_cast<UINT>(a_y), 0, static_cast<UINT>(a_x + a_size), static_cast<UINT>(a_y + a_size), 1};
-		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(a_size * 4), 0);
+		const D3D11_BOX box{static_cast<UINT>(a_x), static_cast<UINT>(a_y), 0, static_cast<UINT>(a_x + a_width), static_cast<UINT>(a_y + a_height), 1};
+		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(a_width * 4), 0);
 	}
 
-	CachedImage GpuTexture::Image(int a_x, int a_y, int a_size) const
+	CachedImage GpuTexture::Image(int a_x, int a_y, int a_width, int a_height) const
 	{
 		const float width = static_cast<float>(std::max(_width, 1));
 		const float height = static_cast<float>(std::max(_height, 1));
 		const auto id = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(_view.Get()));
-		return {ImTextureRef{id}, {static_cast<float>(a_x) / width, static_cast<float>(a_y) / height}, {static_cast<float>(a_x + a_size) / width, static_cast<float>(a_y + a_size) / height}};
+		return {ImTextureRef{id}, {static_cast<float>(a_x) / width, static_cast<float>(a_y) / height}, {static_cast<float>(a_x + a_width) / width, static_cast<float>(a_y + a_height) / height}, static_cast<float>(a_width) / static_cast<float>(a_height)};
 	}
 
 	PremultipliedDraw::PremultipliedDraw(ImDrawList &a_drawList) : _drawList(a_drawList)
