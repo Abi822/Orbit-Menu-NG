@@ -1,21 +1,12 @@
 #include "UI/Graphics/TextMeasure.h"
 #include <cfloat>
+#include <linebreak.h>
 
 namespace Orbit::UI::Graphics
 {
-	constexpr auto kEllipsis = "...";
-
-	static void PopCharacter(std::string &a_text)
-	{
-		while (!a_text.empty() && (static_cast<unsigned char>(a_text.back()) & 0xC0) == 0x80)
-		{
-			a_text.pop_back();
-		}
-		if (!a_text.empty())
-		{
-			a_text.pop_back();
-		}
-	}
+	constexpr auto kDots = "...";
+	constexpr auto kLineBreakRules = "-strict";
+	constexpr std::string_view kSpaces = " \t\r";
 
 	float TextMeasure::Width(float a_size, std::string_view a_text) const
 	{
@@ -26,31 +17,68 @@ namespace Orbit::UI::Graphics
 		return _font->CalcTextSizeA(a_size, FLT_MAX, 0.0f, a_text.data(), a_text.data() + a_text.size()).x;
 	}
 
+	std::vector<Word> TextMeasure::SplitWords(float a_size, std::string_view a_text, float a_maxWidth) const
+	{
+		std::vector<Word> words;
+		auto start = a_text.find_first_not_of(kSpaces);
+		while (start != std::string_view::npos)
+		{
+			const auto end = a_text.find_first_of(kSpaces, start);
+			const auto word = a_text.substr(start, end - start);
+			const float width = Width(a_size, word);
+			if (width > a_maxWidth)
+			{
+				SplitLongWord(a_size, word, words);
+			}
+			else
+			{
+				words.push_back({word, width, true});
+			}
+			start = a_text.find_first_not_of(kSpaces, end);
+		}
+		return words;
+	}
+
+	void TextMeasure::SplitLongWord(float a_size, std::string_view a_word, std::vector<Word> &a_words) const
+	{
+		std::vector<char> lineBreaks(a_word.size());
+		set_linebreaks_utf8(reinterpret_cast<const utf8_t *>(a_word.data()), a_word.size(), kLineBreakRules, lineBreaks.data());
+		std::size_t start = 0;
+		for (std::size_t end = 1; end <= a_word.size(); ++end)
+		{
+			if (end == a_word.size() || lineBreaks[end - 1] == LINEBREAK_ALLOWBREAK)
+			{
+				const auto piece = a_word.substr(start, end - start);
+				a_words.push_back({piece, Width(a_size, piece), start == 0});
+				start = end;
+			}
+		}
+	}
+
 	std::vector<std::string> TextMeasure::Wrap(float a_size, std::string_view a_text, float a_maxWidth, std::size_t a_maxLines) const
 	{
 		std::vector<std::string> lines;
-		std::string line;
-		std::size_t start = 0;
-		while (start < a_text.size())
+		for (const auto &word : SplitWords(a_size, a_text, a_maxWidth))
 		{
-			std::size_t end = a_text.find(' ', start);
-			if (end == std::string_view::npos)
+			if (lines.empty())
 			{
-				end = a_text.size();
+				lines.push_back(std::string{word.text});
+				continue;
 			}
-			const std::string_view word = a_text.substr(start, end - start);
-			std::string candidate = line.empty() ? std::string{word} : line + ' ' + std::string{word};
-			if (!line.empty() && Width(a_size, candidate) > a_maxWidth && lines.size() + 1 < a_maxLines)
+			std::string longerLine = lines.back();
+			if (word.spaceBefore)
 			{
-				lines.push_back(std::move(line));
-				candidate = std::string{word};
+				longerLine += ' ';
 			}
-			line = std::move(candidate);
-			start = end + 1;
-		}
-		if (!line.empty())
-		{
-			lines.push_back(std::move(line));
+			longerLine += word.text;
+			if (Width(a_size, longerLine) > a_maxWidth && lines.size() < a_maxLines)
+			{
+				lines.push_back(std::string{word.text});
+			}
+			else
+			{
+				lines.back() = std::move(longerLine);
+			}
 		}
 		if (!lines.empty() && Width(a_size, lines.back()) > a_maxWidth)
 		{
@@ -61,14 +89,16 @@ namespace Orbit::UI::Graphics
 
 	void TextMeasure::Shorten(float a_size, std::string &a_line, float a_maxWidth) const
 	{
-		while (!a_line.empty() && Width(a_size, a_line + kEllipsis) > a_maxWidth)
+		const char *cutAt = nullptr;
+		_font->CalcTextSizeA(a_size, a_maxWidth - Width(a_size, kDots), 0.0f, a_line.data(), a_line.data() + a_line.size(), &cutAt);
+		while (a_line.data() + a_line.size() > cutAt)
 		{
-			PopCharacter(a_line);
+			a_line.pop_back();
 		}
 		while (!a_line.empty() && a_line.back() == ' ')
 		{
 			a_line.pop_back();
 		}
-		a_line += kEllipsis;
+		a_line += kDots;
 	}
 }

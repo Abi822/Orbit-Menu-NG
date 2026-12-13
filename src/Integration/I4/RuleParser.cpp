@@ -167,7 +167,7 @@ namespace Orbit::Integration::I4
 		}
 		else if (a_spec.is_null())
 		{
-			a_out.emplace_back();
+			a_out.push_back({});
 		}
 		else if (const auto *list = a_spec.get_if<glz::generic_sorted::array_t>())
 		{

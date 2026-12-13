@@ -27,7 +27,6 @@ namespace Orbit::UI::OrbitMenu
 	constexpr int kEvenLineSteps = 8;
 	constexpr int kCentringSteps = 3;
 	constexpr float kCentringTolerance = 1.0f;
-	constexpr std::string_view kSpaces = " \t\r";
 
 	struct Sizes
 	{
@@ -55,8 +54,7 @@ namespace Orbit::UI::OrbitMenu
 
 	struct Words
 	{
-		std::vector<std::string_view> text;
-		std::vector<float> widths;
+		std::vector<Graphics::Word> text;
 		float space = 0.0f;
 	};
 
@@ -131,27 +129,17 @@ namespace Orbit::UI::OrbitMenu
 			return _fixedWidth > 0.0f ? _fixedWidth : WidthAt(_radius, a_top, a_size);
 		}
 
-		Words Measure(float a_size, std::string_view a_text) const
+		Words Measure(float a_size, std::string_view a_text, float a_narrowestLine) const
 		{
 			Words words;
 			for (const auto line : std::views::split(a_text, '\n'))
 			{
-				const std::string_view text{line.begin(), line.end()};
-				auto start = text.find_first_not_of(kSpaces);
-				if (start != std::string_view::npos && !words.text.empty())
+				const auto lineWords = _text.SplitWords(a_size, {line.begin(), line.end()}, a_narrowestLine);
+				if (!lineWords.empty() && !words.text.empty())
 				{
-					words.text.emplace_back();
+					words.text.push_back({});
 				}
-				while (start != std::string_view::npos)
-				{
-					const auto end = text.find_first_of(kSpaces, start);
-					words.text.push_back(text.substr(start, end - start));
-					start = text.find_first_not_of(kSpaces, end);
-				}
-			}
-			for (const auto word : words.text)
-			{
-				words.widths.push_back(_text.Width(a_size, word));
+				words.text.insert(words.text.end(), lineWords.begin(), lineWords.end());
 			}
 			words.space = _text.Width(a_size, " ");
 			return words;
@@ -172,20 +160,23 @@ namespace Orbit::UI::OrbitMenu
 				}
 				const float width = std::min(LineWidth(top, a_size), a_maxWidth);
 				const bool last = lines.text.size() + 1 == a_maxLines || top + a_lineHeight + a_size > a_block.bottom;
-				std::string text{words[next]};
-				float textWidth = a_words.widths[next];
-				for (++next; next < words.size() && !words[next].empty(); ++next)
+				std::string text{words[next].text};
+				float textWidth = words[next].width;
+				for (++next; next < words.size() && !words[next].text.empty(); ++next)
 				{
-					const float longer = textWidth + a_words.space + a_words.widths[next];
+					const float longer = textWidth + (words[next].spaceBefore ? a_words.space : 0.0f) + words[next].width;
 					if (longer > width)
 					{
 						break;
 					}
-					text += ' ';
-					text += words[next];
+					if (words[next].spaceBefore)
+					{
+						text += ' ';
+					}
+					text += words[next].text;
 					textWidth = longer;
 				}
-				if (next < words.size() && words[next].empty())
+				if (next < words.size() && words[next].text.empty())
 				{
 					++next;
 				}
@@ -213,7 +204,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				return lines;
 			}
-			float narrow = std::ranges::max(a_words.widths);
+			float narrow = std::ranges::max(a_words.text, {}, &Graphics::Word::width).width;
 			float wide = std::ranges::max(lines.widths);
 			for (int step = 0; step < kEvenLineSteps; ++step)
 			{
@@ -234,7 +225,7 @@ namespace Orbit::UI::OrbitMenu
 
 		bool AddLines(Block &a_block, std::string_view a_text, float a_size, float a_lineHeight, std::size_t a_maxLines, ItemDescriptionLayout::TextRole a_role) const
 		{
-			const Words words = Measure(a_size, a_text);
+			const Words words = Measure(a_size, a_text, LineWidth(a_block.bottom - a_size, a_size));
 			const Lines lines = a_block.even ? WrapEvenly(words, a_size, a_lineHeight, a_maxLines, a_block)
 											 : Wrap(words, a_size, a_lineHeight, a_maxLines, a_block, FLT_MAX);
 			float top = a_block.y;

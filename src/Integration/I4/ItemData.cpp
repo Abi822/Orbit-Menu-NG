@@ -11,7 +11,7 @@ namespace Orbit::Integration::I4
 			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
 			if (name && *name)
 			{
-				keywords.emplace_back(name);
+				keywords.push_back(name);
 			}
 		}
 		return keywords;

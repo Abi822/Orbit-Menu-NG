@@ -13,6 +13,10 @@
       "version>=": "1.92.8",
       "features": ["dx11-binding"]
     },
+    {
+      "name": "libunibreak",
+      "version>=": "7.0"
+    },
     "nanosvg",
     "rapidcsv",
     "simpleini",

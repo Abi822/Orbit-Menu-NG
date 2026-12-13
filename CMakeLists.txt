@@ -38,6 +38,7 @@ include(${commonlibsse_SOURCE_DIR}/cmake/CommonLibSSE.cmake)
 
 find_package(glaze CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
+find_package(libunibreak CONFIG REQUIRED)
 find_package(NanoSVG CONFIG REQUIRED)
 find_path(SIMPLEINI_INCLUDE_DIRS SimpleIni.h REQUIRED)
 
@@ -60,7 +61,7 @@ add_commonlibsse_plugin(${PROJECT_NAME} AUTHOR ${AUTHOR_NAME} SOURCES ${sources}
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 target_include_directories(${PROJECT_NAME} PRIVATE src ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${skse_menu_framework_api_SOURCE_DIR} ${SIMPLEINI_INCLUDE_DIRS})
-target_link_libraries(${PROJECT_NAME} PRIVATE glaze::glaze imgui::imgui NanoSVG::nanosvg NanoSVG::nanosvgrast)
+target_link_libraries(${PROJECT_NAME} PRIVATE glaze::glaze imgui::imgui libunibreak::libunibreak NanoSVG::nanosvg NanoSVG::nanosvgrast)
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
 	UNICODE
