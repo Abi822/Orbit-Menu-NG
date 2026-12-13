@@ -117,7 +117,7 @@ namespace Orbit::Config::SettingsMenu
 			SeparatorText("ImGui Icons");
 			if (Integration::ImGuiIcons::KeyIcons::IsInstalled(_settings.imGuiIconsPath))
 			{
-				Check("Use ImGui Icons##orbit", _settings.useImGuiIcons, "Shows the keys in the Controls Hint as icons instead of words. Needs the ImGui Icons mod.");
+				Check("Use ImGui Icons##orbit", _settings.useImGuiIcons);
 			}
 			else
 			{
@@ -262,8 +262,8 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Controls Hint"));
-			Text("%s", Translation::Translate("Controls Hint Position"));
 			Check("Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
+			Text("%s", Translation::Translate("Controls Hint Position"));
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Color("Background Colour##orbit_controls_hint_background_colour", _settings.controlsHintBackgroundColor);
