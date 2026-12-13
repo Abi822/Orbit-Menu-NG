@@ -231,11 +231,16 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (s.enablePages)
 		{
-			AddHintAction(a_text, {previousPage, nextPage}, Items::Pages::Get().PageHint(s));
+			float widestPageHint = 0.0f;
+			for (int page = 0; page < s.numberOfPages; ++page)
+			{
+				widestPageHint = std::max(widestPageHint, Measure(a_text, Items::Pages::PageHint(s, page)).widthPerPixel);
+			}
+			AddHintAction(a_text, {previousPage, nextPage}, Items::Pages::PageHint(s, _page), widestPageHint);
 		}
 	}
 
-	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label)
+	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label, float a_minLabelWidth)
 	{
 		HintAction action;
 		for (const auto key : a_keys)
@@ -248,6 +253,7 @@ namespace Orbit::UI::OrbitMenu
 		if (!action.keys.empty())
 		{
 			action.label = Measure(a_text, std::move(a_label));
+			action.label.widthPerPixel = std::max(action.label.widthPerPixel, a_minLabelWidth);
 			_controlsHint.push_back(std::move(action));
 		}
 	}

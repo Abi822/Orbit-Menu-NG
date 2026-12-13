@@ -10,6 +10,16 @@ namespace Orbit::Integration::ImGuiIcons
 	constexpr std::string_view kGameMouseWheel = "MouseWheel";
 	constexpr std::string_view kIconMouseWheel = "Wheel";
 
+	static std::filesystem::path IconFolder(const std::string &a_path)
+	{
+		const std::filesystem::path folder{std::u8string{a_path.begin(), a_path.end()}};
+		if (folder.has_root_name() || folder.relative_path().empty())
+		{
+			return {};
+		}
+		return std::filesystem::path{"Data"} / folder.relative_path();
+	}
+
 	static std::filesystem::path FileName(std::uint32_t a_key)
 	{
 		const bool playStation = RE::ControlMap::GetSingleton()->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis;
@@ -49,6 +59,19 @@ namespace Orbit::Integration::ImGuiIcons
 		return icon;
 	}
 
+	bool KeyIcons::IsInstalled(const std::string &a_path)
+	{
+		static std::string checkedPath;
+		static bool installed = false;
+		if (a_path != checkedPath)
+		{
+			std::error_code error;
+			checkedPath = a_path;
+			installed = std::filesystem::is_directory(IconFolder(a_path), error);
+		}
+		return installed;
+	}
+
 	void KeyIcons::Update(const Config::Settings &a_settings, std::uint32_t a_settingsChanges, bool a_gamepad)
 	{
 		const auto *gamepad = a_gamepad ? RE::BSInputDeviceManager::GetSingleton()->GetGamepad() : nullptr;
@@ -62,7 +85,7 @@ namespace Orbit::Integration::ImGuiIcons
 		std::filesystem::path folder;
 		if (s.useImGuiIcons)
 		{
-			folder = std::u8string{s.imGuiIconsPath.begin(), s.imGuiIconsPath.end()};
+			folder = IconFolder(s.imGuiIconsPath);
 		}
 		if (folder != _folder || gamepad != _gamepad)
 		{
@@ -70,7 +93,7 @@ namespace Orbit::Integration::ImGuiIcons
 			_gamepad = gamepad;
 			_icons.clear();
 		}
-		if (folder.has_root_name() || folder.relative_path().empty())
+		if (folder.empty())
 		{
 			return;
 		}
@@ -82,7 +105,7 @@ namespace Orbit::Integration::ImGuiIcons
 		{
 			if (key != Input::kKeyBindNone && !_icons.contains(key))
 			{
-				_icons.emplace(key, LoadIcon(std::filesystem::path{"Data"} / folder.relative_path() / FileName(key)));
+				_icons.emplace(key, LoadIcon(folder / FileName(key)));
 				searched = true;
 			}
 		}

@@ -80,6 +80,12 @@ namespace Orbit::Config
 		std::uint32_t itemDescriptionBorderColor{};
 		bool showItemDescriptionInnerBorder{};
 		std::uint32_t itemDescriptionInnerBorderColor{};
+		bool showControlsHintBorder{};
+		std::uint32_t controlsHintBorderColor{};
+		bool showControlsHintInnerBorder{};
+		std::uint32_t controlsHintInnerBorderColor{};
+		bool showControlsHintButtonColor{};
+		std::uint32_t controlsHintButtonColor{};
 		bool showSlotBackground{};
 		std::uint32_t slotColor{};
 		std::int32_t slotSize{};
@@ -142,6 +148,7 @@ namespace Orbit::Config
 		bool showControlsHint{};
 		std::uint32_t controlsHintColor{};
 		std::uint32_t controlsHintBackgroundColor{};
+		bool controlsHintRoundedBorder{};
 		std::int32_t controlsHintTextSize{};
 		std::int32_t controlsHintX{};
 		std::int32_t controlsHintY{};

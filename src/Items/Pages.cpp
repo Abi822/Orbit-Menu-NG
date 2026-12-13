@@ -38,9 +38,9 @@ namespace Orbit::Items
 		logger::info("Pages: User cleared pages 2 and up");
 	}
 
-	std::string Pages::PageHint(const Config::Settings &a_settings) const
+	std::string Pages::PageHint(const Config::Settings &a_settings, int a_page)
 	{
-		return a_settings.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", Current() + 1, a_settings.numberOfPages);
+		return a_settings.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", a_page + 1, a_settings.numberOfPages);
 	}
 
 	Pages::PageArray Pages::Snapshot() const

@@ -67,7 +67,7 @@ namespace Orbit::UI::OrbitMenu
 		void LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label);
+		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label, float a_minLabelWidth = 0.0f);
 		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		const ImFont *_font = nullptr;
 		bool _ready = false;

@@ -5,6 +5,7 @@
 #include "Input/InputManager.h"
 #include "Input/KeyBinds.h"
 #include "Integration/I4/Icons.h"
+#include "Integration/ImGuiIcons/KeyIcons.h"
 #include "Items/Pages.h"
 #include "Items/SlotStore.h"
 #include "Translation/Translation.h"
@@ -95,6 +96,7 @@ namespace Orbit::Config::SettingsMenu
 			KeyRow("Equip in right hand:", Input::kBindingRightHand);
 			KeyRow("Swap hands:", Input::kBindingSwapHands);
 
+			NewLine();
 			SeparatorText("I4 (Inventory Interface Information Injector)");
 			if (Integration::I4::Icons::IsInstalled())
 			{
@@ -112,9 +114,22 @@ namespace Orbit::Config::SettingsMenu
 				}
 			}
 
-			NewLine();
 			SeparatorText("ImGui Icons");
-			Check("Use ImGui Icons##orbit", _settings.useImGuiIcons, "Shows the keys in the Controls Hint as icons instead of words. Needs the ImGui Icons mod.");
+			if (Integration::ImGuiIcons::KeyIcons::IsInstalled(_settings.imGuiIconsPath))
+			{
+				Check("Use ImGui Icons##orbit", _settings.useImGuiIcons, "Shows the keys in the Controls Hint as icons instead of words. Needs the ImGui Icons mod.");
+			}
+			else
+			{
+				bool unavailable = false;
+				BeginDisabled();
+				Checkbox(Label("Use ImGui Icons##orbit"), &unavailable);
+				EndDisabled();
+				if (IsItemHovered(ImGuiMCP::ImGuiHoveredFlags_AllowWhenDisabled))
+				{
+					SetTooltip("%s", Translation::Translate("ImGui Icons not installed!"));
+				}
+			}
 
 			SeparatorText(Translation::Translate("Messages"));
 			Check("Show HUD messages##orbit", _settings.showHudMessages);
@@ -163,15 +178,18 @@ namespace Orbit::Config::SettingsMenu
 				Color("Item Description Highlight Colour##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
 				Color("Item Description Border Colour##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
 				Color("Item Description Inner Border Colour##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
+				Color("Controls Hint Border Colour##orbit", _settings.showControlsHintBorder, _settings.controlsHintBorderColor);
+				Color("Controls Hint Inner Border Colour##orbit", _settings.showControlsHintInnerBorder, _settings.controlsHintInnerBorderColor);
+				Color("Controls Hint Button Colour##orbit", _settings.showControlsHintButtonColor, _settings.controlsHintButtonColor);
 			}
 			else
 			{
-				Color("Highlight Colour##orbit", _settings.highlightColor);
+				Color("Colour##orbit", _settings.highlightColor);
 			}
-			Check("Advanced Highlight Colours##orbit", _settings.advancedHighlightColors);
+			Check("Advanced Colours##orbit", _settings.advancedHighlightColors);
 			if (!_settings.advancedHighlightColors)
 			{
-				Check("Show Highlight Colour##orbit", _settings.showHighlightColor);
+				Check("Show Colour##orbit", _settings.showHighlightColor);
 			}
 			Check("Show Background##orbit", _settings.showBackground);
 			Check("Show the Controls Hint##orbit", _settings.showControlsHint);
@@ -245,6 +263,7 @@ namespace Orbit::Config::SettingsMenu
 			NewLine();
 			SeparatorText(Translation::Translate("Controls Hint"));
 			Text("%s", Translation::Translate("Controls Hint Position"));
+			Check("Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Color("Background Colour##orbit_controls_hint_background_colour", _settings.controlsHintBackgroundColor);

@@ -17,6 +17,7 @@ namespace Orbit::Integration::ImGuiIcons
 	class KeyIcons
 	{
 	public:
+		static bool IsInstalled(const std::string &a_path);
 		void Update(const Config::Settings &a_settings, std::uint32_t a_settingsChanges, bool a_gamepad);
 		const KeyIcon *Find(std::uint32_t a_key) const;
 

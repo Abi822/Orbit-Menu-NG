@@ -3,6 +3,17 @@
 namespace Orbit::UI::OrbitMenu
 {
 	constexpr float kBarBottomGap = 0.25f;
+	constexpr float kBarCornerCut = 0.293f;
+	constexpr float kBarInnerLineInset = 4.0f;
+
+	static std::array<ImVec2, 8> HintBarCorners(ImVec2 a_topLeft, ImVec2 a_bottomRight)
+	{
+		const float cut = (a_bottomRight.y - a_topLeft.y) * kBarCornerCut;
+		return {ImVec2{a_topLeft.x + cut, a_topLeft.y}, ImVec2{a_bottomRight.x - cut, a_topLeft.y},
+				ImVec2{a_bottomRight.x, a_topLeft.y + cut}, ImVec2{a_bottomRight.x, a_bottomRight.y - cut},
+				ImVec2{a_bottomRight.x - cut, a_bottomRight.y}, ImVec2{a_topLeft.x + cut, a_bottomRight.y},
+				ImVec2{a_topLeft.x, a_bottomRight.y - cut}, ImVec2{a_topLeft.x, a_topLeft.y + cut}};
+	}
 
 	ImVec2 Painter::HintBarTopLeft(ImVec2 a_size) const
 	{
@@ -17,7 +28,18 @@ namespace Orbit::UI::OrbitMenu
 		const auto image = _scene.skin.Find(Skins::Part::kControlsHintBackground);
 		if (!image)
 		{
-			_drawList.AddRectFilled(a_topLeft, bottomRight, Color(_colors.controlsHintBackground, _alpha), a_size.y * 0.5f);
+			if (_scene.settings.controlsHintRoundedBorder)
+			{
+				_drawList.AddRectFilled(a_topLeft, bottomRight, Color(_colors.controlsHintBackground, _alpha), a_size.y * 0.5f);
+				_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintBorder, _alpha), a_size.y * 0.5f, std::max(1.0f, Px(1.5f)));
+				return;
+			}
+			const ImVec2 inset{Px(kBarInnerLineInset), Px(kBarInnerLineInset)};
+			const auto outer = HintBarCorners(a_topLeft, bottomRight);
+			const auto inner = HintBarCorners(a_topLeft + inset, bottomRight - inset);
+			_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBackground, _alpha));
+			_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBorder, _alpha), ImDrawFlags_Closed, std::max(1.0f, Px(1.5f)));
+			_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, std::max(1.0f, Px(1.0f)));
 			return;
 		}
 		const float imageWidth = a_size.y * image->widthPerHeight;

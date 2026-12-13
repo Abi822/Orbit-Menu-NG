@@ -88,6 +88,12 @@ namespace Orbit::Config
 		a_visit(kDisplay, "sItemDescriptionBorderColor", Color{a_settings.itemDescriptionBorderColor});
 		a_visit(kDisplay, "bShowItemDescriptionInnerBorder", a_settings.showItemDescriptionInnerBorder);
 		a_visit(kDisplay, "sItemDescriptionInnerBorderColor", Color{a_settings.itemDescriptionInnerBorderColor});
+		a_visit(kDisplay, "bShowControlsHintBorder", a_settings.showControlsHintBorder);
+		a_visit(kDisplay, "sControlsHintBorderColor", Color{a_settings.controlsHintBorderColor});
+		a_visit(kDisplay, "bShowControlsHintInnerBorder", a_settings.showControlsHintInnerBorder);
+		a_visit(kDisplay, "sControlsHintInnerBorderColor", Color{a_settings.controlsHintInnerBorderColor});
+		a_visit(kDisplay, "bShowControlsHintButtonColor", a_settings.showControlsHintButtonColor);
+		a_visit(kDisplay, "sControlsHintButtonColor", Color{a_settings.controlsHintButtonColor});
 		a_visit(kDisplay, "bShowSlotBackground", a_settings.showSlotBackground);
 		a_visit(kDisplay, "sSlotColor", Color{a_settings.slotColor});
 		a_visit(kDisplay, "iSlotSize", a_settings.slotSize);
@@ -150,6 +156,7 @@ namespace Orbit::Config
 		a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
 		a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
 		a_visit(kDisplay, "sControlsHintBackgroundColor", Color{a_settings.controlsHintBackgroundColor});
+		a_visit(kDisplay, "bControlsHintRoundedBorder", a_settings.controlsHintRoundedBorder);
 		a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
 		a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
 		a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
