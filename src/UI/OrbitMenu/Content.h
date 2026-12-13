@@ -65,12 +65,12 @@ namespace Orbit::UI::OrbitMenu
 	private:
 		bool DescribeSlots(const Config::Settings &a_settings, bool a_force);
 		void LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
+		void LayoutSlotText(std::size_t a_slot, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label, float a_minLabelWidth = 0.0f);
-		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
+		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label);
+		TextLine PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const;
 		const ImFont *_font = nullptr;
-		bool _ready = false;
 		bool _gamepad = false;
 		bool _assign = false;
 		int _page = 0;

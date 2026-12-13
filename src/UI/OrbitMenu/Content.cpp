@@ -30,7 +30,14 @@ namespace Orbit::UI::OrbitMenu
 		return request;
 	}
 
-	static std::string_view HandLabel(Core::HeldIn a_heldIn)
+	static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line)
+	{
+		constexpr float kMeasureSize = 32.0f;
+		const float width = a_text.Width(kMeasureSize, a_line);
+		return {std::move(a_line), width / kMeasureSize};
+	}
+
+	static const char *HandLabel(Core::HeldIn a_heldIn)
 	{
 		switch (a_heldIn)
 		{
@@ -41,61 +48,79 @@ namespace Orbit::UI::OrbitMenu
 		case Core::HeldIn::kBoth:
 			return Translation::Translate("LR");
 		default:
-			return {};
+			return "";
 		}
 	}
 
-	static std::string ShortKeyName(std::string a_name)
+	static std::string ShortKeyName(const std::string &a_name)
 	{
 		const auto name = SKSE::stl::utf8_to_utf16(a_name).value_or(std::wstring{});
 		if (name.size() <= kKeyLength)
 		{
 			return a_name;
 		}
-		std::wstring letters;
-		for (std::size_t i = 0; i < name.size(); ++i)
+		std::wstring initials;
+		wchar_t previous = L' ';
+		for (const wchar_t letter : name)
 		{
-			if (name[i] != L' ' && (i == 0 || name[i - 1] == L' '))
+			if (letter != L' ' && previous == L' ')
 			{
-				letters += name[i];
+				initials += letter;
 			}
+			previous = letter;
 		}
-		const auto &text = letters.size() > 1 ? letters : name;
-		return SKSE::stl::utf16_to_utf8(text.substr(0, kKeyLength)).value_or(std::string{});
+		const auto &shortName = initials.size() > 1 ? initials : name;
+		return SKSE::stl::utf16_to_utf8(shortName.substr(0, kKeyLength)).value_or(std::string{});
+	}
+
+	static ItemDescriptionLayout DescriptionFor(const Core::ItemDescription &a_description, bool a_hasIcon, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
+	{
+		if (!a_settings.showItemDescription)
+		{
+			return {};
+		}
+		if (a_settings.staticItemDescription)
+		{
+			return ItemDescriptionLayout::ComputeStaticDescription(a_text, a_description, a_settings);
+		}
+		const float titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
+		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
+		const float iconSize = a_hasIcon && a_settings.showItemIconDescription ? static_cast<float>(a_settings.itemIconDescriptionSize) : 0.0f;
+		const float radius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f;
+		return ItemDescriptionLayout::ComputeDynamicDescription(a_text, a_description, titleSize, textSize, iconSize, radius);
 	}
 
 	void Content::Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input)
 	{
-		const bool settingsChanged = a_settingsChanged || !_ready;
-		const bool skinChanged = a_skin.ChangeCount() != _seenSkinChanges;
-		const bool modeChanged = !_ready || a_input.gamepad != _gamepad || a_input.assign != _assign;
-		const bool fontChanged = &a_font != _font;
+		const Graphics::TextMeasure text{a_font};
+		const bool redoAll = a_settingsChanged || &a_font != _font;
 		_font = &a_font;
-		if (settingsChanged)
+		if (a_settingsChanged)
 		{
 			_colors = Palette::Make(a_settings);
 		}
 
-		const Graphics::TextMeasure text{a_font};
-		const bool viewsChanged = a_input.open && DescribeSlots(a_settings, a_input.justOpened || settingsChanged);
-		if (viewsChanged || settingsChanged || skinChanged || fontChanged)
+		const bool slotsChanged = a_input.open && DescribeSlots(a_settings, a_input.justOpened || a_settingsChanged);
+		if (redoAll || slotsChanged || a_skin.ChangeCount() != _seenSkinChanges)
 		{
 			_seenSkinChanges = a_skin.ChangeCount();
 			LayoutSlots(text, a_settings, a_skin);
 		}
-		if (settingsChanged || modeChanged || fontChanged)
+
+		const bool modeChanged = a_input.gamepad != _gamepad || a_input.assign != _assign;
+		if (redoAll || modeChanged)
 		{
 			_gamepad = a_input.gamepad;
 			_assign = a_input.assign;
 			LayoutKeys(text, a_settings);
 		}
+
 		const int page = a_settings.enablePages ? Items::Pages::Get().Current() : 0;
-		if (settingsChanged || modeChanged || fontChanged || page != _page)
+		if (redoAll || modeChanged || page != _page)
 		{
 			_page = page;
 			LayoutControlsHint(text, a_settings);
 		}
-		_ready = true;
 	}
 
 	void Content::PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin)
@@ -123,9 +148,14 @@ namespace Orbit::UI::OrbitMenu
 
 	int Content::FirstFilledSlot() const
 	{
-		const auto filled = std::ranges::find_if(_views, [](const Core::SlotView &a_view)
-												 { return a_view.state != Core::SlotState::kEmpty; });
-		return filled == _views.end() ? -1 : static_cast<int>(filled - _views.begin());
+		for (int slot = 0; slot < Core::kMaxSlots; ++slot)
+		{
+			if (View(slot).state != Core::SlotState::kEmpty)
+			{
+				return slot;
+			}
+		}
+		return -1;
 	}
 
 	bool Content::DescribeSlots(const Config::Settings &a_settings, bool a_force)
@@ -151,45 +181,13 @@ namespace Orbit::UI::OrbitMenu
 
 	void Content::LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin)
 	{
-		const float nameSize = static_cast<float>(a_settings.slotNameTextSize);
 		_empty = Measure(a_text, Translation::Translate("Empty"));
-
-		auto icons = _icons;
+		Core::PerSlot<IconRequest> icons;
 		for (std::size_t i = 0; i < _views.size(); ++i)
 		{
-			const auto &view = _views[i];
-			icons[i] = IconFor(view, a_skin);
-
-			auto &text = _text[i];
-			text.title.clear();
-			if (a_settings.showSlotName)
-			{
-				for (auto &line : a_text.Wrap(nameSize, view.title, nameSize * kTitleWidthRatio, kTitleLines))
-				{
-					text.title.push_back(Measure(a_text, std::move(line)));
-				}
-			}
-			text.status = view.state == Core::SlotState::kMissing ? Measure(a_text, view.status) : TextLine{};
-			const auto hand = a_settings.showHand ? HandLabel(view.heldIn) : std::string_view{};
-			text.hand = hand.empty() ? TextLine{} : Measure(a_text, std::string{hand});
-			const bool equipped = a_settings.showEquipped && view.state == Core::SlotState::kEquipped && view.heldIn == Core::HeldIn::kNone;
-			text.equipped = equipped ? Measure(a_text, Translation::Translate("EQ")) : TextLine{};
-
-			if (!a_settings.showItemDescription)
-			{
-				_descriptions[i] = {};
-			}
-			else if (a_settings.staticItemDescription)
-			{
-				_descriptions[i] = ItemDescriptionLayout::ComputeStaticDescription(a_text, view.description, a_settings);
-			}
-			else
-			{
-				_descriptions[i] = ItemDescriptionLayout::ComputeDynamicDescription(a_text, view.description, static_cast<float>(a_settings.itemDescriptionTitleTextSize),
-																					static_cast<float>(a_settings.itemDescriptionTextSize),
-																					a_settings.showItemIconDescription && !icons[i].Empty() ? static_cast<float>(a_settings.itemIconDescriptionSize) : 0.0f,
-																					static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f);
-			}
+			icons[i] = IconFor(_views[i], a_skin);
+			_descriptions[i] = DescriptionFor(_views[i].description, !icons[i].Empty(), a_text, a_settings);
+			LayoutSlotText(i, a_text, a_settings);
 		}
 		if (icons != _icons)
 		{
@@ -198,49 +196,69 @@ namespace Orbit::UI::OrbitMenu
 		}
 	}
 
+	void Content::LayoutSlotText(std::size_t a_slot, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
+	{
+		const auto &view = _views[a_slot];
+		auto &text = _text[a_slot];
+		text.title.clear();
+		text.status = {};
+		text.hand = {};
+		text.equipped = {};
+		if (a_settings.showSlotName)
+		{
+			const float size = static_cast<float>(a_settings.slotNameTextSize);
+			for (auto &line : a_text.Wrap(size, view.title, size * kTitleWidthRatio, kTitleLines))
+			{
+				text.title.push_back(Measure(a_text, std::move(line)));
+			}
+		}
+		if (view.state == Core::SlotState::kMissing)
+		{
+			text.status = Measure(a_text, view.status);
+		}
+		if (a_settings.showHand)
+		{
+			text.hand = Measure(a_text, HandLabel(view.heldIn));
+		}
+		if (a_settings.showEquipped && view.state == Core::SlotState::kEquipped && view.heldIn == Core::HeldIn::kNone)
+		{
+			text.equipped = Measure(a_text, Translation::Translate("EQ"));
+		}
+	}
+
 	void Content::LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
 		const bool show = a_settings.showSlotKeys && (!_gamepad || a_settings.showSlotKeysOnController) && !a_settings.enableMoreSlots;
-		for (std::size_t i = 0; i < _text.size(); ++i)
+		for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
 		{
-			const auto key = show && i < a_settings.slotKeys.size() ? a_settings.slotKeys[i] : Input::kKeyBindNone;
-			if (key == Input::kKeyBindNone)
-			{
-				_text[i].key = {};
-				continue;
-			}
-			_text[i].key = Measure(a_text, ShortKeyName(Input::KeyName(key)));
+			const auto key = a_settings.slotKeys[i];
+			_text[i].key = show && key != Input::kKeyBindNone ? Measure(a_text, ShortKeyName(Input::KeyName(key))) : TextLine{};
 		}
 	}
 
 	void Content::LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
+		const auto open = _gamepad ? a_settings.gamepadActivationKey : a_settings.activationKey;
+		const auto left = _gamepad ? a_settings.gamepadLeftHandKey : a_settings.leftHandKey;
+		const auto right = _gamepad ? a_settings.gamepadRightHandKey : a_settings.rightHandKey;
+		const auto swap = _gamepad ? a_settings.gamepadSwapHandsKey : a_settings.swapHandsKey;
+		const auto previousPage = _gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;
+		const auto nextPage = _gamepad ? a_settings.gamepadNextPageKey : a_settings.nextPageKey;
+
 		_controlsHint.clear();
-		const auto &s = a_settings;
-		const auto open = _gamepad ? s.gamepadActivationKey : s.activationKey;
-		const auto left = _gamepad ? s.gamepadLeftHandKey : s.leftHandKey;
-		const auto right = _gamepad ? s.gamepadRightHandKey : s.rightHandKey;
-		const auto swap = _gamepad ? s.gamepadSwapHandsKey : s.swapHandsKey;
-		const auto previousPage = _gamepad ? s.gamepadPreviousPageKey : s.previousPageKey;
-		const auto nextPage = _gamepad ? s.gamepadNextPageKey : s.nextPageKey;
-		AddHintAction(a_text, {open}, Translation::Translate(s.releaseToEquip && !_assign ? "Equip" : "Close"));
-		AddHintAction(a_text, {left, right}, Translation::Translate(_assign ? "Assign" : "Equip in hand"));
+		AddHintAction(a_text, {open}, Measure(a_text, Translation::Translate(a_settings.releaseToEquip && !_assign ? "Equip" : "Close")));
+		AddHintAction(a_text, {left, right}, Measure(a_text, Translation::Translate(_assign ? "Assign" : "Equip in hand")));
 		if (!_assign && swap != open)
 		{
-			AddHintAction(a_text, {swap}, Translation::Translate("Swap hands"));
+			AddHintAction(a_text, {swap}, Measure(a_text, Translation::Translate("Swap hands")));
 		}
-		if (s.enablePages)
+		if (a_settings.enablePages)
 		{
-			float widestPageHint = 0.0f;
-			for (int page = 0; page < s.numberOfPages; ++page)
-			{
-				widestPageHint = std::max(widestPageHint, Measure(a_text, Items::Pages::PageHint(s, page)).widthPerPixel);
-			}
-			AddHintAction(a_text, {previousPage, nextPage}, Items::Pages::PageHint(s, _page), widestPageHint);
+			AddHintAction(a_text, {previousPage, nextPage}, PageLabel(a_text, a_settings));
 		}
 	}
 
-	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label, float a_minLabelWidth)
+	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label)
 	{
 		HintAction action;
 		for (const auto key : a_keys)
@@ -252,16 +270,19 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (!action.keys.empty())
 		{
-			action.label = Measure(a_text, std::move(a_label));
-			action.label.widthPerPixel = std::max(action.label.widthPerPixel, a_minLabelWidth);
+			action.label = std::move(a_label);
 			_controlsHint.push_back(std::move(action));
 		}
 	}
 
-	TextLine Content::Measure(const Graphics::TextMeasure &a_text, std::string a_line)
+	TextLine Content::PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const
 	{
-		constexpr float kMeasureSize = 32.0f;
-		const float width = a_text.Width(kMeasureSize, a_line);
-		return {std::move(a_line), width / kMeasureSize};
+		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page));
+		for (int page = 0; page < a_settings.numberOfPages; ++page)
+		{
+			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page));
+			label.widthPerPixel = std::max(label.widthPerPixel, other.widthPerPixel);
+		}
+		return label;
 	}
 }
