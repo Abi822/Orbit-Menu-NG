@@ -31,6 +31,7 @@ namespace Orbit::UI::OrbitMenu
 		ImVec4 descriptionBright;
 		ImVec4 descriptionDim;
 		ImVec4 controlsHint;
+		ImVec4 controlsHintBackground;
 		ImVec4 pageIndicatorActive;
 		ImVec4 pageIndicatorInactive;
 		ImVec4 itemDescriptionFill;

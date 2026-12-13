@@ -96,6 +96,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			_page = page;
 			_pageLine = a_settings.enablePages ? Measure(text, Items::Pages::Get().PageHint(a_settings, _gamepad)) : TextLine{};
+			LayoutIconHint(text, a_settings);
 		}
 		_ready = true;
 	}
@@ -258,6 +259,49 @@ namespace Orbit::UI::OrbitMenu
 			controlsHint += kSeparator + Translation::Translate("Swap hands: {}", Input::KeyName(a_keys.swap));
 		}
 		return controlsHint;
+	}
+
+	void Content::LayoutIconHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
+	{
+		_iconHint.clear();
+		const auto &s = a_settings;
+		if (!s.useImGuiIcons)
+		{
+			return;
+		}
+		const auto open = _gamepad ? s.gamepadActivationKey : s.activationKey;
+		const auto left = _gamepad ? s.gamepadLeftHandKey : s.leftHandKey;
+		const auto right = _gamepad ? s.gamepadRightHandKey : s.rightHandKey;
+		const auto swap = _gamepad ? s.gamepadSwapHandsKey : s.swapHandsKey;
+		const auto previousPage = _gamepad ? s.gamepadPreviousPageKey : s.previousPageKey;
+		const auto nextPage = _gamepad ? s.gamepadNextPageKey : s.nextPageKey;
+		AddHintAction(a_text, {open}, Translation::Translate(s.releaseToEquip && !_assign ? "Equip" : "Close"));
+		AddHintAction(a_text, {left, right}, Translation::Translate(_assign ? "Assign" : "Equip in hand"));
+		if (!_assign && swap != open)
+		{
+			AddHintAction(a_text, {swap}, Translation::Translate("Swap hands"));
+		}
+		if (s.enablePages)
+		{
+			AddHintAction(a_text, {previousPage, nextPage}, s.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", _page + 1, s.numberOfPages));
+		}
+	}
+
+	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label)
+	{
+		HintAction action;
+		for (const auto key : a_keys)
+		{
+			if (key != Input::kKeyBindNone)
+			{
+				action.keys.push_back({key, Measure(a_text, Input::KeyName(key))});
+			}
+		}
+		if (!action.keys.empty())
+		{
+			action.label = Measure(a_text, std::move(a_label));
+			_iconHint.push_back(std::move(action));
+		}
 	}
 
 	TextLine Content::Measure(const Graphics::TextMeasure &a_text, std::string a_line)

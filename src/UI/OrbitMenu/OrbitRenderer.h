@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Integration/ImGuiIcons/KeyIcons.h"
 #include "UI/OrbitMenu/Animation.h"
 #include "UI/OrbitMenu/Content.h"
 #include "UI/OrbitMenu/IconCache.h"
@@ -25,12 +26,13 @@ namespace Orbit::UI::OrbitMenu
 		OrbitRenderer() = default;
 		bool SyncSettings();
 		void UpdateContent(ImFont &a_font, const MenuInput &a_input);
-		void UpdateImages(ImVec2 a_display);
+		void UpdateImages(ImVec2 a_display, bool a_gamepad);
 		Animation _animation;
 		Config::Settings _settings;
 		std::optional<std::uint32_t> _seenSettingsChanges;
 		Skins::Skin _skin;
 		Skins::SkinImages _skinImages;
+		Integration::ImGuiIcons::KeyIcons _keyIcons;
 		Content _content;
 		IconCache _icons;
 	};

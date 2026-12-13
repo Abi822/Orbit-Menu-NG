@@ -113,6 +113,10 @@ namespace Orbit::Config::SettingsMenu
 				}
 			}
 
+			NewLine();
+			SeparatorText("ImGui Icons");
+			Check("Use ImGui Icons##orbit", _settings.useImGuiIcons, "Shows the keys in the Controls Hint as icons instead of words. Needs the ImGui Icons mod.");
+
 			SeparatorText(Translation::Translate("Messages"));
 			Check("Show HUD messages##orbit", _settings.showHudMessages);
 
@@ -244,6 +248,7 @@ namespace Orbit::Config::SettingsMenu
 			Text("%s", Translation::Translate("Controls Hint Position"));
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
+			Color("Background Colour##orbit_controls_hint_background_colour", _settings.controlsHintBackgroundColor);
 
 			NewLine();
 			SeparatorText(Translation::Translate("Text"));

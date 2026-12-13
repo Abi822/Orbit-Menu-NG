@@ -85,7 +85,14 @@ namespace Orbit::UI::OrbitMenu
 		}
 		DrawItemDescription();
 		const int controlsHintVertex = _drawList.VtxBuffer.Size;
-		DrawControlsHint();
+		if (_scene.settings.useImGuiIcons)
+		{
+			DrawIconHint();
+		}
+		else
+		{
+			DrawControlsHint();
+		}
 		DrawPageIndicator();
 		Bend(firstVertex, controlsHintVertex);
 	}

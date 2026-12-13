@@ -31,4 +31,23 @@ namespace Orbit::Input
 		auto name = InputMap::GetKeyName(a_keybind);
 		return name.empty() ? Translation::Translate("Key {}", a_keybind) : name;
 	}
+
+	std::string ButtonName(std::uint32_t a_keybind)
+	{
+		auto *devices = RE::BSInputDeviceManager::GetSingleton();
+		RE::BSFixedString name;
+		if (IsGamepadBind(a_keybind))
+		{
+			devices->GetDeviceButtonNameFromID(RE::INPUT_DEVICE::kGamepad, InputMap::GamepadKeycodeToMask(a_keybind), name);
+		}
+		else if (IsMouseBind(a_keybind))
+		{
+			devices->GetDeviceButtonNameFromID(RE::INPUT_DEVICE::kMouse, a_keybind - kMouseLeft, name);
+		}
+		else
+		{
+			devices->GetDeviceButtonNameFromID(RE::INPUT_DEVICE::kKeyboard, a_keybind, name);
+		}
+		return name.c_str();
+	}
 }

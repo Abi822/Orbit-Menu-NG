@@ -32,6 +32,7 @@ namespace Orbit::Input
 
 	std::optional<std::uint32_t> ToKeyBind(const RE::ButtonEvent &a_event);
 	std::string KeyName(std::uint32_t a_keybind);
+	std::string ButtonName(std::uint32_t a_keybind);
 
 	struct KeyBinding
 	{

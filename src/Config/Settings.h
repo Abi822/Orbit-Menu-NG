@@ -141,6 +141,7 @@ namespace Orbit::Config
 		std::int32_t pointerRotation{};
 		bool showControlsHint{};
 		std::uint32_t controlsHintColor{};
+		std::uint32_t controlsHintBackgroundColor{};
 		std::int32_t controlsHintTextSize{};
 		std::int32_t controlsHintX{};
 		std::int32_t controlsHintY{};
@@ -149,6 +150,8 @@ namespace Orbit::Config
 		std::string languagePath;
 		bool useI4{};
 		std::string i4Path;
+		bool useImGuiIcons{};
+		std::string imGuiIconsPath;
 		bool showHudMessages{};
 		static constexpr float kMinSensitivity = 0.1f;
 		static constexpr float kMaxSensitivity = 5.0f;

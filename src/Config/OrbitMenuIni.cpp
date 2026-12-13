@@ -149,6 +149,7 @@ namespace Orbit::Config
 		a_visit(kDisplay, "iPointerRotation", a_settings.pointerRotation);
 		a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
 		a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
+		a_visit(kDisplay, "sControlsHintBackgroundColor", Color{a_settings.controlsHintBackgroundColor});
 		a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
 		a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
 		a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
@@ -157,6 +158,8 @@ namespace Orbit::Config
 		a_visit(kTranslation, "sLanguagePath", a_settings.languagePath);
 		a_visit(kIntegration, "bUseI4", a_settings.useI4);
 		a_visit(kIntegration, "sI4Path", a_settings.i4Path);
+		a_visit(kIntegration, "bUseImGuiIcons", a_settings.useImGuiIcons);
+		a_visit(kIntegration, "sImGuiIconsPath", a_settings.imGuiIconsPath);
 		a_visit(kMessages, "bShowHudMessages", a_settings.showHudMessages);
 	}
 

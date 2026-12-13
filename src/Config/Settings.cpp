@@ -171,6 +171,7 @@ namespace Orbit::Config
 		pointerRotation = a_from.pointerRotation;
 		showControlsHint = a_from.showControlsHint;
 		controlsHintColor = a_from.controlsHintColor;
+		controlsHintBackgroundColor = a_from.controlsHintBackgroundColor;
 		controlsHintTextSize = a_from.controlsHintTextSize;
 		controlsHintX = a_from.controlsHintX;
 		controlsHintY = a_from.controlsHintY;

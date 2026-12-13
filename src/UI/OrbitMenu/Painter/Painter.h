@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Integration/ImGuiIcons/KeyIcons.h"
 #include "UI/Graphics/GpuTexture.h"
 #include "UI/OrbitMenu/Animation.h"
 #include "UI/OrbitMenu/Content.h"
@@ -19,6 +20,7 @@ namespace Orbit::UI::OrbitMenu
 		const Content &content;
 		const IconCache &icons;
 		const Skins::SkinImages &skin;
+		const Integration::ImGuiIcons::KeyIcons &keyIcons;
 	};
 
 	class Painter
@@ -41,6 +43,8 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kSlotInnerRingInset = 6.0f;
 		static constexpr float kHidden = 0.01f;
 		static constexpr float kMissingAlpha = 0.45f;
+		static constexpr float kHintBarHeight = 2.6f;
+		static constexpr float kHintBarBottomGap = 0.65f;
 		float Px(float a_base) const;
 		float TextPx(std::int32_t a_size) const;
 		float SlotRadius(int a_slot) const;
@@ -71,7 +75,12 @@ namespace Orbit::UI::OrbitMenu
 		void DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const;
 		void DrawHands() const;
 		void DrawEquipped() const;
+		void DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size, float a_textSize) const;
 		void DrawControlsHint() const;
+		float HintKeyWidth(const HintKey &a_key, float a_textSize) const;
+		float HintActionWidth(const HintAction &a_action, float a_textSize) const;
+		void DrawHintKey(const HintKey &a_key, ImVec2 a_leftCenter, float a_textSize) const;
+		void DrawIconHint() const;
 		void DrawPageIndicator() const;
 		ImDrawList &_drawList;
 		ImFont &_font;

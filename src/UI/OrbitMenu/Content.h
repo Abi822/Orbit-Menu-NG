@@ -20,6 +20,18 @@ namespace Orbit::UI::OrbitMenu
 		float Width(float a_size) const { return widthPerPixel * a_size; }
 	};
 
+	struct HintKey
+	{
+		std::uint32_t key = Input::kKeyBindNone;
+		TextLine name;
+	};
+
+	struct HintAction
+	{
+		std::vector<HintKey> keys;
+		TextLine label;
+	};
+
 	struct SlotText
 	{
 		std::vector<TextLine> title;
@@ -46,6 +58,7 @@ namespace Orbit::UI::OrbitMenu
 		const Palette &Colors() const { return _colors; }
 		const TextLine &ControlsHint() const { return _controlsHint; }
 		const TextLine &PageLine() const { return _pageLine; }
+		const std::vector<HintAction> &IconHint() const { return _iconHint; }
 		int Page() const { return _page; }
 		int LastEquippedSlot() const { return _lastEquippedSlot; }
 		const TextLine &EmptyLabel() const { return _empty; }
@@ -68,6 +81,8 @@ namespace Orbit::UI::OrbitMenu
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		static std::string BuildControlsHint(const ControlsHintKeys &a_keys);
+		void LayoutIconHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
+		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, std::string a_label);
 		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		const ImFont *_font = nullptr;
 		bool _ready = false;
@@ -87,6 +102,7 @@ namespace Orbit::UI::OrbitMenu
 		Palette _colors{};
 		TextLine _controlsHint;
 		TextLine _pageLine;
+		std::vector<HintAction> _iconHint;
 		TextLine _empty;
 	};
 }
