@@ -3,7 +3,7 @@
 
 namespace Orbit::Game
 {
-	constexpr float kSmallestChange = 1e-4f;
+	constexpr float kChangeTolerance = 1e-4f;
 	constexpr float kMinSpeed = 1e-6f;
 
 	SlowMotion &SlowMotion::Get()
@@ -78,7 +78,7 @@ namespace Orbit::Game
 		{
 			return;
 		}
-		if (const float current = RE::BSTimer::QGlobalTimeMultiplierTarget(); std::abs(current - _lastSpeed) > kSmallestChange * _lastSpeed)
+		if (const float current = RE::BSTimer::QGlobalTimeMultiplierTarget(); std::abs(current - _lastSpeed) > kChangeTolerance * _lastSpeed)
 		{
 			_baseSpeed = std::min(current / _timeSpeed, _maxBaseSpeed);
 		}
