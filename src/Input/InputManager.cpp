@@ -7,55 +7,52 @@
 
 namespace Orbit::Input
 {
-	namespace
+	constexpr auto kCapturedPressWindow = 250ms;
+	constexpr std::uint8_t kClickLeft = 1 << 0;
+	constexpr std::uint8_t kClickRight = 1 << 1;
+	constexpr float kSwitchDistance = 130.0f;
+
+	static std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 	{
-		constexpr auto kCapturedPressWindow = 250ms;
-		constexpr std::uint8_t kClickLeft = 1 << 0;
-		constexpr std::uint8_t kClickRight = 1 << 1;
-		constexpr float kSwitchDistance = 130.0f;
-
-		std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
+		const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
+		if (a_settings.enableMoreSlots || key == a_settings.slotKeys.end())
 		{
-			const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
-			if (a_settings.enableMoreSlots || key == a_settings.slotKeys.end())
-			{
-				return std::nullopt;
-			}
-			return static_cast<int>(key - a_settings.slotKeys.begin());
+			return std::nullopt;
 		}
+		return static_cast<int>(key - a_settings.slotKeys.begin());
+	}
 
-		int PageStep(const Config::Settings &a_settings, std::uint32_t a_keybind)
+	static int PageStep(const Config::Settings &a_settings, std::uint32_t a_keybind)
+	{
+		if (!a_settings.enablePages)
 		{
-			if (!a_settings.enablePages)
-			{
-				return 0;
-			}
-			if (a_keybind == a_settings.nextPageKey || a_keybind == a_settings.gamepadNextPageKey)
-			{
-				return 1;
-			}
-			if (a_keybind == a_settings.previousPageKey || a_keybind == a_settings.gamepadPreviousPageKey)
-			{
-				return -1;
-			}
 			return 0;
 		}
-
-		bool UsesCombo(const Config::Settings &a_settings)
+		if (a_keybind == a_settings.nextPageKey || a_keybind == a_settings.gamepadNextPageKey)
 		{
-			return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
+			return 1;
 		}
-
-		Core::PointerLimits MouseLimits(float a_deadzone, float a_sensitivity)
+		if (a_keybind == a_settings.previousPageKey || a_keybind == a_settings.gamepadPreviousPageKey)
 		{
-			Core::PointerLimits limits;
-			limits.deadzone = a_deadzone;
-			if (a_sensitivity > 0.0f)
-			{
-				limits.maxDistance = a_deadzone + kSwitchDistance / a_sensitivity;
-			}
-			return limits;
+			return -1;
 		}
+		return 0;
+	}
+
+	static bool UsesCombo(const Config::Settings &a_settings)
+	{
+		return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
+	}
+
+	static Core::PointerLimits MouseLimits(float a_deadzone, float a_sensitivity)
+	{
+		Core::PointerLimits limits;
+		limits.deadzone = a_deadzone;
+		if (a_sensitivity > 0.0f)
+		{
+			limits.maxDistance = a_deadzone + kSwitchDistance / a_sensitivity;
+		}
+		return limits;
 	}
 
 	InputManager &InputManager::Get()

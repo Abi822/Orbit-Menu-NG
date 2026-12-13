@@ -4,81 +4,78 @@
 
 namespace Orbit::UI::Skins
 {
-	namespace
+	struct PartName
 	{
-		struct PartName
-		{
-			std::string_view name;
-			Part part;
-		};
+		std::string_view name;
+		Part part;
+	};
 
-		constexpr std::array kPartNames{PartName{"orbit_background", Part::kItemDescriptionBackground},
-										PartName{"wheel_background", Part::kItemDescriptionBackground},
-										PartName{"slot_background", Part::kSlot},
-										PartName{"slot_highlighted_background", Part::kSlotHovered},
-										PartName{"slot_active_background", Part::kSlotEquipped},
-										PartName{"orbit_slot_glow", Part::kSlotGlow},
-										PartName{"orbit_pointer", Part::kPointer},
-										PartName{"slot_key_background", Part::kSlotKeyBackground},
-										PartName{"orbit_indicator_active", Part::kPageIndicatorActive},
-										PartName{"wheel_indicator_active", Part::kPageIndicatorActive},
-										PartName{"orbit_indicator_inactive", Part::kPageIndicatorInactive},
-										PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive}};
+	constexpr std::array kPartNames{PartName{"orbit_background", Part::kItemDescriptionBackground},
+									PartName{"wheel_background", Part::kItemDescriptionBackground},
+									PartName{"slot_background", Part::kSlot},
+									PartName{"slot_highlighted_background", Part::kSlotHovered},
+									PartName{"slot_active_background", Part::kSlotEquipped},
+									PartName{"orbit_slot_glow", Part::kSlotGlow},
+									PartName{"orbit_pointer", Part::kPointer},
+									PartName{"slot_key_background", Part::kSlotKeyBackground},
+									PartName{"orbit_indicator_active", Part::kPageIndicatorActive},
+									PartName{"wheel_indicator_active", Part::kPageIndicatorActive},
+									PartName{"orbit_indicator_inactive", Part::kPageIndicatorInactive},
+									PartName{"wheel_indicator_inactive", Part::kPageIndicatorInactive}};
 
-		std::filesystem::path SkinFolder(std::string_view a_path)
+	static std::filesystem::path SkinFolder(std::string_view a_path)
+	{
+		while (!a_path.empty() && (a_path.front() == '\\' || a_path.front() == '/'))
 		{
-			while (!a_path.empty() && (a_path.front() == '\\' || a_path.front() == '/'))
-			{
-				a_path.remove_prefix(1);
-			}
-			const std::filesystem::path path{std::u8string{a_path.begin(), a_path.end()}};
-			if (path.empty() || path.has_root_name())
-			{
-				return {};
-			}
-			return std::filesystem::path{"Data"} / path;
+			a_path.remove_prefix(1);
 		}
-
-		template <class Svg>
-		void ForEachSkinFile(const std::filesystem::path &a_folder, Svg a_svg)
+		const std::filesystem::path path{std::u8string{a_path.begin(), a_path.end()}};
+		if (path.empty() || path.has_root_name())
 		{
-			std::error_code error;
-			for (std::filesystem::recursive_directory_iterator it{a_folder, error}, end; !error && it != end; it.increment(error))
+			return {};
+		}
+		return std::filesystem::path{"Data"} / path;
+	}
+
+	template <class Svg>
+	static void ForEachSkinFile(const std::filesystem::path &a_folder, Svg a_svg)
+	{
+		std::error_code error;
+		for (std::filesystem::recursive_directory_iterator it{a_folder, error}, end; !error && it != end; it.increment(error))
+		{
+			std::error_code fileError;
+			if (!it->is_regular_file(fileError))
 			{
-				std::error_code fileError;
-				if (!it->is_regular_file(fileError))
-				{
-					continue;
-				}
-				const auto extension = it->path().extension();
-				if (_wcsicmp(extension.c_str(), L".svg") == 0)
-				{
-					a_svg(it->path(), SKSE::stl::utf16_to_utf8(it->path().stem().native()).value_or(std::string{}));
-				}
+				continue;
+			}
+			const auto extension = it->path().extension();
+			if (_wcsicmp(extension.c_str(), L".svg") == 0)
+			{
+				a_svg(it->path(), SKSE::stl::utf16_to_utf8(it->path().stem().native()).value_or(std::string{}));
 			}
 		}
+	}
 
-		RE::FormID ItemFormID(RE::TESDataHandler &a_data, std::string_view a_name)
+	static RE::FormID ItemFormID(RE::TESDataHandler &a_data, std::string_view a_name)
+	{
+		auto separator = a_name.rfind("_0x");
+		if (separator == std::string_view::npos)
 		{
-			auto separator = a_name.rfind("_0x");
-			if (separator == std::string_view::npos)
-			{
-				separator = a_name.rfind("_0X");
-			}
-			if (separator == std::string_view::npos)
-			{
-				return 0;
-			}
-			const auto digits = a_name.substr(separator + 3);
-			RE::FormID localID = 0;
-			const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), localID, 16);
-			if (error != std::errc{} || end != digits.data() + digits.size())
-			{
-				return 0;
-			}
-			const auto *form = a_data.LookupForm(localID, a_name.substr(0, separator));
-			return form ? form->GetFormID() : 0;
+			separator = a_name.rfind("_0X");
 		}
+		if (separator == std::string_view::npos)
+		{
+			return 0;
+		}
+		const auto digits = a_name.substr(separator + 3);
+		RE::FormID localID = 0;
+		const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), localID, 16);
+		if (error != std::errc{} || end != digits.data() + digits.size())
+		{
+			return 0;
+		}
+		const auto *form = a_data.LookupForm(localID, a_name.substr(0, separator));
+		return form ? form->GetFormID() : 0;
 	}
 
 	void Skin::Load(const std::string &a_path)

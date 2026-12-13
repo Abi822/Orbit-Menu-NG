@@ -3,26 +3,23 @@
 
 namespace Orbit::Game
 {
-	namespace
+	static bool IsGameWindowForeground()
 	{
-		bool IsGameWindowForeground()
+		HWND foreground = GetForegroundWindow();
+		if (!foreground)
 		{
-			HWND foreground = GetForegroundWindow();
-			if (!foreground)
-			{
-				return false;
-			}
-			DWORD processId = 0;
-			GetWindowThreadProcessId(foreground, &processId);
-			return processId == GetCurrentProcessId();
+			return false;
 		}
+		DWORD processId = 0;
+		GetWindowThreadProcessId(foreground, &processId);
+		return processId == GetCurrentProcessId();
+	}
 
-		// Stop Orbit from opening in Beast Form and Vampire Lord
-		bool IsInBeastForm()
-		{
-			const auto *menuControls = RE::MenuControls::GetSingleton();
-			return menuControls && menuControls->InBeastForm();
-		}
+	// Stop Orbit from opening in Beast Form and Vampire Lord
+	static bool IsInBeastForm()
+	{
+		const auto *menuControls = RE::MenuControls::GetSingleton();
+		return menuControls && menuControls->InBeastForm();
 	}
 
 	bool IsInGameplay()

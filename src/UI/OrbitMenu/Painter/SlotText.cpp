@@ -2,28 +2,25 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
+	constexpr int kSlotKeySegments = 24;
+	constexpr float kSlotTextMargin = 8.0f;
+
+	static ImVec2 PositionSide(Config::SlotTextPosition a_position)
 	{
-		constexpr int kSlotKeySegments = 24;
-		constexpr float kSlotTextMargin = 8.0f;
+		const auto index = static_cast<int>(a_position);
+		return {static_cast<float>(index % 3 - 1), index < 3 ? -1.0f : 1.0f};
+	}
 
-		ImVec2 PositionSide(Config::SlotTextPosition a_position)
+	static ImVec2 TextInsideCircle(ImVec2 a_center, float a_radius, Config::SlotTextPosition a_position, ImVec2 a_box)
+	{
+		const ImVec2 side = PositionSide(a_position);
+		if (side.x == 0.0f)
 		{
-			const auto index = static_cast<int>(a_position);
-			return {static_cast<float>(index % 3 - 1), index < 3 ? -1.0f : 1.0f};
+			const float edge = std::sqrt(std::max(0.0f, a_radius * a_radius - a_box.x * a_box.x * 0.25f));
+			return a_center + ImVec2{-a_box.x * 0.5f, side.y < 0.0f ? -edge : edge - a_box.y};
 		}
-
-		ImVec2 TextInsideCircle(ImVec2 a_center, float a_radius, Config::SlotTextPosition a_position, ImVec2 a_box)
-		{
-			const ImVec2 side = PositionSide(a_position);
-			if (side.x == 0.0f)
-			{
-				const float edge = std::sqrt(std::max(0.0f, a_radius * a_radius - a_box.x * a_box.x * 0.25f));
-				return a_center + ImVec2{-a_box.x * 0.5f, side.y < 0.0f ? -edge : edge - a_box.y};
-			}
-			const float edge = a_radius * std::numbers::sqrt2_v<float> * 0.5f;
-			return a_center + ImVec2{side.x < 0.0f ? -edge : edge - a_box.x, side.y < 0.0f ? -edge : edge - a_box.y};
-		}
+		const float edge = a_radius * std::numbers::sqrt2_v<float> * 0.5f;
+		return a_center + ImVec2{side.x < 0.0f ? -edge : edge - a_box.x, side.y < 0.0f ? -edge : edge - a_box.y};
 	}
 
 	ImVec2 Painter::NameAt(int a_slot) const

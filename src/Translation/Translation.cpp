@@ -5,36 +5,33 @@
 
 namespace Orbit::Translation
 {
-	namespace
-	{
-		std::map<std::string, std::string, std::less<>> g_texts;
+	static std::map<std::string, std::string, std::less<>> g_texts;
 
-		void LoadFile(const std::filesystem::path &a_file)
+	static void LoadFile(const std::filesystem::path &a_file)
+	{
+		const auto name = SKSE::stl::utf16_to_utf8(a_file.filename().native()).value_or(std::string{});
+		std::ifstream stream{a_file};
+		std::string text{std::istreambuf_iterator<char>{stream}, {}};
+		if (text.starts_with("\xEF\xBB\xBF"))
 		{
-			const auto name = SKSE::stl::utf16_to_utf8(a_file.filename().native()).value_or(std::string{});
-			std::ifstream stream{a_file};
-			std::string text{std::istreambuf_iterator<char>{stream}, {}};
-			if (text.starts_with("\xEF\xBB\xBF"))
-			{
-				text.erase(0, 3);
-			}
-			glz::generic_sorted::object_t root;
-			if (glz::read<glz::opts{.comments = true}>(root, text))
-			{
-				logger::warn("Translation: Could not read {}", name);
-				return;
-			}
-			std::size_t count = 0;
-			for (const auto &[english, value] : root)
-			{
-				const auto *translated = value.get_if<std::string>();
-				if (translated && !translated->empty() && *translated != english && g_texts.emplace(english, *translated).second)
-				{
-					++count;
-				}
-			}
-			logger::info("Translation: {} loaded from {}", count, name);
+			text.erase(0, 3);
 		}
+		glz::generic_sorted::object_t root;
+		if (glz::read<glz::opts{.comments = true}>(root, text))
+		{
+			logger::warn("Translation: Could not read {}", name);
+			return;
+		}
+		std::size_t count = 0;
+		for (const auto &[english, value] : root)
+		{
+			const auto *translated = value.get_if<std::string>();
+			if (translated && !translated->empty() && *translated != english && g_texts.emplace(english, *translated).second)
+			{
+				++count;
+			}
+		}
+		logger::info("Translation: {} loaded from {}", count, name);
 	}
 
 	void LoadTranslation(std::string_view a_path)

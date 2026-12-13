@@ -10,13 +10,10 @@
 
 namespace Orbit::UI
 {
-	namespace
+	static ImVec2 ScreenSize()
 	{
-		ImVec2 ScreenSize()
-		{
-			const auto screen = RE::BSGraphics::Renderer::GetScreenSize();
-			return {static_cast<float>(screen.width), static_cast<float>(screen.height)};
-		}
+		const auto screen = RE::BSGraphics::Renderer::GetScreenSize();
+		return {static_cast<float>(screen.width), static_cast<float>(screen.height)};
 	}
 
 	void ImGuiLayer::Setup()

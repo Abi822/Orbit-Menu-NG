@@ -6,19 +6,16 @@
 
 namespace Orbit::Integration::MenuFramework
 {
-	namespace
+	static bool __stdcall OnInputEvent(RE::InputEvent *a_event)
 	{
-		bool __stdcall OnInputEvent(RE::InputEvent *a_event)
-		{
-			return Input::InputManager::Get().ProcessCaptureEvent(a_event);
-		}
+		return Input::InputManager::Get().ProcessCaptureEvent(a_event);
+	}
 
-		void __stdcall OnFrameworkEvent(SKSEMenuFramework::Model::EventType a_type)
+	static void __stdcall OnFrameworkEvent(SKSEMenuFramework::Model::EventType a_type)
+	{
+		if (a_type == SKSEMenuFramework::Model::EventType::kCloseMenu)
 		{
-			if (a_type == SKSEMenuFramework::Model::EventType::kCloseMenu)
-			{
-				Config::SettingsMenu::MenuFrameworkConfig::OnMenuClosed();
-			}
+			Config::SettingsMenu::MenuFrameworkConfig::OnMenuClosed();
 		}
 	}
 

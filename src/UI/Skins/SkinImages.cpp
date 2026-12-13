@@ -4,10 +4,7 @@
 
 namespace Orbit::UI::Skins
 {
-	namespace
-	{
-		constexpr int kGap = 2;
-	}
+	constexpr int kGap = 2;
 
 	void SkinImages::Update(const Skin &a_skin, float a_pixelScale, const Config::Settings &a_settings)
 	{

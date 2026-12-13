@@ -2,10 +2,7 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr int kCircleSegments = 64;
-	}
+	constexpr int kCircleSegments = 64;
 
 	void Painter::DrawSlotGlow(int a_slot) const
 	{

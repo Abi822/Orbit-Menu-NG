@@ -12,10 +12,7 @@
 
 namespace Orbit::Config::SettingsMenu
 {
-	namespace
-	{
-		constexpr std::array kSlotTextPositions{"Top left", "Top middle", "Top right", "Bottom left", "Bottom middle", "Bottom right", "Next to name"};
-	}
+	constexpr std::array kSlotTextPositions{"Top left", "Top middle", "Top right", "Bottom left", "Bottom middle", "Bottom right", "Next to name"};
 
 	class MenuFrameworkConfig::Page : public MenuFrameworkBase
 	{

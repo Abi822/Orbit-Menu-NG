@@ -3,32 +3,29 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
+	constexpr float kOpenSeconds = 0.14f;
+	constexpr float kCloseSeconds = 0.18f;
+	constexpr float kHoverFollow = 16.0f;
+
+	static float EaseOutCubic(float a_t)
 	{
-		constexpr float kOpenSeconds = 0.14f;
-		constexpr float kCloseSeconds = 0.18f;
-		constexpr float kHoverFollow = 16.0f;
+		const float t = std::clamp(a_t, 0.0f, 1.0f);
+		const float inv = 1.0f - t;
+		return 1.0f - inv * inv * inv;
+	}
 
-		float EaseOutCubic(float a_t)
+	static float AngleDelta(float a_from, float a_to)
+	{
+		float delta = std::fmod(a_to - a_from, Core::kTwoPi);
+		if (delta > Core::kPi)
 		{
-			const float t = std::clamp(a_t, 0.0f, 1.0f);
-			const float inv = 1.0f - t;
-			return 1.0f - inv * inv * inv;
+			delta -= Core::kTwoPi;
 		}
-
-		float AngleDelta(float a_from, float a_to)
+		else if (delta <= -Core::kPi)
 		{
-			float delta = std::fmod(a_to - a_from, Core::kTwoPi);
-			if (delta > Core::kPi)
-			{
-				delta -= Core::kTwoPi;
-			}
-			else if (delta <= -Core::kPi)
-			{
-				delta += Core::kTwoPi;
-			}
-			return delta;
+			delta += Core::kTwoPi;
 		}
+		return delta;
 	}
 
 	int Motion::StrongestSlot() const

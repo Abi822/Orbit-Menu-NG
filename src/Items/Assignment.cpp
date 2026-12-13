@@ -6,29 +6,26 @@
 
 namespace Orbit::Items
 {
-	namespace
+	static std::optional<AssignedItem> ReadHighlightedRow(RE::IMenu &a_menu)
 	{
-		std::optional<AssignedItem> ReadHighlightedRow(RE::IMenu &a_menu)
+		if (!a_menu.uiMovie)
 		{
-			if (!a_menu.uiMovie)
-			{
-				return std::nullopt;
-			}
-
-			RE::GFxValue entry;
-			RE::GFxValue formID;
-			if (!a_menu.uiMovie->GetVariable(&entry, "_root.Menu_mc.inventoryLists.itemList.selectedEntry") || !entry.IsObject() ||
-				!entry.GetMember("formId", &formID) || !formID.IsNumber())
-			{
-				return std::nullopt;
-			}
-			AssignedItem row{static_cast<RE::FormID>(formID.GetNumber()), {}};
-			if (RE::GFxValue text; entry.GetMember("text", &text) && text.IsString() && text.GetString())
-			{
-				row.name = text.GetString();
-			}
-			return row;
+			return std::nullopt;
 		}
+
+		RE::GFxValue entry;
+		RE::GFxValue formID;
+		if (!a_menu.uiMovie->GetVariable(&entry, "_root.Menu_mc.inventoryLists.itemList.selectedEntry") || !entry.IsObject() ||
+			!entry.GetMember("formId", &formID) || !formID.IsNumber())
+		{
+			return std::nullopt;
+		}
+		AssignedItem row{static_cast<RE::FormID>(formID.GetNumber()), {}};
+		if (RE::GFxValue text; entry.GetMember("text", &text) && text.IsString() && text.GetString())
+		{
+			row.name = text.GetString();
+		}
+		return row;
 	}
 
 	void Assignment::OnHighlightChanged(std::string_view a_menuName)

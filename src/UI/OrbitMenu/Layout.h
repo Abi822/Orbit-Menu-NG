@@ -13,13 +13,13 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kSlotGlowRatio = 1.5f;
 		static constexpr float kSlotKeyInset = 0.72f;
 		static constexpr int kItemDescriptionSides = 8;
-		static constexpr float kItemDescriptionSlice = Core::kTwoPi / static_cast<float>(kItemDescriptionSides);
 		ImVec2 center{};
 		float scale = 1.0f;
 		float ringRadius = kBaseRingRadius;
 		float slotRadius = 0.0f;
 		float itemDescriptionBackgroundRadius = 0.0f;
 		int slots = Core::kSlotKeyCount;
+		int itemDescriptionSides = kItemDescriptionSides;
 
 		static float ScreenScale(ImVec2 a_display)
 		{
@@ -41,6 +41,7 @@ namespace Orbit::UI::OrbitMenu
 			layout.slotRadius = a_slotRadius * layout.scale;
 			layout.itemDescriptionBackgroundRadius = a_itemDescriptionBackgroundRadius * layout.scale;
 			layout.slots = a_slots;
+			layout.itemDescriptionSides = (kItemDescriptionSides + a_slots - 1) / a_slots * a_slots;
 			return layout;
 		}
 
@@ -56,12 +57,12 @@ namespace Orbit::UI::OrbitMenu
 
 		ImVec2 ItemDescriptionBackgroundVertex(int a_index, float a_radius) const
 		{
-			return PointAt((static_cast<float>(a_index) - 0.5f) * kItemDescriptionSlice, a_radius);
+			return PointAt((static_cast<float>(a_index) - 0.5f) * Core::SliceAngle(itemDescriptionSides), a_radius);
 		}
 
-		static float InnerRadius(float a_radius)
+		static float InnerRadius(float a_radius, int a_sides = kItemDescriptionSides)
 		{
-			return a_radius * std::cos(kItemDescriptionSlice * 0.5f);
+			return a_radius * std::cos(Core::SliceAngle(a_sides) * 0.5f);
 		}
 	};
 }

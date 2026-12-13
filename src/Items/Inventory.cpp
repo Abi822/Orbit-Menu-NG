@@ -3,23 +3,20 @@
 
 namespace Orbit::Items
 {
-	namespace
+	static RE::ExtraDataList *FindWorn(const RE::InventoryEntryData &a_entry, RE::ExtraDataType a_worn)
 	{
-		RE::ExtraDataList *FindWorn(const RE::InventoryEntryData &a_entry, RE::ExtraDataType a_worn)
+		if (!a_entry.extraLists)
 		{
-			if (!a_entry.extraLists)
-			{
-				return nullptr;
-			}
-			for (auto *list : *a_entry.extraLists)
-			{
-				if (list && list->HasType(a_worn))
-				{
-					return list;
-				}
-			}
 			return nullptr;
 		}
+		for (auto *list : *a_entry.extraLists)
+		{
+			if (list && list->HasType(a_worn))
+			{
+				return list;
+			}
+		}
+		return nullptr;
 	}
 
 	RE::TESForm *Inventory::HeldItem(bool a_leftHand) const
@@ -213,7 +210,7 @@ namespace Orbit::Items
 	bool Inventory::IsOnOtherSlot(const RE::TESForm &a_item, std::string_view a_copyName, std::string_view a_slotName) const
 	{
 		return a_copyName != a_slotName && std::ranges::any_of(_slots, [&](const AssignedItem &a_slot)
-														   { return a_slot.formID == a_item.GetFormID() && a_slot.name == a_copyName; });
+															   { return a_slot.formID == a_item.GetFormID() && a_slot.name == a_copyName; });
 	}
 
 	bool Inventory::CarriesCopyNamed(RE::TESBoundObject &a_object, std::string_view a_name) const

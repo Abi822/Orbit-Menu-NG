@@ -2,10 +2,7 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr float kControlsHintLineSpacing = 1.3f;
-	}
+	constexpr float kControlsHintLineSpacing = 1.3f;
 
 	void Painter::DrawControlsHint() const
 	{

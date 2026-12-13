@@ -2,15 +2,12 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
+	static Layout LayoutFor(ImVec2 a_display, const Scene &a_scene)
 	{
-		Layout LayoutFor(ImVec2 a_display, const Scene &a_scene)
-		{
-			const auto &settings = a_scene.settings;
-			const ImVec2 offset{static_cast<float>(settings.positionX), static_cast<float>(settings.positionY)};
-			return Layout::Compute(a_display, offset, settings.orbitMenuScale, a_scene.motion.scale, static_cast<float>(settings.slotDistance),
-								   static_cast<float>(settings.slotSize) * 0.5f, static_cast<float>(settings.itemDescriptionBackgroundSize) * 0.5f, settings.SlotCount());
-		}
+		const auto &settings = a_scene.settings;
+		const ImVec2 offset{static_cast<float>(settings.positionX), static_cast<float>(settings.positionY)};
+		return Layout::Compute(a_display, offset, settings.orbitMenuScale, a_scene.motion.scale, static_cast<float>(settings.slotDistance),
+							   static_cast<float>(settings.slotSize) * 0.5f, static_cast<float>(settings.itemDescriptionBackgroundSize) * 0.5f, settings.SlotCount());
 	}
 
 	Painter::Painter(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display, const Scene &a_scene) : _drawList(a_drawList),

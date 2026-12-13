@@ -15,38 +15,35 @@ namespace Orbit::UI::Graphics
 		return renderer ? reinterpret_cast<ID3D11DeviceContext *>(renderer->GetRuntimeData().context) : nullptr;
 	}
 
-	namespace
+	static ID3D11BlendState *PremultipliedBlend()
 	{
-		ID3D11BlendState *PremultipliedBlend()
+		static ID3D11BlendState *blend = nullptr;
+		if (!blend)
 		{
-			static ID3D11BlendState *blend = nullptr;
-			if (!blend)
+			if (auto *device = GameDevice())
 			{
-				if (auto *device = GameDevice())
-				{
-					D3D11_BLEND_DESC desc{};
-					auto &target = desc.RenderTarget[0];
-					target.BlendEnable = TRUE;
-					target.SrcBlend = D3D11_BLEND_ONE;
-					target.DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
-					target.BlendOp = D3D11_BLEND_OP_ADD;
-					target.SrcBlendAlpha = D3D11_BLEND_ONE;
-					target.DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
-					target.BlendOpAlpha = D3D11_BLEND_OP_ADD;
-					target.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-					device->CreateBlendState(&desc, &blend);
-				}
+				D3D11_BLEND_DESC desc{};
+				auto &target = desc.RenderTarget[0];
+				target.BlendEnable = TRUE;
+				target.SrcBlend = D3D11_BLEND_ONE;
+				target.DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+				target.BlendOp = D3D11_BLEND_OP_ADD;
+				target.SrcBlendAlpha = D3D11_BLEND_ONE;
+				target.DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
+				target.BlendOpAlpha = D3D11_BLEND_OP_ADD;
+				target.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+				device->CreateBlendState(&desc, &blend);
 			}
-			return blend;
 		}
+		return blend;
+	}
 
-		void SetBlend(const ImDrawList *, const ImDrawCmd *a_command)
+	static void SetBlend(const ImDrawList *, const ImDrawCmd *a_command)
+	{
+		auto *state = static_cast<ImGui_ImplDX11_RenderState *>(ImGui::GetPlatformIO().Renderer_RenderState);
+		if (state && state->DeviceContext && a_command->UserCallbackData)
 		{
-			auto *state = static_cast<ImGui_ImplDX11_RenderState *>(ImGui::GetPlatformIO().Renderer_RenderState);
-			if (state && state->DeviceContext && a_command->UserCallbackData)
-			{
-				state->DeviceContext->OMSetBlendState(static_cast<ID3D11BlendState *>(a_command->UserCallbackData), nullptr, 0xFFFFFFFF);
-			}
+			state->DeviceContext->OMSetBlendState(static_cast<ID3D11BlendState *>(a_command->UserCallbackData), nullptr, 0xFFFFFFFF);
 		}
 	}
 

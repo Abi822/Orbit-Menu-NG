@@ -2,10 +2,7 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr int kPageIndicatorSegments = 24;
-	}
+	constexpr int kPageIndicatorSegments = 24;
 
 	void Painter::DrawPageIndicator() const
 	{

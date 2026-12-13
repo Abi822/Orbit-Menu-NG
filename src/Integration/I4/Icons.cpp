@@ -11,15 +11,12 @@ namespace Orbit::Integration::I4
 		std::vector<glz::raw_json> rules;
 	};
 
-	namespace
+	struct ReadOptions : glz::opts
 	{
-		struct ReadOptions : glz::opts
-		{
-			bool validate_utf8 = false;
-		};
+		bool validate_utf8 = false;
+	};
 
-		constexpr ReadOptions kReadOptions{{.comments = true, .error_on_unknown_keys = false}};
-	}
+	constexpr ReadOptions kReadOptions{{.comments = true, .error_on_unknown_keys = false}};
 
 	Icons &Icons::Get()
 	{

@@ -2,11 +2,8 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr float kPointerHalfWidth = 0.393f;
-		constexpr float kPointerStartRadius = 148.0f;
-	}
+	constexpr float kPointerHalfWidth = 0.393f;
+	constexpr float kPointerStartRadius = 148.0f;
 
 	void Painter::DrawPointer() const
 	{
@@ -17,7 +14,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		const float angle = motion.pointerAngle;
 		const float size = Px(static_cast<float>(_scene.settings.pointerSize));
-		const float baseDistance = Layout::InnerRadius(Px(kPointerStartRadius)) + Px(static_cast<float>(_scene.settings.pointerDistance));
+		const float baseDistance = Layout::InnerRadius(Px(kPointerStartRadius), _layout.itemDescriptionSides) + Px(static_cast<float>(_scene.settings.pointerDistance));
 		const float rotation = static_cast<float>(_scene.settings.pointerRotation) * Core::kPi / 180.0f;
 		if (const auto image = _scene.skin.Find(Skins::Part::kPointer))
 		{

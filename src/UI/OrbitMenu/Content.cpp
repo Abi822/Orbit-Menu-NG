@@ -7,65 +7,62 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr std::size_t kTitleLines = 2;
-		constexpr std::size_t kKeyLength = 3;
-		constexpr auto kSeparator = "   |   ";
+	constexpr std::size_t kTitleLines = 2;
+	constexpr std::size_t kKeyLength = 3;
+	constexpr auto kSeparator = "   |   ";
 
-		IconRequest IconFor(const Core::SlotView &a_view, const Skins::Skin &a_skin)
+	static IconRequest IconFor(const Core::SlotView &a_view, const Skins::Skin &a_skin)
+	{
+		IconRequest request;
+		if (a_view.state == Core::SlotState::kEmpty)
 		{
-			IconRequest request;
-			if (a_view.state == Core::SlotState::kEmpty)
-			{
-				return request;
-			}
-			if (const auto *form = RE::TESForm::LookupByID(a_view.formID))
-			{
-				request.skinFile = a_skin.IconFile(*form, a_view.type);
-			}
-			if (request.skinFile.empty())
-			{
-				request.source = a_view.iconSource;
-				request.label = a_view.iconLabel;
-				request.tint = a_view.iconColor;
-			}
 			return request;
 		}
-
-		std::string_view HandLabel(Core::HeldIn a_heldIn)
+		if (const auto *form = RE::TESForm::LookupByID(a_view.formID))
 		{
-			switch (a_heldIn)
+			request.skinFile = a_skin.IconFile(*form, a_view.type);
+		}
+		if (request.skinFile.empty())
+		{
+			request.source = a_view.iconSource;
+			request.label = a_view.iconLabel;
+			request.tint = a_view.iconColor;
+		}
+		return request;
+	}
+
+	static std::string_view HandLabel(Core::HeldIn a_heldIn)
+	{
+		switch (a_heldIn)
+		{
+		case Core::HeldIn::kLeft:
+			return Translation::Translate("L");
+		case Core::HeldIn::kRight:
+			return Translation::Translate("R");
+		case Core::HeldIn::kBoth:
+			return Translation::Translate("LR");
+		default:
+			return {};
+		}
+	}
+
+	static std::string ShortKeyName(std::string a_name)
+	{
+		const auto name = SKSE::stl::utf8_to_utf16(a_name).value_or(std::wstring{});
+		if (name.size() <= kKeyLength)
+		{
+			return a_name;
+		}
+		std::wstring letters;
+		for (std::size_t i = 0; i < name.size(); ++i)
+		{
+			if (name[i] != L' ' && (i == 0 || name[i - 1] == L' '))
 			{
-			case Core::HeldIn::kLeft:
-				return Translation::Translate("L");
-			case Core::HeldIn::kRight:
-				return Translation::Translate("R");
-			case Core::HeldIn::kBoth:
-				return Translation::Translate("LR");
-			default:
-				return {};
+				letters += name[i];
 			}
 		}
-
-		std::string ShortKeyName(std::string a_name)
-		{
-			const auto name = SKSE::stl::utf8_to_utf16(a_name).value_or(std::wstring{});
-			if (name.size() <= kKeyLength)
-			{
-				return a_name;
-			}
-			std::wstring letters;
-			for (std::size_t i = 0; i < name.size(); ++i)
-			{
-				if (name[i] != L' ' && (i == 0 || name[i - 1] == L' '))
-				{
-					letters += name[i];
-				}
-			}
-			const auto &text = letters.size() > 1 ? letters : name;
-			return SKSE::stl::utf16_to_utf8(text.substr(0, kKeyLength)).value_or(std::string{});
-		}
+		const auto &text = letters.size() > 1 ? letters : name;
+		return SKSE::stl::utf16_to_utf8(text.substr(0, kKeyLength)).value_or(std::string{});
 	}
 
 	void Content::Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input)

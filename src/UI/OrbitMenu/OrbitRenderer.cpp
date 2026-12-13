@@ -5,14 +5,11 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr MenuInput kPreloadInput{.open = true, .justOpened = true};
+	constexpr MenuInput kPreloadInput{.open = true, .justOpened = true};
 
-		int Pixels(float a_base, float a_pixelScale)
-		{
-			return static_cast<int>(std::ceil(a_base * a_pixelScale));
-		}
+	static int Pixels(float a_base, float a_pixelScale)
+	{
+		return static_cast<int>(std::ceil(a_base * a_pixelScale));
 	}
 
 	OrbitRenderer &OrbitRenderer::Get()

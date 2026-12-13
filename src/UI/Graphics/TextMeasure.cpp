@@ -3,20 +3,17 @@
 
 namespace Orbit::UI::Graphics
 {
-	namespace
-	{
-		constexpr auto kEllipsis = "...";
+	constexpr auto kEllipsis = "...";
 
-		void PopCharacter(std::string &a_text)
+	static void PopCharacter(std::string &a_text)
+	{
+		while (!a_text.empty() && (static_cast<unsigned char>(a_text.back()) & 0xC0) == 0x80)
 		{
-			while (!a_text.empty() && (static_cast<unsigned char>(a_text.back()) & 0xC0) == 0x80)
-			{
-				a_text.pop_back();
-			}
-			if (!a_text.empty())
-			{
-				a_text.pop_back();
-			}
+			a_text.pop_back();
+		}
+		if (!a_text.empty())
+		{
+			a_text.pop_back();
 		}
 	}
 

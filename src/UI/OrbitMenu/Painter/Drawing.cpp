@@ -2,10 +2,7 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr int kImageGrid = 8;
-	}
+	constexpr int kImageGrid = 8;
 
 	void Painter::TextAt(float a_size, ImVec2 a_topLeft, ImVec4 a_color, std::string_view a_text) const
 	{

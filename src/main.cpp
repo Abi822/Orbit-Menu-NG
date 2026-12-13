@@ -12,69 +12,66 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/msvc_sink.h>
 
-namespace
+static void OpenLog()
 {
-	void OpenLog()
+	auto path = logger::log_directory();
+	if (!path)
 	{
-		auto path = logger::log_directory();
-		if (!path)
-		{
-			return;
-		}
-		*path /= std::format("{}.log", SKSE::GetPluginName());
-
-		std::vector<spdlog::sink_ptr> sinks{std::make_shared<spdlog::sinks::msvc_sink_mt>(), std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true)};
-		auto log = std::make_shared<spdlog::logger>("global", sinks.begin(), sinks.end());
-		log->set_level(spdlog::level::info);
-		log->flush_on(spdlog::level::info);
-		spdlog::set_default_logger(std::move(log));
-		spdlog::set_pattern("[%T.%e] [%=5t] [%L] %v");
+		return;
 	}
+	*path /= std::format("{}.log", SKSE::GetPluginName());
 
-	void OnSKSEMessage(SKSE::MessagingInterface::Message *a_message)
+	std::vector<spdlog::sink_ptr> sinks{std::make_shared<spdlog::sinks::msvc_sink_mt>(), std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true)};
+	auto log = std::make_shared<spdlog::logger>("global", sinks.begin(), sinks.end());
+	log->set_level(spdlog::level::info);
+	log->flush_on(spdlog::level::info);
+	spdlog::set_default_logger(std::move(log));
+	spdlog::set_pattern("[%T.%e] [%=5t] [%L] %v");
+}
+
+static void OnSKSEMessage(SKSE::MessagingInterface::Message *a_message)
+{
+	auto &input = Orbit::Input::InputManager::Get();
+
+	switch (a_message->type)
 	{
-		auto &input = Orbit::Input::InputManager::Get();
-
-		switch (a_message->type)
-		{
-		case SKSE::MessagingInterface::kPostLoad:
-			Orbit::Integration::MenuFramework::Install();
-			break;
-
-		case SKSE::MessagingInterface::kDataLoaded:
-		{
-			const auto settings = Orbit::Config::SettingsStore::Get().Snapshot();
-			Orbit::Integration::I4::Icons::Get().Load(settings.i4Path);
-			Orbit::Items::EquipController::Get().Register();
-			Orbit::UI::ImGuiLayer::Setup();
-			input.Enable();
-			const auto key = settings.activationKey != Orbit::Input::kKeyBindNone ? settings.activationKey : settings.gamepadActivationKey;
-			if (key == Orbit::Input::kKeyBindNone)
-			{
-				logger::warn("No key or controller button is bound to open the Orbit Menu");
-			}
-			else
-			{
-				logger::info("Hold {} in game to open the Orbit Menu", Orbit::Input::KeyName(key));
-			}
-		}
+	case SKSE::MessagingInterface::kPostLoad:
+		Orbit::Integration::MenuFramework::Install();
 		break;
 
-		case SKSE::MessagingInterface::kPreLoadGame:
-			input.ForceClose();
-			Orbit::Game::SlowMotion::Get().Reset();
-			break;
-
-		case SKSE::MessagingInterface::kPostLoadGame:
-		case SKSE::MessagingInterface::kNewGame:
-			input.ForceClose();
-			Orbit::Game::SlowMotion::Get().Reset();
-			Orbit::UI::ImGuiLayer::Preload();
-			break;
-
-		default:
-			break;
+	case SKSE::MessagingInterface::kDataLoaded:
+	{
+		const auto settings = Orbit::Config::SettingsStore::Get().Snapshot();
+		Orbit::Integration::I4::Icons::Get().Load(settings.i4Path);
+		Orbit::Items::EquipController::Get().Register();
+		Orbit::UI::ImGuiLayer::Setup();
+		input.Enable();
+		const auto key = settings.activationKey != Orbit::Input::kKeyBindNone ? settings.activationKey : settings.gamepadActivationKey;
+		if (key == Orbit::Input::kKeyBindNone)
+		{
+			logger::warn("No key or controller button is bound to open the Orbit Menu");
 		}
+		else
+		{
+			logger::info("Hold {} in game to open the Orbit Menu", Orbit::Input::KeyName(key));
+		}
+	}
+	break;
+
+	case SKSE::MessagingInterface::kPreLoadGame:
+		input.ForceClose();
+		Orbit::Game::SlowMotion::Get().Reset();
+		break;
+
+	case SKSE::MessagingInterface::kPostLoadGame:
+	case SKSE::MessagingInterface::kNewGame:
+		input.ForceClose();
+		Orbit::Game::SlowMotion::Get().Reset();
+		Orbit::UI::ImGuiLayer::Preload();
+		break;
+
+	default:
+		break;
 	}
 }
 

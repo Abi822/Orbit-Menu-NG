@@ -2,27 +2,24 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
+	constexpr float kBrighter = 1.216f;
+	constexpr float kDimmer = 0.75f;
+
+	static ImVec4 FromArgb(std::uint32_t a_argb, float a_alpha)
 	{
-		constexpr float kBrighter = 1.216f;
-		constexpr float kDimmer = 0.75f;
+		return {static_cast<float>((a_argb >> 16) & 0xFF) / 255.0f, static_cast<float>((a_argb >> 8) & 0xFF) / 255.0f,
+				static_cast<float>(a_argb & 0xFF) / 255.0f, a_alpha * static_cast<float>((a_argb >> 24) & 0xFF) / 255.0f};
+	}
 
-		ImVec4 FromArgb(std::uint32_t a_argb, float a_alpha)
-		{
-			return {static_cast<float>((a_argb >> 16) & 0xFF) / 255.0f, static_cast<float>((a_argb >> 8) & 0xFF) / 255.0f,
-					static_cast<float>(a_argb & 0xFF) / 255.0f, a_alpha * static_cast<float>((a_argb >> 24) & 0xFF) / 255.0f};
-		}
+	static ImVec4 Shade(ImVec4 a_color, float a_factor, float a_alpha)
+	{
+		return {std::min(a_color.x * a_factor, 1.0f), std::min(a_color.y * a_factor, 1.0f), std::min(a_color.z * a_factor, 1.0f), a_alpha * a_color.w};
+	}
 
-		ImVec4 Shade(ImVec4 a_color, float a_factor, float a_alpha)
-		{
-			return {std::min(a_color.x * a_factor, 1.0f), std::min(a_color.y * a_factor, 1.0f), std::min(a_color.z * a_factor, 1.0f), a_alpha * a_color.w};
-		}
-
-		ImVec4 Grey(ImVec4 a_color)
-		{
-			const float grey = 0.2126f * a_color.x + 0.7152f * a_color.y + 0.0722f * a_color.z;
-			return {grey, grey, grey, a_color.w};
-		}
+	static ImVec4 Grey(ImVec4 a_color)
+	{
+		const float grey = 0.2126f * a_color.x + 0.7152f * a_color.y + 0.0722f * a_color.z;
+		return {grey, grey, grey, a_color.w};
 	}
 
 	Palette Palette::Make(const Config::Settings &a_settings)

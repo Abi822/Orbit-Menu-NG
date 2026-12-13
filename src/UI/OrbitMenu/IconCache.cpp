@@ -4,11 +4,8 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr int kGap = 2;
-		constexpr int kIconSizes = 2;
-	}
+	constexpr int kGap = 2;
+	constexpr int kIconSizes = 2;
 
 	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_slots, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
 	{

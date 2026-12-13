@@ -2,111 +2,108 @@
 
 namespace Orbit::UI::Graphics
 {
-	namespace
+	constexpr std::string_view kSkyUIItemIcons = "skyui/icons_item_psychosteve.swf";
+
+	template <class T>
+	static RE::GPtr<T> Adopt(T *a_object)
 	{
-		constexpr std::string_view kSkyUIItemIcons = "skyui/icons_item_psychosteve.swf";
-
-		template <class T>
-		RE::GPtr<T> Adopt(T *a_object)
+		RE::GPtr<T> pointer{a_object};
+		if (a_object)
 		{
-			RE::GPtr<T> pointer{a_object};
-			if (a_object)
-			{
-				a_object->Release();
-			}
-			return pointer;
+			a_object->Release();
 		}
-
-		float NumberMember(const RE::GFxValue &a_object, const char *a_name)
-		{
-			RE::GFxValue value;
-			return a_object.GetMember(a_name, &value) && value.IsNumber() ? static_cast<float>(value.GetNumber()) : 0.0f;
-		}
-
-		RE::GRenderer::Cxform TintTransform(std::uint32_t a_tint)
-		{
-			RE::GRenderer::Cxform transform;
-			for (const auto channel : {RE::GRenderer::Cxform::kR, RE::GRenderer::Cxform::kG, RE::GRenderer::Cxform::kB})
-			{
-				transform.matrix[channel][RE::GRenderer::Cxform::kMult] = 0.0f;
-				transform.matrix[channel][RE::GRenderer::Cxform::kAdd] = static_cast<float>((a_tint >> (16 - 8 * channel)) & 0xFF);
-			}
-			return transform;
-		}
-
-		void TintChildren(const RE::GFxValue &a_clip, const RE::GRenderer::Cxform &a_transform, int a_depth = 0)
-		{
-			constexpr int kMaxDepth = 8;
-			if (a_depth >= kMaxDepth)
-			{
-				return;
-			}
-			std::vector<RE::GFxValue> children;
-			a_clip.VisitMembers([&children](const char *, const RE::GFxValue &a_value)
-								{
-				if (a_value.IsDisplayObject())
-				{
-					children.push_back(a_value);
-				} });
-			for (auto &child : children)
-			{
-				child.SetCxform(a_transform);
-				TintChildren(child, a_transform, a_depth + 1);
-			}
-		}
-
-		class SwfFiles
-		{
-		public:
-			static SwfFiles &Get()
-			{
-				static auto *files = new SwfFiles;
-				return *files;
-			}
-
-			RE::GFxMovieDef *Find(const std::string &a_source)
-			{
-				if (const auto it = _files.find(a_source); it != _files.end())
-				{
-					return it->second.get();
-				}
-
-				std::string path = "Interface/" + a_source;
-				std::ranges::replace(path, '\\', '/');
-
-				RE::GPtr<RE::GFxMovieDef> file;
-				auto *manager = RE::BSScaleformManager::GetSingleton();
-				if (manager && manager->loader && RE::BSScaleformManager::FileExists(path.c_str()))
-				{
-					const auto flags = static_cast<RE::GFxLoader::LoadConstants>(RE::GFxLoader::kLoadKeepBindData | RE::GFxLoader::kLoadWaitCompletion);
-					file = Adopt(manager->loader->CreateMovie(path.c_str(), flags));
-				}
-				if (file)
-				{
-					logger::info("Swf Icon: Icon file {} loaded", path);
-				}
-				else
-				{
-					logger::warn("Swf Icon: Icon file {} could not be loaded! Slots using it will show no icon!", path);
-				}
-				return _files.emplace(a_source, std::move(file)).first->second.get();
-			}
-
-			void ReportMissing(const std::string &a_source, std::string_view a_label)
-			{
-				if (_missing.insert(a_source + '|' + std::string{a_label}).second)
-				{
-					logger::warn("Swf Icon: Icon {} not found in {}! Slot shows no icon!", a_label, a_source);
-				}
-			}
-
-		private:
-			SwfFiles() = default;
-
-			std::map<std::string, RE::GPtr<RE::GFxMovieDef>, std::less<>> _files;
-			std::set<std::string, std::less<>> _missing;
-		};
+		return pointer;
 	}
+
+	static float NumberMember(const RE::GFxValue &a_object, const char *a_name)
+	{
+		RE::GFxValue value;
+		return a_object.GetMember(a_name, &value) && value.IsNumber() ? static_cast<float>(value.GetNumber()) : 0.0f;
+	}
+
+	static RE::GRenderer::Cxform TintTransform(std::uint32_t a_tint)
+	{
+		RE::GRenderer::Cxform transform;
+		for (const auto channel : {RE::GRenderer::Cxform::kR, RE::GRenderer::Cxform::kG, RE::GRenderer::Cxform::kB})
+		{
+			transform.matrix[channel][RE::GRenderer::Cxform::kMult] = 0.0f;
+			transform.matrix[channel][RE::GRenderer::Cxform::kAdd] = static_cast<float>((a_tint >> (16 - 8 * channel)) & 0xFF);
+		}
+		return transform;
+	}
+
+	static void TintChildren(const RE::GFxValue &a_clip, const RE::GRenderer::Cxform &a_transform, int a_depth = 0)
+	{
+		constexpr int kMaxDepth = 8;
+		if (a_depth >= kMaxDepth)
+		{
+			return;
+		}
+		std::vector<RE::GFxValue> children;
+		a_clip.VisitMembers([&children](const char *, const RE::GFxValue &a_value)
+							{
+			if (a_value.IsDisplayObject())
+			{
+				children.push_back(a_value);
+			} });
+		for (auto &child : children)
+		{
+			child.SetCxform(a_transform);
+			TintChildren(child, a_transform, a_depth + 1);
+		}
+	}
+
+	class SwfFiles
+	{
+	public:
+		static SwfFiles &Get()
+		{
+			static auto *files = new SwfFiles;
+			return *files;
+		}
+
+		RE::GFxMovieDef *Find(const std::string &a_source)
+		{
+			if (const auto it = _files.find(a_source); it != _files.end())
+			{
+				return it->second.get();
+			}
+
+			std::string path = "Interface/" + a_source;
+			std::ranges::replace(path, '\\', '/');
+
+			RE::GPtr<RE::GFxMovieDef> file;
+			auto *manager = RE::BSScaleformManager::GetSingleton();
+			if (manager && manager->loader && RE::BSScaleformManager::FileExists(path.c_str()))
+			{
+				const auto flags = static_cast<RE::GFxLoader::LoadConstants>(RE::GFxLoader::kLoadKeepBindData | RE::GFxLoader::kLoadWaitCompletion);
+				file = Adopt(manager->loader->CreateMovie(path.c_str(), flags));
+			}
+			if (file)
+			{
+				logger::info("Swf Icon: Icon file {} loaded", path);
+			}
+			else
+			{
+				logger::warn("Swf Icon: Icon file {} could not be loaded! Slots using it will show no icon!", path);
+			}
+			return _files.emplace(a_source, std::move(file)).first->second.get();
+		}
+
+		void ReportMissing(const std::string &a_source, std::string_view a_label)
+		{
+			if (_missing.insert(a_source + '|' + std::string{a_label}).second)
+			{
+				logger::warn("Swf Icon: Icon {} not found in {}! Slot shows no icon!", a_label, a_source);
+			}
+		}
+
+	private:
+		SwfFiles() = default;
+
+		std::map<std::string, RE::GPtr<RE::GFxMovieDef>, std::less<>> _files;
+		std::set<std::string, std::less<>> _missing;
+	};
 
 	SwfIcon::SwfIcon(std::string_view a_source, std::string_view a_label, std::optional<std::uint32_t> a_tint)
 	{

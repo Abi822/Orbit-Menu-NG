@@ -3,11 +3,8 @@
 
 namespace Orbit::Game
 {
-	namespace
-	{
-		constexpr float kChangeTolerance = 1e-4f;
-		constexpr float kMinSpeed = 1e-6f;
-	}
+	constexpr float kChangeTolerance = 1e-4f;
+	constexpr float kMinSpeed = 1e-6f;
 
 	SlowMotion &SlowMotion::Get()
 	{

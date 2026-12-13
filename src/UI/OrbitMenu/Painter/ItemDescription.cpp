@@ -2,16 +2,6 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	namespace
-	{
-		constexpr std::size_t kSides = static_cast<std::size_t>(Layout::kItemDescriptionSides);
-
-		std::size_t NextSide(std::size_t a_side)
-		{
-			return (a_side + 1) % kSides;
-		}
-	}
-
 	float Painter::ItemDescriptionBackgroundAlpha() const
 	{
 		const auto &settings = _scene.settings;
@@ -41,9 +31,10 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 
-		std::array<ImVec2, kSides> outer{};
-		std::array<ImVec2, kSides> inner{};
-		for (std::size_t i = 0; i < kSides; ++i)
+		const auto sides = static_cast<std::size_t>(_layout.itemDescriptionSides);
+		Core::PerSlot<ImVec2> outer{};
+		Core::PerSlot<ImVec2> inner{};
+		for (std::size_t i = 0; i < sides; ++i)
 		{
 			outer[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius);
 			inner[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius - Px(9.0f));
@@ -51,50 +42,52 @@ namespace Orbit::UI::OrbitMenu
 
 		if (_curve.Active())
 		{
-			std::array<ImVec2, kSides * kEdgeSegments> fill{};
-			for (std::size_t i = 0; i < fill.size(); ++i)
+			std::array<ImVec2, Core::kMaxSlots * kEdgeSegments> fill{};
+			for (std::size_t i = 0; i < sides * kEdgeSegments; ++i)
 			{
 				const std::size_t edge = i / kEdgeSegments;
 				const float t = static_cast<float>(i % kEdgeSegments) / static_cast<float>(kEdgeSegments);
-				fill[i] = outer[edge] + (outer[NextSide(edge)] - outer[edge]) * t;
+				fill[i] = outer[edge] + (outer[(edge + 1) % sides] - outer[edge]) * t;
 			}
-			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(fill.size()), Color(_colors.itemDescriptionFill, alpha));
+			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(sides * kEdgeSegments), Color(_colors.itemDescriptionFill, alpha));
 		}
 		else
 		{
-			_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), Color(_colors.itemDescriptionFill, alpha));
+			_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(sides), Color(_colors.itemDescriptionFill, alpha));
 		}
-		for (std::size_t i = 0; i < kSides; ++i)
+		for (std::size_t i = 0; i < sides; ++i)
 		{
 			if (_colors.itemDescriptionBorder.w > 0.0f)
 			{
-				Line(outer[i], outer[NextSide(i)], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
+				Line(outer[i], outer[(i + 1) % sides], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
 			}
 			if (_colors.itemDescriptionInnerBorder.w > 0.0f)
 			{
-				Line(inner[i], inner[NextSide(i)], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
+				Line(inner[i], inner[(i + 1) % sides], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
 			}
 		}
 		DrawItemDescriptionHighlight(outer);
 	}
 
-	void Painter::DrawItemDescriptionHighlight(const std::array<ImVec2, Layout::kItemDescriptionSides> &a_outer) const
+	void Painter::DrawItemDescriptionHighlight(const Core::PerSlot<ImVec2> &a_outer) const
 	{
 		const auto &motion = _scene.motion;
 		if (_strength <= kHidden || !motion.pointerValid || _colors.itemDescriptionHighlight.w <= 0.0f)
 		{
 			return;
 		}
-		for (std::size_t i = 0; i < kSides; ++i)
+		const auto sides = static_cast<std::size_t>(_layout.itemDescriptionSides);
+		const float slice = Core::SliceAngle(_layout.itemDescriptionSides);
+		for (std::size_t i = 0; i < sides; ++i)
 		{
-			const float distance = Core::AngularDistance(static_cast<float>(i) * Layout::kItemDescriptionSlice, motion.pointerAngle);
-			const float strength = std::clamp(1.0f - distance / Layout::kItemDescriptionSlice, 0.0f, 1.0f) * _strength;
+			const float distance = Core::AngularDistance(static_cast<float>(i) * slice, motion.pointerAngle);
+			const float strength = std::clamp(1.0f - distance / slice, 0.0f, 1.0f) * _strength;
 			if (strength <= kHidden)
 			{
 				continue;
 			}
-			Line(a_outer[i], a_outer[NextSide(i)], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
-			Line(a_outer[i], a_outer[NextSide(i)], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
 		}
 	}
 
