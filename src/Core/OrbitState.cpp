@@ -55,22 +55,22 @@ namespace Orbit::Core
 		}
 
 		const float angle = AngleFromUp(_pointer);
-		const int candidate = SlotFromAngle(angle, _slots);
-		if (candidate == _hovered)
+		const int newSlot = SlotFromAngle(angle, _slots);
+		if (newSlot == _hovered)
 		{
 			return;
 		}
 
 		if (_hovered >= 0)
 		{
-			const float fromCurrent = AngularDistance(angle, SlotCenterAngle(_hovered, _slots));
-			if (fromCurrent < SliceAngle(_slots) * 0.5f + a_limits.stickiness)
+			const float angleFromHovered = AngularDistance(angle, SlotCenterAngle(_hovered, _slots));
+			if (angleFromHovered < SliceAngle(_slots) * 0.5f + a_limits.stickiness)
 			{
 				return;
 			}
 		}
 
-		_hovered = candidate;
+		_hovered = newSlot;
 	}
 
 	std::optional<int> OrbitState::Choose()

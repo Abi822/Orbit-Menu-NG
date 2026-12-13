@@ -5,13 +5,13 @@ namespace Orbit::UI::OrbitMenu
 {
 	constexpr float kOpenSeconds = 0.14f;
 	constexpr float kCloseSeconds = 0.18f;
-	constexpr float kHoverFollow = 16.0f;
+	constexpr float kHoverSpeed = 16.0f;
 
 	static float EaseOutCubic(float a_t)
 	{
 		const float t = std::clamp(a_t, 0.0f, 1.0f);
-		const float inv = 1.0f - t;
-		return 1.0f - inv * inv * inv;
+		const float remaining = 1.0f - t;
+		return 1.0f - remaining * remaining * remaining;
 	}
 
 	static float AngleDelta(float a_from, float a_to)
@@ -28,7 +28,7 @@ namespace Orbit::UI::OrbitMenu
 		return delta;
 	}
 
-	int Motion::StrongestSlot() const
+	int Motion::MostHoveredSlot() const
 	{
 		return static_cast<int>(std::ranges::max_element(hover) - hover.begin());
 	}
@@ -36,7 +36,7 @@ namespace Orbit::UI::OrbitMenu
 	MenuInput Animation::Track(Input::OrbitSnapshot a_snapshot)
 	{
 		_now = Clock::now();
-		_dt = _lastFrame == Clock::time_point{} ? 0.0f : std::clamp(std::chrono::duration<float>(_now - _lastFrame).count(), 0.0f, 0.1f);
+		_frameSeconds = _lastFrame == Clock::time_point{} ? 0.0f : std::clamp(std::chrono::duration<float>(_now - _lastFrame).count(), 0.0f, 0.1f);
 		_lastFrame = _now;
 		const bool previewing = !a_snapshot.open && _preview.load();
 		const bool previewStarted = previewing && !_previewing;
@@ -76,7 +76,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				_closing = true;
 				_closedAt = _now;
-				_closedWithChoice = !_previewEnded && _snapshot.lastCloseChoseSlot;
+				_choseSlotOnClose = !_previewEnded && _snapshot.choseSlotOnClose;
 				_closingSlot = _snapshot.hoveredSlot;
 			}
 		}
@@ -84,9 +84,9 @@ namespace Orbit::UI::OrbitMenu
 		float closeProgress = 0.0f;
 		if (_snapshot.open)
 		{
-			const float appear = EaseOutCubic(Progress(_openedAt, kOpenSeconds, a_speed));
-			_motion.alpha = appear;
-			_motion.scale = 0.92f + 0.08f * appear;
+			const float openProgress = EaseOutCubic(Progress(_openedAt, kOpenSeconds, a_speed));
+			_motion.alpha = openProgress;
+			_motion.scale = 0.92f + 0.08f * openProgress;
 		}
 		else if (_closing)
 		{
@@ -107,20 +107,20 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		const int target = _snapshot.open ? a_hoveredSlot : (_closedWithChoice ? _closingSlot : -1);
-		const float ease = a_speed > 0.0f ? 1.0f - std::exp(-_dt * kHoverFollow * a_speed) : 1.0f;
+		const int target = _snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : -1);
+		const float moveAmount = a_speed > 0.0f ? 1.0f - std::exp(-_frameSeconds * kHoverSpeed * a_speed) : 1.0f;
 		for (std::size_t i = 0; i < _motion.hover.size(); ++i)
 		{
-			const float goal = static_cast<int>(i) == target ? 1.0f : 0.0f;
-			_motion.hover[i] += (goal - _motion.hover[i]) * ease;
+			const float targetHover = static_cast<int>(i) == target ? 1.0f : 0.0f;
+			_motion.hover[i] += (targetHover - _motion.hover[i]) * moveAmount;
 		}
 		if (target >= 0)
 		{
-			const float goal = Core::SlotCenterAngle(target, a_slots);
-			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, goal) * ease : goal;
+			const float targetAngle = Core::SlotCenterAngle(target, a_slots);
+			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;
 			_motion.pointerValid = true;
 		}
-		_motion.flashSlot = _closing && _closedWithChoice ? _closingSlot : -1;
+		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : -1;
 		_motion.flash = _motion.flashSlot >= 0 ? 1.0f - closeProgress : 0.0f;
 		return true;
 	}

@@ -31,6 +31,6 @@ namespace Orbit::Items
 		SlotStore() = default;
 		mutable std::mutex _lock;
 		SlotArray _slots{};
-		std::uint32_t _changeCount = 0;
+		std::uint32_t _changes = 0;
 	};
 }

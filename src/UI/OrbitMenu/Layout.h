@@ -31,12 +31,12 @@ namespace Orbit::UI::OrbitMenu
 			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
-		static Layout Compute(ImVec2 a_display, ImVec2 a_offset, float a_userScale, float a_animScale, float a_ringRadius, float a_slotRadius, float a_itemDescriptionBackgroundRadius, int a_slots)
+		static Layout Compute(ImVec2 a_display, ImVec2 a_offset, float a_userScale, float a_animationScale, float a_ringRadius, float a_slotRadius, float a_itemDescriptionBackgroundRadius, int a_slots)
 		{
 			Layout layout;
 			const float screenScale = ScreenScale(a_display);
 			layout.center = a_display * 0.5f + a_offset * screenScale;
-			layout.scale = screenScale * a_userScale * a_animScale;
+			layout.scale = screenScale * a_userScale * a_animationScale;
 			layout.ringRadius = a_ringRadius * layout.scale;
 			layout.slotRadius = a_slotRadius * layout.scale;
 			layout.itemDescriptionBackgroundRadius = a_itemDescriptionBackgroundRadius * layout.scale;

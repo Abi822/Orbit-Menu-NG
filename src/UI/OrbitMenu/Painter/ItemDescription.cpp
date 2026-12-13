@@ -72,7 +72,7 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawItemDescriptionHighlight(const Core::PerSlot<ImVec2> &a_outer) const
 	{
 		const auto &motion = _scene.motion;
-		if (_strength <= kHidden || !motion.pointerValid || _colors.itemDescriptionHighlight.w <= 0.0f)
+		if (_hoverAmount <= kHidden || !motion.pointerValid || _colors.itemDescriptionHighlight.w <= 0.0f)
 		{
 			return;
 		}
@@ -81,13 +81,13 @@ namespace Orbit::UI::OrbitMenu
 		for (std::size_t i = 0; i < sides; ++i)
 		{
 			const float distance = Core::AngularDistance(static_cast<float>(i) * slice, motion.pointerAngle);
-			const float strength = std::clamp(1.0f - distance / slice, 0.0f, 1.0f) * _strength;
-			if (strength <= kHidden)
+			const float edgeAlpha = std::clamp(1.0f - distance / slice, 0.0f, 1.0f) * _hoverAmount;
+			if (edgeAlpha <= kHidden)
 			{
 				continue;
 			}
-			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, 0.18f * strength * _alpha), Px(9.0f));
-			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, strength * _alpha), std::max(1.5f, Px(3.0f)));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, 0.18f * edgeAlpha * _alpha), Px(9.0f));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, edgeAlpha * _alpha), std::max(1.5f, Px(3.0f)));
 		}
 	}
 
@@ -95,7 +95,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
-		if (!settings.showItemIconDescription || _descriptionStrength <= kHidden)
+		if (!settings.showItemIconDescription || _descriptionAlpha <= kHidden)
 		{
 			return;
 		}
@@ -111,13 +111,13 @@ namespace Orbit::UI::OrbitMenu
 				center = _layout.center + ImVec2{Px(static_cast<float>(settings.itemIconDescriptionX)), Px(static_cast<float>(settings.itemIconDescriptionY))};
 			}
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kMissingAlpha : 1.0f) * _descriptionStrength * _alpha));
+			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kMissingAlpha : 1.0f) * _descriptionAlpha * _alpha));
 		}
 	}
 
 	void Painter::DrawItemDescription() const
 	{
-		if (!_scene.settings.showItemDescription || _descriptionStrength <= kHidden)
+		if (!_scene.settings.showItemDescription || _descriptionAlpha <= kHidden)
 		{
 			return;
 		}
@@ -132,7 +132,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				color = _colors.description;
 			}
-			TextAt(piece.size * _layout.scale, _layout.center + piece.topLeft * _layout.scale, Fade(color, _descriptionStrength), piece.text);
+			TextAt(piece.size * _layout.scale, _layout.center + piece.topLeft * _layout.scale, Fade(color, _descriptionAlpha), piece.text);
 		}
 	}
 }

@@ -20,7 +20,7 @@ namespace Orbit::Input
 		int hoveredSlot = -1;
 		std::uint32_t openCount = 0;
 		std::uint32_t closeCount = 0;
-		bool lastCloseChoseSlot = false;
+		bool choseSlotOnClose = false;
 		bool gamepad = false;
 		bool assign = false;
 	};
@@ -100,7 +100,7 @@ namespace Orbit::Input
 		bool HandleCapture(RE::InputEvent &a_event);
 		mutable std::mutex _lock;
 		Config::Settings _settings;
-		std::optional<std::uint32_t> _settingsVersion;
+		std::optional<std::uint32_t> _seenSettingsChanges;
 		Core::OrbitState _state;
 		Capture _capture;
 		bool _enabled = false;
@@ -110,7 +110,7 @@ namespace Orbit::Input
 		bool _stickCentred = false;
 		std::optional<CapturedPress> _capturedPress;
 		std::uint32_t _closeCount = 0;
-		bool _lastCloseChoseSlot = false;
+		bool _choseSlotOnClose = false;
 		bool _openedWithGamepad = false;
 		bool _activationHeld = false;
 		std::atomic<bool> _orbitMenuOpen{false};

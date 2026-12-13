@@ -28,7 +28,7 @@ namespace Orbit::UI::OrbitMenu
 		void UpdateImages(ImVec2 a_display);
 		Animation _animation;
 		Config::Settings _settings;
-		std::optional<std::uint32_t> _settingsVersion;
+		std::optional<std::uint32_t> _seenSettingsChanges;
 		Skins::Skin _skin;
 		Skins::SkinImages _skinImages;
 		Content _content;

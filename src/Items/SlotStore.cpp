@@ -34,7 +34,7 @@ namespace Orbit::Items
 	std::uint32_t SlotStore::ChangeCount() const
 	{
 		std::scoped_lock lock{_lock};
-		return _changeCount;
+		return _changes;
 	}
 
 	void SlotStore::Assign(int a_slot, AssignedItem a_item)
@@ -45,7 +45,7 @@ namespace Orbit::Items
 		}
 		std::scoped_lock lock{_lock};
 		_slots[static_cast<std::size_t>(a_slot)] = std::move(a_item);
-		++_changeCount;
+		++_changes;
 	}
 
 	void SlotStore::Clear(int a_slot)
@@ -61,7 +61,7 @@ namespace Orbit::Items
 	SlotArray SlotStore::Exchange(SlotArray a_slots)
 	{
 		std::scoped_lock lock{_lock};
-		++_changeCount;
+		++_changes;
 		return std::exchange(_slots, std::move(a_slots));
 	}
 }

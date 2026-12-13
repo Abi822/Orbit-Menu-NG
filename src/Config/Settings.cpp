@@ -251,7 +251,7 @@ namespace Orbit::Config
 		}
 
 		Settings loaded = defaults;
-		if (std::error_code ec; std::filesystem::is_regular_file(OrbitMenuIni::kUserPath, ec))
+		if (std::error_code error; std::filesystem::is_regular_file(OrbitMenuIni::kUserPath, error))
 		{
 			OrbitMenuIni file;
 			if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result >= 0)

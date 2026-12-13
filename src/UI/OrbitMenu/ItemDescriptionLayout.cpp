@@ -24,14 +24,14 @@ namespace Orbit::UI::OrbitMenu
 	constexpr float kTextLineHeight = 1.2f;
 	constexpr std::size_t kNoLineLimit = SIZE_MAX;
 	constexpr std::array kSmallerHeaders{0.9f, 0.8f, 0.7f};
-	constexpr int kEvenLineSteps = 8;
-	constexpr int kCentringSteps = 3;
+	constexpr int kEvenLineTries = 8;
+	constexpr int kCentringTries = 3;
 	constexpr float kCentringTolerance = 1.0f;
 
 	struct Sizes
 	{
 		float title = 0.0f;
-		float header = 1.0f;
+		float headerScale = 1.0f;
 		float text = 0.0f;
 	};
 
@@ -86,12 +86,12 @@ namespace Orbit::UI::OrbitMenu
 		Block Place(const Core::ItemDescription &a_description, const Sizes &a_sizes, float a_top, float a_bottom, bool a_even) const
 		{
 			Block block{.y = a_top, .bottom = a_bottom, .even = a_even};
-			const float gap = kGap * a_sizes.header;
+			const float gap = kGap * a_sizes.headerScale;
 			AddName(block, a_description.name, a_sizes.title);
 			if (!a_description.footer.empty())
 			{
 				block.Gap(gap);
-				AddStats(block, a_description.footer, kValueSize * a_sizes.header);
+				AddStats(block, a_description.footer, kValueSize * a_sizes.headerScale);
 			}
 			if (!a_description.text.empty())
 			{
@@ -108,16 +108,16 @@ namespace Orbit::UI::OrbitMenu
 			return block;
 		}
 
-		Block PlaceText(const Core::ItemDescription &a_description, float a_header, float a_textSize, float a_lineSpacing, float a_top) const
+		Block PlaceText(const Core::ItemDescription &a_description, float a_headerScale, float a_textSize, float a_lineSpacing, float a_top) const
 		{
 			Block block{.y = a_top, .bottom = FLT_MAX, .even = true};
 			if (!a_description.footer.empty())
 			{
-				AddStats(block, a_description.footer, kValueSize * a_header);
+				AddStats(block, a_description.footer, kValueSize * a_headerScale);
 			}
 			if (!a_description.text.empty())
 			{
-				block.Gap(kGap * a_header);
+				block.Gap(kGap * a_headerScale);
 				AddLines(block, a_description.text, a_textSize, a_textSize * a_lineSpacing, kNoLineLimit, ItemDescriptionLayout::TextRole::kText);
 			}
 			return block;
@@ -206,14 +206,14 @@ namespace Orbit::UI::OrbitMenu
 			}
 			float narrow = std::ranges::max(a_words.text, {}, &Graphics::Word::width).width;
 			float wide = std::ranges::max(lines.widths);
-			for (int step = 0; step < kEvenLineSteps; ++step)
+			for (int step = 0; step < kEvenLineTries; ++step)
 			{
 				const float maxWidth = (narrow + wide) * 0.5f;
-				Lines tighter = Wrap(a_words, a_size, a_lineHeight, a_maxLines, a_block, maxWidth);
-				if (tighter.fits && tighter.text.size() <= lines.text.size())
+				Lines narrowerLines = Wrap(a_words, a_size, a_lineHeight, a_maxLines, a_block, maxWidth);
+				if (narrowerLines.fits && narrowerLines.text.size() <= lines.text.size())
 				{
 					wide = maxWidth;
-					lines = std::move(tighter);
+					lines = std::move(narrowerLines);
 				}
 				else
 				{
@@ -244,10 +244,10 @@ namespace Orbit::UI::OrbitMenu
 			const float smallest = a_size * kMinNameRatio;
 			for (float size = a_size;; size -= 1.0f)
 			{
-				Block trial = a_block;
-				if (AddLines(trial, a_name, size, size * kNameLineHeight, kNameLines, ItemDescriptionLayout::TextRole::kName) || size - 1.0f < smallest)
+				Block nameBlock = a_block;
+				if (AddLines(nameBlock, a_name, size, size * kNameLineHeight, kNameLines, ItemDescriptionLayout::TextRole::kName) || size - 1.0f < smallest)
 				{
-					a_block = std::move(trial);
+					a_block = std::move(nameBlock);
 					return;
 				}
 			}
@@ -359,28 +359,28 @@ namespace Orbit::UI::OrbitMenu
 
 		const bool withIcon = a_iconSize > 0.0f;
 		const float innerRadius = Layout::InnerRadius(a_itemDescriptionBackgroundRadius);
-		const float lead = withIcon ? a_iconSize + kIconGap : 0.0f;
-		const float top = withIcon ? kIconInset + lead - innerRadius : kEdgeInset - innerRadius;
+		const float iconSpace = withIcon ? a_iconSize + kIconGap : 0.0f;
+		const float top = withIcon ? kIconInset + iconSpace - innerRadius : kEdgeInset - innerRadius;
 		const float bottom = innerRadius - kEdgeInset;
 
-		const float header = a_textSize / kTextSize;
+		const float headerScale = a_textSize / kTextSize;
 		const float smallestText = std::min(a_textSize, kMinTextSize);
-		std::vector<Sizes> tries;
+		std::vector<Sizes> sizesToTry;
 		for (float size = a_textSize; size > smallestText; size -= 1.0f)
 		{
-			tries.push_back({a_titleSize, header, size});
+			sizesToTry.push_back({a_titleSize, headerScale, size});
 		}
-		tries.push_back({a_titleSize, header, smallestText});
+		sizesToTry.push_back({a_titleSize, headerScale, smallestText});
 		for (const float factor : kSmallerHeaders)
 		{
-			tries.push_back({a_titleSize * factor, header * factor, smallestText * factor});
+			sizesToTry.push_back({a_titleSize * factor, headerScale * factor, smallestText * factor});
 		}
 
 		const Placer placer{a_text, a_itemDescriptionBackgroundRadius};
 		Sizes sizes;
-		for (const auto &tried : tries)
+		for (const auto &nextSizes : sizesToTry)
 		{
-			sizes = tried;
+			sizes = nextSizes;
 			if (placer.Place(a_description, sizes, top, bottom, false).fits)
 			{
 				break;
@@ -390,9 +390,9 @@ namespace Orbit::UI::OrbitMenu
 		float blockTop = top;
 		Block block = placer.Place(a_description, sizes, top, bottom, true);
 		float height = block.y - top;
-		for (int step = 0; block.fits && step < kCentringSteps; ++step)
+		for (int step = 0; block.fits && step < kCentringTries; ++step)
 		{
-			const float centred = (lead - height) * 0.5f;
+			const float centred = (iconSpace - height) * 0.5f;
 			if (centred <= top)
 			{
 				break;
@@ -413,7 +413,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		layout.pieces = std::move(block.pieces);
-		layout.iconTop = blockTop - lead;
+		layout.iconTop = blockTop - iconSpace;
 		return layout;
 	}
 
@@ -428,12 +428,12 @@ namespace Orbit::UI::OrbitMenu
 		const float titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
 		const float titleTop = static_cast<float>(a_settings.itemDescriptionTitleY);
 		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
-		const float header = textSize / kTextSize;
+		const float headerScale = textSize / kTextSize;
 		const Placer titlePlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionTitleWidth)};
 		const Placer textPlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionWidth)};
 		Block title = titlePlacer.PlaceTitle(a_description.name, titleSize, titleTop);
 		const float extraTitleHeight = a_settings.itemDescriptionTextFollowsTitle ? title.y - titleTop - titleSize : 0.0f;
-		Block text = textPlacer.PlaceText(a_description, header, textSize, a_settings.itemDescriptionLineSpacing, static_cast<float>(a_settings.itemDescriptionTextY) + extraTitleHeight);
+		Block text = textPlacer.PlaceText(a_description, headerScale, textSize, a_settings.itemDescriptionLineSpacing, static_cast<float>(a_settings.itemDescriptionTextY) + extraTitleHeight);
 
 		for (auto &piece : title.pieces)
 		{

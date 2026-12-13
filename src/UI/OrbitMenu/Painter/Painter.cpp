@@ -18,19 +18,19 @@ namespace Orbit::UI::OrbitMenu
 																									   _layout(LayoutFor(a_display, a_scene)),
 																									   _curve(Curve::Make(a_scene.settings, _layout, a_display)),
 																									   _alpha(a_scene.motion.alpha),
-																									   _strongestSlot(a_scene.motion.StrongestSlot()),
-																									   _strength(a_scene.motion.hover[static_cast<std::size_t>(_strongestSlot)]),
-																									   _descriptionSlot(_strongestSlot),
-																									   _descriptionStrength(_strength)
+																									   _mostHoveredSlot(a_scene.motion.MostHoveredSlot()),
+																									   _hoverAmount(a_scene.motion.hover[static_cast<std::size_t>(_mostHoveredSlot)]),
+																									   _descriptionSlot(_mostHoveredSlot),
+																									   _descriptionAlpha(_hoverAmount)
 	{
 		const int last = a_scene.content.LastEquippedSlot();
 		const bool closingAfterHighlight = !a_scene.input.open && a_scene.motion.pointerValid;
 		_hasLastEquipped = a_scene.settings.showLastEquippedItem && last >= 0 && !closingAfterHighlight &&
 						   a_scene.content.View(last).state == Core::SlotState::kEquipped;
-		if (_hasLastEquipped && 1.0f - _strength > _strength)
+		if (_hasLastEquipped && 1.0f - _hoverAmount > _hoverAmount)
 		{
 			_descriptionSlot = last;
-			_descriptionStrength = 1.0f - _strength;
+			_descriptionAlpha = 1.0f - _hoverAmount;
 		}
 	}
 

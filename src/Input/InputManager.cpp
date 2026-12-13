@@ -7,10 +7,10 @@
 
 namespace Orbit::Input
 {
-	constexpr auto kCapturedPressWindow = 250ms;
+	constexpr auto kIgnoreCapturedPressTime = 250ms;
 	constexpr std::uint8_t kClickLeft = 1 << 0;
 	constexpr std::uint8_t kClickRight = 1 << 1;
-	constexpr float kSwitchDistance = 130.0f;
+	constexpr float kPointerRange = 130.0f;
 
 	static std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 	{
@@ -50,7 +50,7 @@ namespace Orbit::Input
 		limits.deadzone = a_deadzone;
 		if (a_sensitivity > 0.0f)
 		{
-			limits.maxDistance = a_deadzone + kSwitchDistance / a_sensitivity;
+			limits.maxDistance = a_deadzone + kPointerRange / a_sensitivity;
 		}
 		return limits;
 	}
@@ -74,7 +74,7 @@ namespace Orbit::Input
 				.hoveredSlot = _state.HoveredSlot(),
 				.openCount = _state.OpenCount(),
 				.closeCount = _closeCount,
-				.lastCloseChoseSlot = _lastCloseChoseSlot,
+				.choseSlotOnClose = _choseSlotOnClose,
 				.gamepad = _openedWithGamepad,
 				.assign = _assignMode};
 	}
@@ -151,9 +151,9 @@ namespace Orbit::Input
 	const Config::Settings &InputManager::CurrentSettingsLocked()
 	{
 		auto &store = Config::SettingsStore::Get();
-		if (const auto version = store.ChangeCount(); version != _settingsVersion)
+		if (const auto changes = store.ChangeCount(); changes != _seenSettingsChanges)
 		{
-			_settingsVersion = version;
+			_seenSettingsChanges = changes;
 			_settings = store.Snapshot();
 		}
 		return _settings;
@@ -180,7 +180,7 @@ namespace Orbit::Input
 		const Press press{*code, a_button.IsDown(), a_button.IsUp()};
 		if (press.down)
 		{
-			if (_capturedPress && _capturedPress->code == press.code && Clock::now() - _capturedPress->at < kCapturedPressWindow)
+			if (_capturedPress && _capturedPress->code == press.code && Clock::now() - _capturedPress->at < kIgnoreCapturedPressTime)
 			{
 				_capturedPress.reset();
 				BlockPressLocked(press, a_result);
@@ -415,7 +415,7 @@ namespace Orbit::Input
 		_clicks = 0;
 		const auto slot = _state.Close(a_chooseHovered);
 		++_closeCount;
-		_lastCloseChoseSlot = slot.has_value();
+		_choseSlotOnClose = slot.has_value();
 		_orbitMenuOpen = false;
 		return slot;
 	}

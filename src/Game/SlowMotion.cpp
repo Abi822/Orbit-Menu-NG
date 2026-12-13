@@ -3,7 +3,7 @@
 
 namespace Orbit::Game
 {
-	constexpr float kChangeTolerance = 1e-4f;
+	constexpr float kSmallestChange = 1e-4f;
 	constexpr float kMinSpeed = 1e-6f;
 
 	SlowMotion &SlowMotion::Get()
@@ -36,11 +36,11 @@ namespace Orbit::Game
 		{
 			Apply(_fadeTo);
 			_fading = false;
-			_active = _factor < 1.0f;
+			_active = _timeSpeed < 1.0f;
 			return;
 		}
-		const float eased = progress * progress * (3.0f - 2.0f * progress);
-		Apply(_fadeFrom * std::pow(_fadeTo / _fadeFrom, eased));
+		const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
+		Apply(_fadeFrom * std::pow(_fadeTo / _fadeFrom, smoothProgress));
 	}
 
 	void SlowMotion::Reset()
@@ -54,38 +54,38 @@ namespace Orbit::Game
 		_fading = false;
 	}
 
-	void SlowMotion::FadeTo(float a_factor, float a_seconds)
+	void SlowMotion::FadeTo(float a_timeSpeed, float a_seconds)
 	{
 		if (!_active)
 		{
 			_baseSpeed = RE::BSTimer::QGlobalTimeMultiplierTarget();
 			_lastSpeed = _baseSpeed;
 			_maxBaseSpeed = std::max(1.0f, _baseSpeed);
-			_factor = 1.0f;
+			_timeSpeed = 1.0f;
 			_active = true;
 		}
-		_fadeFrom = _factor;
-		_fadeTo = a_factor;
+		_fadeFrom = _timeSpeed;
+		_fadeTo = a_timeSpeed;
 		_fadeSeconds = a_seconds;
 		_fadeStart = Clock::now();
 		_fading = true;
 	}
 
-	void SlowMotion::Apply(float a_factor)
+	void SlowMotion::Apply(float a_timeSpeed)
 	{
 		auto *timer = RE::BSTimer::GetSingleton();
 		if (!timer)
 		{
 			return;
 		}
-		if (const float current = RE::BSTimer::QGlobalTimeMultiplierTarget(); std::abs(current - _lastSpeed) > kChangeTolerance * _lastSpeed)
+		if (const float current = RE::BSTimer::QGlobalTimeMultiplierTarget(); std::abs(current - _lastSpeed) > kSmallestChange * _lastSpeed)
 		{
-			_baseSpeed = std::min(current / _factor, _maxBaseSpeed);
+			_baseSpeed = std::min(current / _timeSpeed, _maxBaseSpeed);
 		}
-		const float speed = std::max(_baseSpeed * a_factor, kMinSpeed);
+		const float speed = std::max(_baseSpeed * a_timeSpeed, kMinSpeed);
 		timer->SetGlobalTimeMultiplier(speed, true);
 		_lastSpeed = speed;
-		_factor = a_factor;
+		_timeSpeed = a_timeSpeed;
 	}
 
 	float SlowMotion::FadeProgress() const

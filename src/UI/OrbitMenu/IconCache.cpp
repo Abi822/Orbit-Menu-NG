@@ -7,31 +7,31 @@ namespace Orbit::UI::OrbitMenu
 	constexpr int kGap = 2;
 	constexpr int kIconSizes = 2;
 
-	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_slots, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
+	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, int a_slots, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
 	{
 		const bool pagesChanged = a_slots != _slots || a_pages != _pages;
 		const bool restart = pagesChanged || a_slotPixels != _slotPixels || a_itemDescriptionPixels != _itemDescriptionPixels;
-		if (a_revision == _revision && !restart)
+		if (a_iconChanges == _seenIconChanges && !restart)
 		{
 			return;
 		}
-		_revision = a_revision;
+		_seenIconChanges = a_iconChanges;
 		if (restart)
 		{
 			_slots = a_slots;
 			_pages = a_pages;
 			_slotPixels = a_slotPixels;
 			_itemDescriptionPixels = a_itemDescriptionPixels;
-			_cell = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
-			const int rows = std::min(a_pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
-			_capacity = _slots * rows;
+			_cellSize = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
+			const int rows = std::min(a_pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
+			_maxIcons = _slots * rows;
 			_icons.clear();
-			if (_texture.Create(_cell * _slots, _cell * kIconSizes * rows))
+			if (_texture.Create(_cellSize * _slots, _cellSize * kIconSizes * rows))
 			{
 				_texture.Clear();
 				if (pagesChanged)
 				{
-					logger::info("Icon Cache: Room for {} icons, {} page(s)", _capacity, _pages);
+					logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _pages);
 				}
 			}
 		}
@@ -74,7 +74,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (drawn > 0 && !restart)
 		{
-			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _capacity);
+			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _maxIcons);
 		}
 	}
 
@@ -96,7 +96,7 @@ namespace Orbit::UI::OrbitMenu
 				continue;
 			}
 			int index = static_cast<int>(_icons.size());
-			if (index >= _capacity)
+			if (index >= _maxIcons)
 			{
 				const auto unused = std::ranges::find_if(_icons, [&](const IconRequest &a_icon)
 														 { return std::ranges::find(a_requests, a_icon) == a_requests.end(); });
@@ -109,7 +109,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			Store(index, request);
 		}
-		logger::info("Icon Cache: Loading finished {} of {} cached", _icons.size(), _capacity);
+		logger::info("Icon Cache: Loading finished {} of {} cached", _icons.size(), _maxIcons);
 	}
 
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const
@@ -134,11 +134,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::FreeIndex() const
 	{
-		if (static_cast<int>(_icons.size()) < _capacity)
+		if (static_cast<int>(_icons.size()) < _maxIcons)
 		{
 			return static_cast<int>(_icons.size());
 		}
-		for (int index = 0; index < _capacity; ++index)
+		for (int index = 0; index < _maxIcons; ++index)
 		{
 			if (std::ranges::find(_slotIcons, index) == _slotIcons.end())
 			{
@@ -157,7 +157,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		else
 		{
-			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cell) * static_cast<std::size_t>(_cell) * 4);
+			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cellSize) * static_cast<std::size_t>(_cellSize) * 4);
 			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _slotPixels, blank);
 			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, blank);
 			_icons[index] = a_request;
@@ -197,11 +197,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::CellX(int a_index) const
 	{
-		return a_index % _slots * _cell + kGap / 2;
+		return a_index % _slots * _cellSize + kGap / 2;
 	}
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / _slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cell + kGap / 2;
+		return (a_index / _slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
 	}
 }

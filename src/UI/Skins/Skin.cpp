@@ -86,7 +86,7 @@ namespace Orbit::UI::Skins
 		}
 		_path = a_path;
 		_loaded = true;
-		++_generation;
+		++_changes;
 		_parts = {};
 		_itemIcons.clear();
 		_keywordIcons.clear();
@@ -100,15 +100,15 @@ namespace Orbit::UI::Skins
 		}
 		Index(folder);
 
-		const auto where = SKSE::stl::utf16_to_utf8(folder.native()).value_or(std::string{});
+		const auto folderName = SKSE::stl::utf16_to_utf8(folder.native()).value_or(std::string{});
 		const auto parts = std::ranges::count_if(_parts, [](const std::filesystem::path &a_file)
 												 { return !a_file.empty(); });
 		if (parts == 0 && _typeIcons.empty() && _keywordIcons.empty() && _itemIcons.empty())
 		{
-			logger::info("Skin: Using the built-in look (no skin files in {})", where);
+			logger::info("Skin: Using the built-in look (no skin files in {})", folderName);
 			return;
 		}
-		logger::info("Skin: Found {}: {} menu image(s), {} type icon(s), {} item icon(s), {} keyword icon(s)", where, parts,
+		logger::info("Skin: Found {}: {} menu image(s), {} type icon(s), {} item icon(s), {} keyword icon(s)", folderName, parts,
 					 _typeIcons.size(), _itemIcons.size(), _keywordIcons.size());
 	}
 

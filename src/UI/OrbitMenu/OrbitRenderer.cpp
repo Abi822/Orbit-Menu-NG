@@ -52,12 +52,12 @@ namespace Orbit::UI::OrbitMenu
 	bool OrbitRenderer::SyncSettings()
 	{
 		auto &store = Config::SettingsStore::Get();
-		const auto version = store.ChangeCount();
-		if (version == _settingsVersion)
+		const auto changes = store.ChangeCount();
+		if (changes == _seenSettingsChanges)
 		{
 			return false;
 		}
-		_settingsVersion = version;
+		_seenSettingsChanges = changes;
 		_settings = store.Snapshot();
 		return true;
 	}
@@ -78,6 +78,6 @@ namespace Orbit::UI::OrbitMenu
 		_skinImages.Update(_skin, pixelScale, _settings);
 		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
 		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
-		_icons.Update(_content.IconRequests(), _content.IconRevision(), _settings.SlotCount(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
+		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), _settings.SlotCount(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
 	}
 }

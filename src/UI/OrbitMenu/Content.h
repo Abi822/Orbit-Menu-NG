@@ -41,7 +41,7 @@ namespace Orbit::UI::OrbitMenu
 		const SlotText &Text(int a_slot) const { return _text[static_cast<std::size_t>(a_slot)]; }
 		const ItemDescriptionLayout &Description(int a_slot) const { return _descriptions[static_cast<std::size_t>(a_slot)]; }
 		const Core::PerSlot<IconRequest> &IconRequests() const { return _icons; }
-		std::uint32_t IconRevision() const { return _iconRevision; }
+		std::uint32_t IconChangeCount() const { return _iconChanges; }
 		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
 		const Palette &Colors() const { return _colors; }
 		const TextLine &ControlsHint() const { return _controlsHint; }
@@ -77,8 +77,8 @@ namespace Orbit::UI::OrbitMenu
 		int _lastEquippedSlot = -1;
 		std::uint32_t _seenSlotChanges = 0;
 		std::uint32_t _seenEquipChanges = 0;
-		std::uint32_t _skinGeneration = 0;
-		std::uint32_t _iconRevision = 1;
+		std::uint32_t _seenSkinChanges = 0;
+		std::uint32_t _iconChanges = 1;
 		Core::PerSlot<Core::SlotView> _views{};
 		Core::PerSlot<IconRequest> _icons{};
 		std::vector<IconRequest> _pageIcons;

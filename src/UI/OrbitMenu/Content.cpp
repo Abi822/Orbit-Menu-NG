@@ -68,7 +68,7 @@ namespace Orbit::UI::OrbitMenu
 	void Content::Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input)
 	{
 		const bool settingsChanged = a_settingsChanged || !_ready;
-		const bool skinChanged = a_skin.Generation() != _skinGeneration;
+		const bool skinChanged = a_skin.ChangeCount() != _seenSkinChanges;
 		const bool modeChanged = !_ready || a_input.gamepad != _gamepad || a_input.assign != _assign;
 		const bool fontChanged = &a_font != _font;
 		_font = &a_font;
@@ -81,7 +81,7 @@ namespace Orbit::UI::OrbitMenu
 		const bool viewsChanged = a_input.open && DescribeSlots(a_settings, a_input.justOpened || settingsChanged);
 		if (viewsChanged || settingsChanged || skinChanged || fontChanged)
 		{
-			_skinGeneration = a_skin.Generation();
+			_seenSkinChanges = a_skin.ChangeCount();
 			LayoutSlots(text, a_settings, a_skin);
 		}
 		if (settingsChanged || modeChanged || fontChanged)
@@ -196,7 +196,7 @@ namespace Orbit::UI::OrbitMenu
 		if (icons != _icons)
 		{
 			_icons = std::move(icons);
-			++_iconRevision;
+			++_iconChanges;
 		}
 	}
 
@@ -262,8 +262,8 @@ namespace Orbit::UI::OrbitMenu
 
 	TextLine Content::Measure(const Graphics::TextMeasure &a_text, std::string a_line)
 	{
-		constexpr float kReferenceSize = 32.0f;
-		const float width = a_text.Width(kReferenceSize, a_line);
-		return {std::move(a_line), width / kReferenceSize};
+		constexpr float kMeasureSize = 32.0f;
+		const float width = a_text.Width(kMeasureSize, a_line);
+		return {std::move(a_line), width / kMeasureSize};
 	}
 }

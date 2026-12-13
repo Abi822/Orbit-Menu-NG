@@ -12,13 +12,13 @@ namespace Orbit::Game
 	private:
 		using Clock = std::chrono::steady_clock;
 		SlowMotion() = default;
-		void FadeTo(float a_factor, float a_seconds);
-		void Apply(float a_factor);
+		void FadeTo(float a_timeSpeed, float a_seconds);
+		void Apply(float a_timeSpeed);
 		float FadeProgress() const;
 		bool _menuOpen = false;
 		bool _active = false;
 		bool _fading = false;
-		float _factor = 1.0f;
+		float _timeSpeed = 1.0f;
 		float _fadeFrom = 1.0f;
 		float _fadeTo = 1.0f;
 		float _fadeSeconds = 0.0f;

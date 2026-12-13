@@ -8,25 +8,25 @@ namespace Orbit::Config::SettingsMenu
 	// Returns where a binding key is stored in settings
 	std::uint32_t *MenuFrameworkBase::BoundKey(Settings &a_settings, Input::KeyBinding a_binding)
 	{
-		const bool pad = a_binding.gamepad;
+		const bool gamepad = a_binding.gamepad;
 		switch (a_binding.id)
 		{
 		case Input::kBindingActivation:
-			return pad ? &a_settings.gamepadActivationKey : &a_settings.activationKey;
+			return gamepad ? &a_settings.gamepadActivationKey : &a_settings.activationKey;
 		case Input::kBindingLeftHand:
-			return pad ? &a_settings.gamepadLeftHandKey : &a_settings.leftHandKey;
+			return gamepad ? &a_settings.gamepadLeftHandKey : &a_settings.leftHandKey;
 		case Input::kBindingRightHand:
-			return pad ? &a_settings.gamepadRightHandKey : &a_settings.rightHandKey;
+			return gamepad ? &a_settings.gamepadRightHandKey : &a_settings.rightHandKey;
 		case Input::kBindingSwapHands:
-			return pad ? &a_settings.gamepadSwapHandsKey : &a_settings.swapHandsKey;
+			return gamepad ? &a_settings.gamepadSwapHandsKey : &a_settings.swapHandsKey;
 		case Input::kBindingNextPage:
-			return pad ? &a_settings.gamepadNextPageKey : &a_settings.nextPageKey;
+			return gamepad ? &a_settings.gamepadNextPageKey : &a_settings.nextPageKey;
 		case Input::kBindingPreviousPage:
-			return pad ? &a_settings.gamepadPreviousPageKey : &a_settings.previousPageKey;
+			return gamepad ? &a_settings.gamepadPreviousPageKey : &a_settings.previousPageKey;
 		case Input::kBindingActivationModifier:
-			return pad ? &a_settings.gamepadActivationModifierKey : nullptr;
+			return gamepad ? &a_settings.gamepadActivationModifierKey : nullptr;
 		default:
-			return pad ? nullptr : &a_settings.slotKeys[static_cast<std::size_t>(a_binding.id)];
+			return gamepad ? nullptr : &a_settings.slotKeys[static_cast<std::size_t>(a_binding.id)];
 		}
 	}
 

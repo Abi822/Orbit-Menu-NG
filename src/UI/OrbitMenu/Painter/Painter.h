@@ -81,10 +81,10 @@ namespace Orbit::UI::OrbitMenu
 		Layout _layout;
 		Curve _curve;
 		float _alpha;
-		int _strongestSlot;
-		float _strength;
+		int _mostHoveredSlot;
+		float _hoverAmount;
 		int _descriptionSlot;
-		float _descriptionStrength;
+		float _descriptionAlpha;
 		bool _hasLastEquipped;
 	};
 }

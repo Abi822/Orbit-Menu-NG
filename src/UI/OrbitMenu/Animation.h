@@ -24,7 +24,7 @@ namespace Orbit::UI::OrbitMenu
 		bool pointerValid = false;
 		int flashSlot = -1;
 		float flash = 0.0f;
-		int StrongestSlot() const;
+		int MostHoveredSlot() const;
 	};
 
 	class Animation
@@ -46,14 +46,14 @@ namespace Orbit::UI::OrbitMenu
 		Clock::time_point _lastFrame{};
 		Clock::time_point _openedAt{};
 		Clock::time_point _closedAt{};
-		float _dt = 0.0f;
+		float _frameSeconds = 0.0f;
 		std::uint32_t _seenOpenCount = 0;
 		std::uint32_t _seenCloseCount = 0;
 		bool _visible = false;
 		bool _previewing = false;
 		bool _previewEnded = false;
 		bool _closing = false;
-		bool _closedWithChoice = false;
+		bool _choseSlotOnClose = false;
 		int _closingSlot = -1;
 		Motion _motion;
 	};

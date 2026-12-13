@@ -111,7 +111,7 @@ namespace Orbit::Items
 		return !list && a_object.Is(RE::FormType::Armor, RE::FormType::Light) ? FindWorn(*entry, RE::ExtraDataType::kWorn) : list;
 	}
 
-	std::optional<CarriedCopy> Inventory::FindCarriedCopy(RE::TESBoundObject &a_object, std::string_view a_name, const CarriedCopy *a_taken) const
+	std::optional<CarriedCopy> Inventory::FindCarriedCopy(RE::TESBoundObject &a_object, std::string_view a_name, const CarriedCopy *a_otherCopy) const
 	{
 		const auto [total, entry] = InventoryEntry(a_object);
 		if (total <= 0)
@@ -142,7 +142,7 @@ namespace Orbit::Items
 					continue;
 				}
 				usable += list->GetCount();
-				if (a_taken && list == a_taken->extraList)
+				if (a_otherCopy && list == a_otherCopy->extraList)
 				{
 					continue;
 				}
@@ -160,14 +160,14 @@ namespace Orbit::Items
 			}
 		}
 
-		std::int32_t plain = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
-		usable += plain;
-		plain -= a_taken && !a_taken->extraList ? 1 : 0;
+		std::int32_t plainCopies = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
+		usable += plainCopies;
+		plainCopies -= a_otherCopy && !a_otherCopy->extraList ? 1 : 0;
 		if (namedFree)
 		{
 			return CarriedCopy{namedFree, usable};
 		}
-		if (plain > 0)
+		if (plainCopies > 0)
 		{
 			return CarriedCopy{nullptr, usable};
 		}

@@ -8,7 +8,7 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawPointer() const
 	{
 		const auto &motion = _scene.motion;
-		if (_strength <= kHidden || !motion.pointerValid)
+		if (_hoverAmount <= kHidden || !motion.pointerValid)
 		{
 			return;
 		}
@@ -22,13 +22,13 @@ namespace Orbit::UI::OrbitMenu
 			const ImVec2 up = Core::DirectionFromAngle(angle + rotation) * (size * 0.5f);
 			const ImVec2 right{-up.y, up.x};
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			RotatedImage(*image, center, up, right, Graphics::PremultipliedColor(_strength * _alpha));
+			RotatedImage(*image, center, up, right, Graphics::PremultipliedColor(_hoverAmount * _alpha));
 			return;
 		}
-		const float spread = std::atan2(size * kPointerHalfWidth, baseDistance);
+		const float halfAngle = std::atan2(size * kPointerHalfWidth, baseDistance);
 		ImVec2 tip = _layout.PointAt(angle, baseDistance + size * 0.5f);
-		ImVec2 left = _layout.PointAt(angle - spread, baseDistance);
-		ImVec2 right = _layout.PointAt(angle + spread, baseDistance);
+		ImVec2 left = _layout.PointAt(angle - halfAngle, baseDistance);
+		ImVec2 right = _layout.PointAt(angle + halfAngle, baseDistance);
 		if (rotation != 0.0f)
 		{
 			const ImVec2 pivot = _layout.PointAt(angle, baseDistance + size * 0.25f);
@@ -40,6 +40,6 @@ namespace Orbit::UI::OrbitMenu
 				*point = pivot + ImVec2{offset.x * cosine - offset.y * sine, offset.x * sine + offset.y * cosine};
 			}
 		}
-		_drawList.AddTriangleFilled(left, tip, right, Color(_colors.pointer, _strength * _alpha));
+		_drawList.AddTriangleFilled(left, tip, right, Color(_colors.pointer, _hoverAmount * _alpha));
 	}
 }

@@ -49,13 +49,13 @@ namespace Orbit::Config::SettingsMenu
 				Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 			}
 			TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
-			const float em = GetFontSize();
+			const float fontSize = GetFontSize();
 			const auto slots = Items::SlotStore::Get().Snapshot();
 			for (int i = 0; i < _settings.SlotCount(); ++i)
 			{
 				const auto &slot = slots[static_cast<std::size_t>(i)];
 				Text("%s %d", Translation::Translate("Slot"), i + 1);
-				SameLine(em * 4.0f);
+				SameLine(fontSize * 4.0f);
 				if (slot.IsEmpty())
 				{
 					TextDisabled("%s", Translation::Translate("Empty"));
@@ -64,7 +64,7 @@ namespace Orbit::Config::SettingsMenu
 				{
 					Text("%s", slot.name.c_str());
 				}
-				SameLine(em * 18.0f);
+				SameLine(fontSize * 18.0f);
 				if (_settings.enableMoreSlots)
 				{
 					Dummy({0.0f, GetFrameHeight()});
@@ -393,10 +393,10 @@ namespace Orbit::Config::SettingsMenu
 				return;
 			}
 
-			const int pad = a_binding.gamepad ? 1 : 0;
+			const int gamepad = a_binding.gamepad ? 1 : 0;
 			const auto name = Input::KeyName(a_key);
 			const auto label = a_binding.gamepad ? Translation::Translate("Controller: {}", name) : name;
-			if (Button(std::format("{}##orbit_bind_{}_{}", label, a_binding.id, pad).c_str()))
+			if (Button(std::format("{}##orbit_bind_{}_{}", label, a_binding.id, gamepad).c_str()))
 			{
 				_input.BeginKeyCapture(a_binding);
 			}
@@ -411,7 +411,7 @@ namespace Orbit::Config::SettingsMenu
 			if (a_key != Input::kKeyBindNone)
 			{
 				SameLine();
-				if (Button(std::format("{}##orbit_unbind_{}_{}", Translation::Translate("Unbind"), a_binding.id, pad).c_str()))
+				if (Button(std::format("{}##orbit_unbind_{}_{}", Translation::Translate("Unbind"), a_binding.id, gamepad).c_str()))
 				{
 					a_key = Input::kKeyBindNone;
 					_save = true;

@@ -15,12 +15,12 @@ namespace Orbit::UI::Skins
 						  .itemDescriptionBackground = static_cast<float>(a_settings.itemDescriptionBackgroundSize),
 						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize)};
 
-		if (a_skin.Generation() == _generation && sizes == _sizes)
+		if (a_skin.ChangeCount() == _seenSkinChanges && sizes == _sizes)
 		{
 			return;
 		}
 
-		_generation = a_skin.Generation();
+		_seenSkinChanges = a_skin.ChangeCount();
 		_sizes = sizes;
 		_images = {};
 		std::array<std::vector<std::uint8_t>, kPartCount> pixels{};

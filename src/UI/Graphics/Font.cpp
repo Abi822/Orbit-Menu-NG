@@ -30,8 +30,8 @@ namespace Orbit::UI::Graphics
 
 	static ImFont *AddFont(ImFontAtlas &a_atlas, const std::filesystem::path &a_path)
 	{
-		std::error_code ec;
-		if (!std::filesystem::is_regular_file(a_path, ec))
+		std::error_code error;
+		if (!std::filesystem::is_regular_file(a_path, error))
 		{
 			return nullptr;
 		}
