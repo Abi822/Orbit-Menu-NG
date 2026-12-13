@@ -3,128 +3,125 @@
 
 namespace Orbit::Items
 {
-	namespace
+	static std::string Upper(std::string_view a_text)
 	{
-		std::string Upper(std::string_view a_text)
+		std::string text{a_text};
+		std::ranges::transform(text, text.begin(), [](unsigned char a_char)
+							   { return static_cast<char>(std::toupper(a_char)); });
+		return text;
+	}
+
+	static std::string Rounded(float a_value)
+	{
+		return std::to_string(std::lround(a_value));
+	}
+
+	static std::string WithoutDecimals(float a_value)
+	{
+		return std::to_string(static_cast<int>(a_value));
+	}
+
+	static std::string Decimal(float a_value)
+	{
+		const float rounded = std::round(a_value * 10.0f) / 10.0f;
+		return rounded == std::floor(rounded) ? Rounded(rounded) : std::format("{:.1f}", rounded);
+	}
+
+	static std::string PlainText(std::string_view a_text)
+	{
+		std::string text;
+		bool inTag = false;
+		for (const char character : a_text)
 		{
-			std::string text{a_text};
-			std::ranges::transform(text, text.begin(), [](unsigned char a_char)
-								   { return static_cast<char>(std::toupper(a_char)); });
+			if (character == '<')
+			{
+				inTag = true;
+			}
+			else if (character == '>')
+			{
+				inTag = false;
+			}
+			else if (!inTag)
+			{
+				text += character;
+			}
+		}
+		return text;
+	}
+
+	static std::string FormDescription(RE::TESForm &a_form)
+	{
+		auto *description = a_form.As<RE::TESDescription>();
+		if (!description)
+		{
+			return {};
+		}
+		RE::BSString text;
+		description->GetDescription(text, &a_form);
+		return text.c_str() ? text.c_str() : "";
+	}
+
+	static std::string MagicDescription(RE::MagicItem *a_magic)
+	{
+		if (!a_magic)
+		{
+			return {};
+		}
+		if (auto text = FormDescription(*a_magic); !text.empty())
+		{
 			return text;
 		}
+		using func_t = void (*)(RE::ItemCard *, RE::MagicItem *, RE::BSString *);
+		static REL::Relocation<func_t> func{RELOCATION_ID(51022, 51900)};
+		RE::BSString text;
+		func(nullptr, a_magic, &text);
+		return PlainText(text.c_str() ? text.c_str() : "");
+	}
 
-		std::string Rounded(float a_value)
+	static std::string KnownEffects(RE::IngredientItem &a_ingredient)
+	{
+		std::string text;
+		for (std::uint32_t i = 0; i < a_ingredient.effects.size(); ++i)
 		{
-			return std::to_string(std::lround(a_value));
+			const auto *effect = a_ingredient.effects[i];
+			if ((a_ingredient.gamedata.knownEffectFlags & (1u << i)) == 0 || !effect || !effect->baseEffect)
+			{
+				continue;
+			}
+			if (!text.empty())
+			{
+				text += ", ";
+			}
+			text += effect->baseEffect->GetFullName();
 		}
+		return text;
+	}
 
-		std::string WithoutDecimals(float a_value)
+	static std::string SpellLevel(const RE::MagicItem &a_spell)
+	{
+		const auto *base = CostliestEffect(a_spell);
+		if (!base)
 		{
-			return std::to_string(static_cast<int>(a_value));
+			return {};
 		}
-
-		std::string Decimal(float a_value)
+		const auto skill = base->GetMinimumSkillLevel();
+		if (skill >= 100)
 		{
-			const float rounded = std::round(a_value * 10.0f) / 10.0f;
-			return rounded == std::floor(rounded) ? Rounded(rounded) : std::format("{:.1f}", rounded);
+			return Translation::Translate("Master");
 		}
-
-		std::string PlainText(std::string_view a_text)
+		if (skill >= 75)
 		{
-			std::string text;
-			bool inTag = false;
-			for (const char character : a_text)
-			{
-				if (character == '<')
-				{
-					inTag = true;
-				}
-				else if (character == '>')
-				{
-					inTag = false;
-				}
-				else if (!inTag)
-				{
-					text += character;
-				}
-			}
-			return text;
+			return Translation::Translate("Expert");
 		}
-
-		std::string FormDescription(RE::TESForm &a_form)
+		if (skill >= 50)
 		{
-			auto *description = a_form.As<RE::TESDescription>();
-			if (!description)
-			{
-				return {};
-			}
-			RE::BSString text;
-			description->GetDescription(text, &a_form);
-			return text.c_str() ? text.c_str() : "";
+			return Translation::Translate("Adept");
 		}
-
-		std::string MagicDescription(RE::MagicItem *a_magic)
+		if (skill >= 25)
 		{
-			if (!a_magic)
-			{
-				return {};
-			}
-			if (auto text = FormDescription(*a_magic); !text.empty())
-			{
-				return text;
-			}
-			using func_t = void (*)(RE::ItemCard *, RE::MagicItem *, RE::BSString *);
-			static REL::Relocation<func_t> func{RELOCATION_ID(51022, 51900)};
-			RE::BSString text;
-			func(nullptr, a_magic, &text);
-			return PlainText(text.c_str() ? text.c_str() : "");
+			return Translation::Translate("Apprentice");
 		}
-
-		std::string KnownEffects(RE::IngredientItem &a_ingredient)
-		{
-			std::string text;
-			for (std::uint32_t i = 0; i < a_ingredient.effects.size(); ++i)
-			{
-				const auto *effect = a_ingredient.effects[i];
-				if ((a_ingredient.gamedata.knownEffectFlags & (1u << i)) == 0 || !effect || !effect->baseEffect)
-				{
-					continue;
-				}
-				if (!text.empty())
-				{
-					text += ", ";
-				}
-				text += effect->baseEffect->GetFullName();
-			}
-			return text;
-		}
-
-		std::string SpellLevel(const RE::MagicItem &a_spell)
-		{
-			const auto *base = CostliestEffect(a_spell);
-			if (!base)
-			{
-				return {};
-			}
-			const auto skill = base->GetMinimumSkillLevel();
-			if (skill >= 100)
-			{
-				return Translation::Translate("Master");
-			}
-			if (skill >= 75)
-			{
-				return Translation::Translate("Expert");
-			}
-			if (skill >= 50)
-			{
-				return Translation::Translate("Adept");
-			}
-			if (skill >= 25)
-			{
-				return Translation::Translate("Apprentice");
-			}
-			return Translation::Translate("Novice");
-		}
+		return Translation::Translate("Novice");
 	}
 
 	Core::ItemDescription DescribeItem(RE::PlayerCharacter &a_player, RE::TESForm &a_form, std::string_view a_title, ItemKind a_kind, RE::ExtraDataList *a_extraList)
