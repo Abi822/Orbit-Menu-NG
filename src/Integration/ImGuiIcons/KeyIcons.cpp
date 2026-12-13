@@ -37,22 +37,25 @@ namespace Orbit::Integration::ImGuiIcons
 
 	static KeyIcon LoadIcon(const std::filesystem::path &a_file)
 	{
-		KeyIcon icon;
 		std::error_code error;
 		if (!std::filesystem::is_regular_file(a_file, error))
 		{
-			return icon;
-		}
-		CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-		Microsoft::WRL::ComPtr<ID3D11Resource> resource;
-		const auto result = DirectX::CreateWICTextureFromFileEx(UI::Graphics::GameDevice(), UI::Graphics::GameContext(), a_file.c_str(), 0, D3D11_USAGE_DEFAULT,
-																D3D11_BIND_SHADER_RESOURCE, 0, 0, DirectX::WIC_LOADER_IGNORE_SRGB, &resource, &icon.texture);
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> texture;
-		if (FAILED(result) || FAILED(resource.As(&texture)))
-		{
-			logger::warn("ImGui Icons: Could not load {} (error {:08X})", SKSE::stl::utf16_to_utf8(a_file.filename().native()).value_or(std::string{}), static_cast<std::uint32_t>(result));
 			return {};
 		}
+
+		CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+		KeyIcon icon;
+		Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> texture;
+		const auto result = DirectX::CreateWICTextureFromFileEx(UI::Graphics::GameDevice(), UI::Graphics::GameContext(), a_file.c_str(), 0, D3D11_USAGE_DEFAULT,
+																D3D11_BIND_SHADER_RESOURCE, 0, 0, DirectX::WIC_LOADER_IGNORE_SRGB, &resource, &icon.texture);
+		if (FAILED(result) || FAILED(resource.As(&texture)))
+		{
+			const auto name = SKSE::stl::utf16_to_utf8(a_file.filename().native()).value_or(std::string{});
+			logger::warn("ImGui Icons: Could not load {} (error {:08X})", name, static_cast<std::uint32_t>(result));
+			return {};
+		}
+
 		D3D11_TEXTURE2D_DESC desc{};
 		texture->GetDesc(&desc);
 		icon.widthPerHeight = static_cast<float>(desc.Width) / static_cast<float>(desc.Height);
@@ -81,45 +84,55 @@ namespace Orbit::Integration::ImGuiIcons
 		}
 		_seenSettingsChanges = a_settingsChanges;
 
-		const auto &s = a_settings;
-		std::filesystem::path folder;
-		if (s.useImGuiIcons)
-		{
-			folder = IconFolder(s.imGuiIconsPath);
-		}
+		const auto folder = a_settings.useImGuiIcons ? IconFolder(a_settings.imGuiIconsPath) : std::filesystem::path{};
 		if (folder != _folder || gamepad != _gamepad)
 		{
 			_folder = folder;
 			_gamepad = gamepad;
 			_icons.clear();
 		}
-		if (folder.empty())
+		if (!_folder.empty())
 		{
-			return;
-		}
-
-		bool searched = false;
-		const auto keys = a_gamepad ? std::array{s.gamepadActivationKey, s.gamepadLeftHandKey, s.gamepadRightHandKey, s.gamepadSwapHandsKey, s.gamepadPreviousPageKey, s.gamepadNextPageKey}
-									: std::array{s.activationKey, s.leftHandKey, s.rightHandKey, s.swapHandsKey, s.previousPageKey, s.nextPageKey};
-		for (const auto key : keys)
-		{
-			if (key != Input::kKeyBindNone && !_icons.contains(key))
-			{
-				_icons.emplace(key, LoadIcon(folder / FileName(key)));
-				searched = true;
-			}
-		}
-		if (searched)
-		{
-			const auto loaded = std::ranges::count_if(_icons, [](const auto &a_icon)
-													 { return a_icon.second.texture != nullptr; });
-			logger::info("ImGui Icons: {} key icon(s) loaded from {}", loaded, s.imGuiIconsPath);
+			LoadIcons(a_settings, a_gamepad);
 		}
 	}
 
 	const KeyIcon *KeyIcons::Find(std::uint32_t a_key) const
 	{
 		const auto icon = _icons.find(a_key);
-		return icon == _icons.end() || !icon->second.texture ? nullptr : &icon->second;
+		if (icon == _icons.end() || !icon->second.texture)
+		{
+			return nullptr;
+		}
+		return &icon->second;
+	}
+
+	void KeyIcons::LoadIcons(const Config::Settings &a_settings, bool a_gamepad)
+	{
+		const auto &s = a_settings;
+		const auto keys = a_gamepad ? std::array{s.gamepadActivationKey, s.gamepadLeftHandKey, s.gamepadRightHandKey, s.gamepadSwapHandsKey, s.gamepadPreviousPageKey, s.gamepadNextPageKey}
+									: std::array{s.activationKey, s.leftHandKey, s.rightHandKey, s.swapHandsKey, s.previousPageKey, s.nextPageKey};
+		const auto iconsBefore = _icons.size();
+		for (const auto key : keys)
+		{
+			if (key != Input::kKeyBindNone && !_icons.contains(key))
+			{
+				_icons.emplace(key, LoadIcon(_folder / FileName(key)));
+			}
+		}
+		if (_icons.size() == iconsBefore)
+		{
+			return;
+		}
+
+		int loaded = 0;
+		for (const auto &[key, icon] : _icons)
+		{
+			if (icon.texture)
+			{
+				++loaded;
+			}
+		}
+		logger::info("ImGui Icons: {} key icon(s) loaded from {}", loaded, s.imGuiIconsPath);
 	}
 }

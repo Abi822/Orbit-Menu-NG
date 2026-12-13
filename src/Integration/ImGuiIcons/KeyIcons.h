@@ -22,6 +22,7 @@ namespace Orbit::Integration::ImGuiIcons
 		const KeyIcon *Find(std::uint32_t a_key) const;
 
 	private:
+		void LoadIcons(const Config::Settings &a_settings, bool a_gamepad);
 		std::map<std::uint32_t, KeyIcon> _icons;
 		std::filesystem::path _folder;
 		const RE::BSPCGamepadDeviceDelegate *_gamepad = nullptr;
