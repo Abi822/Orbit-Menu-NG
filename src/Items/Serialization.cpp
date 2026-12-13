@@ -15,11 +15,17 @@ namespace Orbit::Items::Serialization
 		constexpr std::uint32_t kPagesVersion = 1;
 		constexpr std::size_t kMaxNameLength = 512;
 
-		[[nodiscard]] bool WriteSlots(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots)
+		bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_count)
 		{
-			bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(a_slots.size()));
-			for (const auto &slot : a_slots)
+			return std::ranges::all_of(a_slots.begin(), a_slots.begin() + a_count, &AssignedItem::IsEmpty);
+		}
+
+		[[nodiscard]] bool WriteSlots(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_count)
+		{
+			bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(a_count));
+			for (std::int32_t i = 0; i < a_count; ++i)
 			{
+				const auto &slot = a_slots[static_cast<std::size_t>(i)];
 				const auto length = static_cast<std::uint16_t>(std::min(slot.name.size(), kMaxNameLength));
 				written = written && a_intfc.WriteRecordData(slot.formID) && a_intfc.WriteRecordData(length) &&
 						  (length == 0 || a_intfc.WriteRecordData(slot.name.data(), length));
@@ -67,10 +73,10 @@ namespace Orbit::Items::Serialization
 			return true;
 		}
 
-		void SaveFirstPage(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots)
+		void SaveFirstPage(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_count)
 		{
 			// If no slots assigned, nothing goes in the co-save (.skse).
-			if (std::ranges::all_of(a_slots, &AssignedItem::IsEmpty))
+			if (IsEmptyPage(a_slots, a_count))
 			{
 				return;
 			}
@@ -79,21 +85,20 @@ namespace Orbit::Items::Serialization
 				logger::error("Serialization: SKSE co-save could not open the slot record!");
 				return;
 			}
-			if (!WriteSlots(a_intfc, a_slots))
+			if (!WriteSlots(a_intfc, a_slots, a_count))
 			{
 				logger::error("Serialization: SKSE co-save writing the slots failed and will load with empty slots!");
 			}
 		}
 
-		void SaveExtraPages(SKSE::SerializationInterface &a_intfc, const Pages::PageArray &a_pages)
+		void SaveExtraPages(SKSE::SerializationInterface &a_intfc, const Pages::PageArray &a_pages, const Config::Settings &a_settings)
 		{
-			const auto settings = Config::SettingsStore::Get().Snapshot();
-			if (!settings.enablePages)
+			if (!a_settings.enablePages)
 			{
 				return;
 			}
-			std::vector<SlotArray> pages(a_pages.begin() + 1, a_pages.begin() + settings.numberOfPages);
-			while (!pages.empty() && std::ranges::all_of(pages.back(), &AssignedItem::IsEmpty))
+			std::vector<SlotArray> pages(a_pages.begin() + 1, a_pages.begin() + a_settings.numberOfPages);
+			while (!pages.empty() && IsEmptyPage(pages.back(), a_settings.SlotCount()))
 			{
 				pages.pop_back();
 			}
@@ -109,7 +114,7 @@ namespace Orbit::Items::Serialization
 			bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(pages.size()));
 			for (const auto &slots : pages)
 			{
-				written = written && WriteSlots(a_intfc, slots);
+				written = written && WriteSlots(a_intfc, slots, a_settings.SlotCount());
 			}
 			if (!written)
 			{
@@ -147,9 +152,10 @@ namespace Orbit::Items::Serialization
 
 		void OnSave(SKSE::SerializationInterface *a_intfc)
 		{
+			const auto settings = Config::SettingsStore::Get().Snapshot();
 			const auto pages = Pages::Get().Snapshot();
-			SaveFirstPage(*a_intfc, pages[0]);
-			SaveExtraPages(*a_intfc, pages);
+			SaveFirstPage(*a_intfc, pages[0], settings.SlotCount());
+			SaveExtraPages(*a_intfc, pages, settings);
 		}
 
 		void OnLoad(SKSE::SerializationInterface *a_intfc)

@@ -44,7 +44,7 @@ namespace Orbit::UI::OrbitMenu
 		UpdateContent(a_font, input);
 		UpdateImages(a_display);
 		const int hovered = input.previewing ? _content.FirstFilledSlot() : input.hoveredSlot;
-		if (!_animation.Animate(hovered, _settings.animationSpeed))
+		if (!_animation.Animate(hovered, _settings.SlotCount(), _settings.animationSpeed))
 		{
 			return;
 		}
@@ -81,6 +81,6 @@ namespace Orbit::UI::OrbitMenu
 		_skinImages.Update(_skin, pixelScale, _settings);
 		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
 		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
-		_icons.Update(_content.IconRequests(), _content.IconRevision(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
+		_icons.Update(_content.IconRequests(), _content.IconRevision(), _settings.SlotCount(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
 	}
 }

@@ -10,7 +10,6 @@ namespace Orbit::Core
 	// Works out which slot the mouse or thumb stick is pointing at, and where each slot sits around the circle.
 	inline constexpr float kPi = std::numbers::pi_v<float>;
 	inline constexpr float kTwoPi = 2.0f * kPi;
-	inline constexpr float kSliceAngle = kTwoPi / static_cast<float>(kSlotCount);
 
 	inline float AngleFromUp(ImVec2 a_v)
 	{
@@ -27,15 +26,21 @@ namespace Orbit::Core
 		return {std::sin(a_angle), -std::cos(a_angle)};
 	}
 
-	inline float SlotCenterAngle(int a_slot)
+	inline float SliceAngle(int a_slots)
 	{
-		return static_cast<float>(a_slot) * kSliceAngle;
+		return kTwoPi / static_cast<float>(a_slots);
 	}
 
-	inline int SlotFromAngle(float a_angle)
+	inline float SlotCenterAngle(int a_slot, int a_slots)
 	{
-		const int slot = static_cast<int>(std::floor((a_angle + kSliceAngle * 0.5f) / kSliceAngle));
-		return ((slot % kSlotCount) + kSlotCount) % kSlotCount;
+		return static_cast<float>(a_slot) * SliceAngle(a_slots);
+	}
+
+	inline int SlotFromAngle(float a_angle, int a_slots)
+	{
+		const float slice = SliceAngle(a_slots);
+		const int slot = static_cast<int>(std::floor((a_angle + slice * 0.5f) / slice));
+		return ((slot % a_slots) + a_slots) % a_slots;
 	}
 
 	inline float AngularDistance(float a_lhs, float a_rhs)

@@ -12,11 +12,14 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kSlotHoverGrowth = 0.08f;
 		static constexpr float kSlotGlowRatio = 1.5f;
 		static constexpr float kSlotKeyInset = 0.72f;
+		static constexpr int kItemDescriptionSides = 8;
+		static constexpr float kItemDescriptionSlice = Core::kTwoPi / static_cast<float>(kItemDescriptionSides);
 		ImVec2 center{};
 		float scale = 1.0f;
 		float ringRadius = kBaseRingRadius;
 		float slotRadius = 0.0f;
 		float itemDescriptionBackgroundRadius = 0.0f;
+		int slots = Core::kSlotKeyCount;
 
 		static float ScreenScale(ImVec2 a_display)
 		{
@@ -28,7 +31,7 @@ namespace Orbit::UI::OrbitMenu
 			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
-		static Layout Compute(ImVec2 a_display, ImVec2 a_offset, float a_userScale, float a_animScale, float a_ringRadius, float a_slotRadius, float a_itemDescriptionBackgroundRadius)
+		static Layout Compute(ImVec2 a_display, ImVec2 a_offset, float a_userScale, float a_animScale, float a_ringRadius, float a_slotRadius, float a_itemDescriptionBackgroundRadius, int a_slots)
 		{
 			Layout layout;
 			const float screenScale = ScreenScale(a_display);
@@ -37,6 +40,7 @@ namespace Orbit::UI::OrbitMenu
 			layout.ringRadius = a_ringRadius * layout.scale;
 			layout.slotRadius = a_slotRadius * layout.scale;
 			layout.itemDescriptionBackgroundRadius = a_itemDescriptionBackgroundRadius * layout.scale;
+			layout.slots = a_slots;
 			return layout;
 		}
 
@@ -47,17 +51,17 @@ namespace Orbit::UI::OrbitMenu
 
 		ImVec2 SlotCenter(int a_slot) const
 		{
-			return PointAt(Core::SlotCenterAngle(a_slot), ringRadius);
+			return PointAt(Core::SlotCenterAngle(a_slot, slots), ringRadius);
 		}
 
 		ImVec2 ItemDescriptionBackgroundVertex(int a_index, float a_radius) const
 		{
-			return PointAt(Core::SlotCenterAngle(a_index) - Core::kSliceAngle * 0.5f, a_radius);
+			return PointAt((static_cast<float>(a_index) - 0.5f) * kItemDescriptionSlice, a_radius);
 		}
 
 		static float InnerRadius(float a_radius)
 		{
-			return a_radius * std::cos(Core::kSliceAngle * 0.5f);
+			return a_radius * std::cos(kItemDescriptionSlice * 0.5f);
 		}
 	};
 }

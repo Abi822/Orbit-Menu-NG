@@ -32,7 +32,9 @@ namespace Orbit::Config
 		std::uint32_t gamepadLeftHandKey{};
 		std::uint32_t gamepadRightHandKey{};
 		std::uint32_t gamepadSwapHandsKey{};
-		Core::PerSlot<std::uint32_t> slotKeys{};
+		bool enableMoreSlots{};
+		std::int32_t numberOfSlots{};
+		std::array<std::uint32_t, Core::kSlotKeyCount> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};
 		std::uint32_t nextPageKey{};
@@ -153,6 +155,8 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinMouseDPI = 200;
 		static constexpr std::int32_t kMaxMouseDPI = 3200;
 		static constexpr float kControllerDeadzone = 0.5f;
+		static constexpr std::int32_t kMinNumberOfSlots = 1;
+		static constexpr std::int32_t kMaxNumberOfSlots = Core::kMaxSlots;
 		static constexpr std::int32_t kMinNumberOfPages = 2;
 		static constexpr std::int32_t kMaxNumberOfPages = 15;
 		static constexpr std::int32_t kMaxPageIndicatorRotation = 360;
@@ -203,6 +207,7 @@ namespace Orbit::Config
 		void CopyPages(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);
 		float SelectionDeadzone() const { return 24000.0f / static_cast<float>(mouseDPI); }
+		std::int32_t SlotCount() const { return enableMoreSlots ? numberOfSlots : Core::kSlotKeyCount; }
 		bool operator==(const Settings &) const = default;
 	};
 

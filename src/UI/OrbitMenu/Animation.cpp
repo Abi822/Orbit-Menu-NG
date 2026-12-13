@@ -70,7 +70,7 @@ namespace Orbit::UI::OrbitMenu
 				.hoveredSlot = a_snapshot.hoveredSlot};
 	}
 
-	bool Animation::Animate(int a_hoveredSlot, float a_speed)
+	bool Animation::Animate(int a_hoveredSlot, int a_slots, float a_speed)
 	{
 		if (!_snapshot.open && (_snapshot.closeCount != _seenCloseCount || _previewEnded))
 		{
@@ -119,7 +119,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (target >= 0)
 		{
-			const float goal = Core::SlotCenterAngle(target);
+			const float goal = Core::SlotCenterAngle(target, a_slots);
 			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, goal) * ease : goal;
 			_motion.pointerValid = true;
 		}

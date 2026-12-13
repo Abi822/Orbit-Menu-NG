@@ -205,11 +205,11 @@ namespace Orbit::UI::OrbitMenu
 
 	void Content::LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
-		const bool show = a_settings.showSlotKeys && (!_gamepad || a_settings.showSlotKeysOnController);
+		const bool show = a_settings.showSlotKeys && (!_gamepad || a_settings.showSlotKeysOnController) && !a_settings.enableMoreSlots;
 		for (std::size_t i = 0; i < _text.size(); ++i)
 		{
-			const auto key = a_settings.slotKeys[i];
-			if (!show || key == Input::kKeyBindNone)
+			const auto key = show && i < a_settings.slotKeys.size() ? a_settings.slotKeys[i] : Input::kKeyBindNone;
+			if (key == Input::kKeyBindNone)
 			{
 				_text[i].key = {};
 				continue;

@@ -71,7 +71,7 @@ namespace Orbit::UI::OrbitMenu
 
 		float HalfWidthAt(float a_radius, float a_y)
 		{
-			const float half = Core::kSliceAngle * 0.5f;
+			const float half = Layout::kItemDescriptionSlice * 0.5f;
 			const float side = Layout::InnerRadius(a_radius) - kEdgeInset;
 			const float diagonal = a_radius * (std::cos(half) + std::sin(half)) - kEdgeInset * std::numbers::sqrt2_v<float> - std::abs(a_y);
 			return std::max(0.0f, std::min(side, diagonal));

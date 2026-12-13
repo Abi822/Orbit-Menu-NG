@@ -31,7 +31,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 	public:
 		MenuInput Track(Input::OrbitSnapshot a_snapshot);
-		bool Animate(int a_hoveredSlot, float a_speed);
+		bool Animate(int a_hoveredSlot, int a_slots, float a_speed);
 		const Motion &GetMotion() const { return _motion; }
 		bool IsVisible() const { return _visible; }
 		bool IsPreviewing() const { return _preview.load(); }

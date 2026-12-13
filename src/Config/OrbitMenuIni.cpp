@@ -39,12 +39,12 @@ namespace Orbit::Config
 			a_visit(kControls, "iGamepadLeftHandKey", a_settings.gamepadLeftHandKey);
 			a_visit(kControls, "iGamepadRightHandKey", a_settings.gamepadRightHandKey);
 			a_visit(kControls, "iGamepadSwapHandsKey", a_settings.gamepadSwapHandsKey);
-
+			a_visit(kAssignment, "bEnableMoreSlots", a_settings.enableMoreSlots);
+			a_visit(kAssignment, "iNumberOfSlots", a_settings.numberOfSlots);
 			for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
 			{
 				a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);
 			}
-
 			a_visit(kPages, "bEnablePages", a_settings.enablePages);
 			a_visit(kPages, "iNumberOfPages", a_settings.numberOfPages);
 			a_visit(kPages, "iNextPageKey", a_settings.nextPageKey);

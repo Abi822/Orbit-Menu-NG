@@ -9,7 +9,7 @@ namespace Orbit::UI::OrbitMenu
 			const auto &settings = a_scene.settings;
 			const ImVec2 offset{static_cast<float>(settings.positionX), static_cast<float>(settings.positionY)};
 			return Layout::Compute(a_display, offset, settings.orbitMenuScale, a_scene.motion.scale, static_cast<float>(settings.slotDistance),
-								   static_cast<float>(settings.slotSize) * 0.5f, static_cast<float>(settings.itemDescriptionBackgroundSize) * 0.5f);
+								   static_cast<float>(settings.slotSize) * 0.5f, static_cast<float>(settings.itemDescriptionBackgroundSize) * 0.5f, settings.SlotCount());
 		}
 	}
 
@@ -51,7 +51,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (_scene.settings.showSlotGlow)
 		{
-			for (int slot = 0; slot < Core::kSlotCount; ++slot)
+			for (int slot = 0; slot < _layout.slots; ++slot)
 			{
 				DrawSlotGlow(slot);
 			}
@@ -61,14 +61,14 @@ namespace Orbit::UI::OrbitMenu
 			if (_scene.skin.Find(Skins::Part::kSlot))
 			{
 				Graphics::PremultipliedDraw premultiplied{_drawList};
-				for (int slot = 0; slot < Core::kSlotCount; ++slot)
+				for (int slot = 0; slot < _layout.slots; ++slot)
 				{
 					DrawSkinSlot(slot);
 				}
 			}
 			else
 			{
-				for (int slot = 0; slot < Core::kSlotCount; ++slot)
+				for (int slot = 0; slot < _layout.slots; ++slot)
 				{
 					DrawSlotShape(slot);
 				}
@@ -76,7 +76,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		DrawItemDescriptionIcon();
 		DrawSlotIcons();
-		for (int slot = 0; slot < Core::kSlotCount; ++slot)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			DrawSlotLabels(slot);
 		}

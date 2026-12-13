@@ -46,10 +46,15 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Slots"));
+			Check("Enable More Slots##orbit", _settings.enableMoreSlots);
+			if (_settings.enableMoreSlots)
+			{
+				Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
+			}
 			TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
 			const float em = GetFontSize();
 			const auto slots = Items::SlotStore::Get().Snapshot();
-			for (int i = 0; i < Core::kSlotCount; ++i)
+			for (int i = 0; i < _settings.SlotCount(); ++i)
 			{
 				const auto &slot = slots[static_cast<std::size_t>(i)];
 				Text("%s %d", Translation::Translate("Slot"), i + 1);
@@ -63,7 +68,14 @@ namespace Orbit::Config::SettingsMenu
 					Text("%s", slot.name.c_str());
 				}
 				SameLine(em * 18.0f);
-				KeyButtons(i);
+				if (_settings.enableMoreSlots)
+				{
+					Dummy({0.0f, GetFrameHeight()});
+				}
+				else
+				{
+					KeyButtons(i);
+				}
 				if (!slot.IsEmpty())
 				{
 					SameLine();
@@ -72,6 +84,10 @@ namespace Orbit::Config::SettingsMenu
 						Items::SlotStore::Get().Clear(i);
 					}
 				}
+			}
+			if (Button(Label("Clear All##orbit")))
+			{
+				Items::SlotStore::Get().ReplaceAll({});
 			}
 
 			NewLine();

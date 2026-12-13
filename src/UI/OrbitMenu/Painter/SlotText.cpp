@@ -70,7 +70,7 @@ namespace Orbit::UI::OrbitMenu
 		const auto &settings = _scene.settings;
 		const ImVec2 side = PositionSide(static_cast<Config::SlotTextPosition>(settings.slotKeyPosition));
 		const float size = TextPx(settings.slotKeyTextSize);
-		for (int slot = 0; slot < Core::kSlotCount; ++slot)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			const auto &key = _scene.content.Text(slot).key;
 			if (!key.text.empty())
@@ -134,7 +134,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const auto &settings = _scene.settings;
 		const float size = TextPx(settings.handTextSize);
-		for (int slot = 0; slot < Core::kSlotCount; ++slot)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			DrawSlotText(slot, _scene.content.Text(slot).hand, settings.handPosition, size, _colors.hand);
 		}
@@ -144,7 +144,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const auto &settings = _scene.settings;
 		const float size = TextPx(settings.equippedTextSize);
-		for (int slot = 0; slot < Core::kSlotCount; ++slot)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			DrawSlotText(slot, _scene.content.Text(slot).equipped, settings.equippedPosition, size, _colors.equipped);
 		}

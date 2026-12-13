@@ -2,9 +2,10 @@
 
 namespace Orbit::Core
 {
-	void OrbitState::Open()
+	void OrbitState::Open(int a_slots)
 	{
 		_open = true;
+		_slots = a_slots;
 		_chosen = false;
 		_pointer = {};
 		_hovered = -1;
@@ -38,7 +39,7 @@ namespace Orbit::Core
 
 	void OrbitState::Select(int a_slot)
 	{
-		if (!_open || !IsValidSlot(a_slot))
+		if (!_open || a_slot < 0 || a_slot >= _slots)
 		{
 			return;
 		}
@@ -54,7 +55,7 @@ namespace Orbit::Core
 		}
 
 		const float angle = AngleFromUp(_pointer);
-		const int candidate = SlotFromAngle(angle);
+		const int candidate = SlotFromAngle(angle, _slots);
 		if (candidate == _hovered)
 		{
 			return;
@@ -62,8 +63,8 @@ namespace Orbit::Core
 
 		if (_hovered >= 0)
 		{
-			const float fromCurrent = AngularDistance(angle, SlotCenterAngle(_hovered));
-			if (fromCurrent < kSliceAngle * 0.5f + a_limits.stickiness)
+			const float fromCurrent = AngularDistance(angle, SlotCenterAngle(_hovered, _slots));
+			if (fromCurrent < SliceAngle(_slots) * 0.5f + a_limits.stickiness)
 			{
 				return;
 			}

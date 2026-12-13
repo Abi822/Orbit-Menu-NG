@@ -7,13 +7,12 @@ namespace Orbit::UI::OrbitMenu
 	namespace
 	{
 		constexpr int kGap = 2;
-		constexpr int kColumns = Core::kSlotCount;
 		constexpr int kIconSizes = 2;
 	}
 
-	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
+	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_revision, int a_slots, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
 	{
-		const bool pagesChanged = a_pages != _pages;
+		const bool pagesChanged = a_slots != _slots || a_pages != _pages;
 		const bool restart = pagesChanged || a_slotPixels != _slotPixels || a_itemDescriptionPixels != _itemDescriptionPixels;
 		if (a_revision == _revision && !restart)
 		{
@@ -22,14 +21,15 @@ namespace Orbit::UI::OrbitMenu
 		_revision = a_revision;
 		if (restart)
 		{
+			_slots = a_slots;
 			_pages = a_pages;
 			_slotPixels = a_slotPixels;
 			_itemDescriptionPixels = a_itemDescriptionPixels;
 			_cell = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
 			const int rows = std::min(a_pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cell * kIconSizes));
-			_capacity = kColumns * rows;
+			_capacity = _slots * rows;
 			_icons.clear();
-			if (_texture.Create(_cell * kColumns, _cell * kIconSizes * rows))
+			if (_texture.Create(_cell * _slots, _cell * kIconSizes * rows))
 			{
 				_texture.Clear();
 				if (pagesChanged)
@@ -200,11 +200,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::CellX(int a_index) const
 	{
-		return a_index % kColumns * _cell + kGap / 2;
+		return a_index % _slots * _cell + kGap / 2;
 	}
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / kColumns * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cell + kGap / 2;
+		return (a_index / _slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cell + kGap / 2;
 	}
 }

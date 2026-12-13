@@ -17,7 +17,7 @@ namespace Orbit::Input
 		std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 		{
 			const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
-			if (key == a_settings.slotKeys.end())
+			if (a_settings.enableMoreSlots || key == a_settings.slotKeys.end())
 			{
 				return std::nullopt;
 			}
@@ -401,7 +401,7 @@ namespace Orbit::Input
 
 	void InputManager::OpenLocked(bool a_gamepad, bool a_assign)
 	{
-		_state.Open();
+		_state.Open(CurrentSettingsLocked().SlotCount());
 		_stickCentred = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;

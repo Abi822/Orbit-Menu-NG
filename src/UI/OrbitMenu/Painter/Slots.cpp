@@ -76,7 +76,7 @@ namespace Orbit::UI::OrbitMenu
 		const auto &icons = _scene.icons;
 		const ImVec2 offset{Px(static_cast<float>(settings.slotIconX)), Px(static_cast<float>(settings.slotIconY))};
 		Graphics::PremultipliedDraw premultiplied{_drawList};
-		for (int slot = 0; slot < Core::kSlotCount; ++slot)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			if (content.View(slot).state == Core::SlotState::kEmpty)
 			{
