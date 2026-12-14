@@ -41,8 +41,8 @@ namespace Orbit::UI::OrbitMenu
 
 		struct HintBar
 		{
-			std::size_t first;
-			std::size_t end;
+			std::size_t firstAction;
+			std::size_t endAction;
 			ImVec2 topLeft;
 			ImVec2 size;
 		};
@@ -89,6 +89,7 @@ namespace Orbit::UI::OrbitMenu
 		void DrawControlsHintIcon() const;
 		std::vector<HintBar> HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const;
 		void DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const;
+		void DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const;
 		void DrawControlsHint() const;
 		void DrawPageIndicator() const;
 		ImDrawList &_drawList;

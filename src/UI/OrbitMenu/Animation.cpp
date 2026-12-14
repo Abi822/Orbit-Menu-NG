@@ -7,10 +7,10 @@ namespace Orbit::UI::OrbitMenu
 	constexpr float kCloseSeconds = 0.18f;
 	constexpr float kHoverSpeed = 16.0f;
 
-	static float EaseOutCubic(float a_t)
+	static float EaseOutCubic(float a_progress)
 	{
-		const float t = std::clamp(a_t, 0.0f, 1.0f);
-		const float remaining = 1.0f - t;
+		const float progress = std::clamp(a_progress, 0.0f, 1.0f);
+		const float remaining = 1.0f - progress;
 		return 1.0f - remaining * remaining * remaining;
 	}
 

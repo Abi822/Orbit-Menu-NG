@@ -11,9 +11,9 @@ namespace Orbit::UI::OrbitMenu
 				static_cast<float>(a_argb & 0xFF) / 255.0f, a_alpha * static_cast<float>((a_argb >> 24) & 0xFF) / 255.0f};
 	}
 
-	static ImVec4 Shade(ImVec4 a_color, float a_factor, float a_alpha)
+	static ImVec4 Shade(ImVec4 a_color, float a_brightness, float a_alpha)
 	{
-		return {std::min(a_color.x * a_factor, 1.0f), std::min(a_color.y * a_factor, 1.0f), std::min(a_color.z * a_factor, 1.0f), a_alpha * a_color.w};
+		return {std::min(a_color.x * a_brightness, 1.0f), std::min(a_color.y * a_brightness, 1.0f), std::min(a_color.z * a_brightness, 1.0f), a_alpha * a_color.w};
 	}
 
 	static ImVec4 Grey(ImVec4 a_color)
@@ -90,15 +90,15 @@ namespace Orbit::UI::OrbitMenu
 		return ImGui::ColorConvertFloat4ToU32(Fade(a_color, a_alpha));
 	}
 
-	ImVec4 Mix(ImVec4 a_from, ImVec4 a_to, float a_t)
+	ImVec4 Mix(ImVec4 a_from, ImVec4 a_to, float a_amount)
 	{
-		return {a_from.x + (a_to.x - a_from.x) * a_t, a_from.y + (a_to.y - a_from.y) * a_t,
-				a_from.z + (a_to.z - a_from.z) * a_t, a_from.w + (a_to.w - a_from.w) * a_t};
+		return {a_from.x + (a_to.x - a_from.x) * a_amount, a_from.y + (a_to.y - a_from.y) * a_amount,
+				a_from.z + (a_to.z - a_from.z) * a_amount, a_from.w + (a_to.w - a_from.w) * a_amount};
 	}
 
-	ImVec4 Fade(ImVec4 a_color, float a_factor)
+	ImVec4 Fade(ImVec4 a_color, float a_alpha)
 	{
-		a_color.w *= a_factor;
+		a_color.w *= a_alpha;
 		return a_color;
 	}
 }

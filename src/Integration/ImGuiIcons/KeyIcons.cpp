@@ -58,7 +58,7 @@ namespace Orbit::Integration::ImGuiIcons
 
 		D3D11_TEXTURE2D_DESC desc{};
 		texture->GetDesc(&desc);
-		icon.widthPerHeight = static_cast<float>(desc.Width) / static_cast<float>(desc.Height);
+		icon.aspectRatio = static_cast<float>(desc.Width) / static_cast<float>(desc.Height);
 		return icon;
 	}
 

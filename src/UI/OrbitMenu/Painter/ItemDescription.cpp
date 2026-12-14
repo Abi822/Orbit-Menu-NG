@@ -46,8 +46,8 @@ namespace Orbit::UI::OrbitMenu
 			for (std::size_t i = 0; i < sides * kEdgeSegments; ++i)
 			{
 				const std::size_t edge = i / kEdgeSegments;
-				const float t = static_cast<float>(i % kEdgeSegments) / static_cast<float>(kEdgeSegments);
-				fill[i] = outer[edge] + (outer[(edge + 1) % sides] - outer[edge]) * t;
+				const float alongEdge = static_cast<float>(i % kEdgeSegments) / static_cast<float>(kEdgeSegments);
+				fill[i] = outer[edge] + (outer[(edge + 1) % sides] - outer[edge]) * alongEdge;
 			}
 			_drawList.AddConvexPolyFilled(fill.data(), static_cast<int>(sides * kEdgeSegments), Color(_colors.itemDescriptionFill, alpha));
 		}

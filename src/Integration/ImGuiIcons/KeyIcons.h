@@ -10,8 +10,8 @@ namespace Orbit::Integration::ImGuiIcons
 	struct KeyIcon
 	{
 		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> texture;
-		float widthPerHeight = 1.0f;
-		float Width(float a_height) const { return widthPerHeight * a_height; }
+		float aspectRatio = 1.0f;
+		float Width(float a_height) const { return aspectRatio * a_height; }
 	};
 
 	class KeyIcons

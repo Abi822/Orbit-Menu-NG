@@ -238,8 +238,8 @@ namespace Orbit::Items
 
 	RE::TESObjectREFR::InventoryItemMap::mapped_type Inventory::InventoryEntry(RE::TESBoundObject &a_object) const
 	{
-		auto inventory = _player.GetInventory([&a_object](RE::TESBoundObject &a_candidate)
-											  { return &a_candidate == &a_object; });
+		auto inventory = _player.GetInventory([&a_object](RE::TESBoundObject &a_item)
+											  { return &a_item == &a_object; });
 		const auto it = inventory.find(&a_object);
 		if (it == inventory.end())
 		{

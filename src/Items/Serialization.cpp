@@ -13,15 +13,15 @@ namespace Orbit::Items::Serialization
 	constexpr std::uint32_t kPagesVersion = 1;
 	constexpr std::size_t kMaxNameLength = 512;
 
-	static bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_count)
+	static bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
-		return std::ranges::all_of(a_slots.begin(), a_slots.begin() + a_count, &AssignedItem::IsEmpty);
+		return std::ranges::all_of(a_slots.begin(), a_slots.begin() + a_slotCount, &AssignedItem::IsEmpty);
 	}
 
-	static [[nodiscard]] bool WriteSlots(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_count)
+	[[nodiscard]] static bool WriteSlots(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
-		bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(a_count));
-		for (std::int32_t i = 0; i < a_count; ++i)
+		bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(a_slotCount));
+		for (std::int32_t i = 0; i < a_slotCount; ++i)
 		{
 			const auto &slot = a_slots[static_cast<std::size_t>(i)];
 			const auto length = static_cast<std::uint16_t>(std::min(slot.name.size(), kMaxNameLength));
@@ -31,7 +31,7 @@ namespace Orbit::Items::Serialization
 		return written;
 	}
 
-	static [[nodiscard]] bool ReadSlots(SKSE::SerializationInterface &a_intfc, SlotArray &a_slots)
+	[[nodiscard]] static bool ReadSlots(SKSE::SerializationInterface &a_intfc, SlotArray &a_slots)
 	{
 		std::uint32_t count = 0;
 		if (a_intfc.ReadRecordData(count) != sizeof(count))
@@ -71,10 +71,10 @@ namespace Orbit::Items::Serialization
 		return true;
 	}
 
-	static void SaveFirstPage(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_count)
+	static void SaveFirstPage(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
 		// If no slots assigned, nothing goes in the co-save (.skse).
-		if (IsEmptyPage(a_slots, a_count))
+		if (IsEmptyPage(a_slots, a_slotCount))
 		{
 			return;
 		}
@@ -83,7 +83,7 @@ namespace Orbit::Items::Serialization
 			logger::error("Serialization: SKSE co-save could not open the slot record!");
 			return;
 		}
-		if (!WriteSlots(a_intfc, a_slots, a_count))
+		if (!WriteSlots(a_intfc, a_slots, a_slotCount))
 		{
 			logger::error("Serialization: SKSE co-save writing the slots failed and will load with empty slots!");
 		}

@@ -164,8 +164,8 @@ namespace Orbit::UI::OrbitMenu
 				float textWidth = words[next].width;
 				for (++next; next < words.size() && !words[next].text.empty(); ++next)
 				{
-					const float longer = textWidth + (words[next].spaceBefore ? a_words.space : 0.0f) + words[next].width;
-					if (longer > width)
+					const float longerWidth = textWidth + (words[next].spaceBefore ? a_words.space : 0.0f) + words[next].width;
+					if (longerWidth > width)
 					{
 						break;
 					}
@@ -174,7 +174,7 @@ namespace Orbit::UI::OrbitMenu
 						text += ' ';
 					}
 					text += words[next].text;
-					textWidth = longer;
+					textWidth = longerWidth;
 				}
 				if (next < words.size() && words[next].text.empty())
 				{
@@ -206,7 +206,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			float narrow = std::ranges::max(a_words.text, {}, &Graphics::Word::width).width;
 			float wide = std::ranges::max(lines.widths);
-			for (int step = 0; step < kEvenLineTries; ++step)
+			for (int i = 0; i < kEvenLineTries; ++i)
 			{
 				const float maxWidth = (narrow + wide) * 0.5f;
 				Lines narrowerLines = Wrap(a_words, a_size, a_lineHeight, a_maxLines, a_block, maxWidth);
@@ -288,17 +288,17 @@ namespace Orbit::UI::OrbitMenu
 			float top = a_block.y;
 			for (std::size_t next = 0; next < stats.size(); top += a_size + rowGap)
 			{
-				const float available = LineWidth(top, a_size);
+				const float availableWidth = LineWidth(top, a_size);
 				const float rowScale = _fixedWidth > 0.0f ? 1.0f : kMinRowScale;
 				std::size_t count = 1;
-				while (next + count < stats.size() && RowWidth(stats.subspan(next, count + 1), a_size) * rowScale <= available)
+				while (next + count < stats.size() && RowWidth(stats.subspan(next, count + 1), a_size) * rowScale <= availableWidth)
 				{
 					++count;
 				}
 				rows.push_back(stats.subspan(next, count));
 				if (_fixedWidth <= 0.0f)
 				{
-					scale = std::min(scale, available / RowWidth(rows.back(), a_size));
+					scale = std::min(scale, availableWidth / RowWidth(rows.back(), a_size));
 				}
 				next += count;
 			}
@@ -357,10 +357,10 @@ namespace Orbit::UI::OrbitMenu
 			return layout;
 		}
 
-		const bool withIcon = a_iconSize > 0.0f;
+		const bool hasIcon = a_iconSize > 0.0f;
 		const float innerRadius = Layout::InnerRadius(a_itemDescriptionBackgroundRadius);
-		const float iconSpace = withIcon ? a_iconSize + kIconGap : 0.0f;
-		const float top = withIcon ? kIconInset + iconSpace - innerRadius : kEdgeInset - innerRadius;
+		const float iconSpace = hasIcon ? a_iconSize + kIconGap : 0.0f;
+		const float top = hasIcon ? kIconInset + iconSpace - innerRadius : kEdgeInset - innerRadius;
 		const float bottom = innerRadius - kEdgeInset;
 
 		const float headerScale = a_textSize / kTextSize;
@@ -371,9 +371,9 @@ namespace Orbit::UI::OrbitMenu
 			sizesToTry.push_back({a_titleSize, headerScale, size});
 		}
 		sizesToTry.push_back({a_titleSize, headerScale, smallestText});
-		for (const float factor : kSmallerHeaders)
+		for (const float scale : kSmallerHeaders)
 		{
-			sizesToTry.push_back({a_titleSize * factor, headerScale * factor, smallestText * factor});
+			sizesToTry.push_back({a_titleSize * scale, headerScale * scale, smallestText * scale});
 		}
 
 		const Placer placer{a_text, a_itemDescriptionBackgroundRadius};
@@ -390,21 +390,21 @@ namespace Orbit::UI::OrbitMenu
 		float blockTop = top;
 		Block block = placer.Place(a_description, sizes, top, bottom, true);
 		float height = block.y - top;
-		for (int step = 0; block.fits && step < kCentringTries; ++step)
+		for (int i = 0; block.fits && i < kCentringTries; ++i)
 		{
-			const float centred = (iconSpace - height) * 0.5f;
-			if (centred <= top)
+			const float centredTop = (iconSpace - height) * 0.5f;
+			if (centredTop <= top)
 			{
 				break;
 			}
-			Block moved = placer.Place(a_description, sizes, centred, bottom, true);
-			if (!moved.fits)
+			Block movedBlock = placer.Place(a_description, sizes, centredTop, bottom, true);
+			if (!movedBlock.fits)
 			{
 				break;
 			}
-			const float movedHeight = moved.y - centred;
-			blockTop = centred;
-			block = std::move(moved);
+			const float movedHeight = movedBlock.y - centredTop;
+			blockTop = centredTop;
+			block = std::move(movedBlock);
 			if (std::abs(movedHeight - height) < kCentringTolerance)
 			{
 				break;

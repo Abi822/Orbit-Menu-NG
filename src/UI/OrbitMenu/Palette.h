@@ -44,6 +44,6 @@ namespace Orbit::UI::OrbitMenu
 	};
 
 	ImU32 Color(ImVec4 a_color, float a_alpha);
-	ImVec4 Mix(ImVec4 a_from, ImVec4 a_to, float a_t);
-	ImVec4 Fade(ImVec4 a_color, float a_factor);
+	ImVec4 Mix(ImVec4 a_from, ImVec4 a_to, float a_amount);
+	ImVec4 Fade(ImVec4 a_color, float a_alpha);
 }

@@ -47,7 +47,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			DrawHintBar(bar.topLeft, bar.size);
 			ImVec2 at = bar.topLeft + ImVec2{textSize * kBarPadding, bar.size.y * 0.5f};
-			for (std::size_t i = bar.first; i < bar.end; ++i)
+			for (std::size_t i = bar.firstAction; i < bar.endAction; ++i)
 			{
 				for (const auto &key : actions[i].keys)
 				{

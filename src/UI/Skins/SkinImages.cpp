@@ -28,8 +28,8 @@ namespace Orbit::UI::Skins
 		std::array<int, kPartCount> widths{};
 		std::array<int, kPartCount> heights{};
 		std::array<int, kPartCount> offsets{};
-		int width = kGap;
-		int height = 0;
+		int textureWidth = kGap;
+		int textureHeight = 0;
 
 		for (std::size_t i = 0; i < kPartCount; ++i)
 		{
@@ -40,25 +40,25 @@ namespace Orbit::UI::Skins
 				continue;
 			}
 			const SvgImage image{file};
-			const float size = std::ceil(PartSize(part, sizes) * sizes.pixelScale);
-			heights[i] = static_cast<int>(size);
-			widths[i] = part == Part::kControlsHintBackground ? static_cast<int>(std::ceil(size * image.WidthPerHeight())) : heights[i];
+			const float partHeight = std::ceil(PartSize(part, sizes) * sizes.pixelScale);
+			heights[i] = static_cast<int>(partHeight);
+			widths[i] = part == Part::kControlsHintBackground ? static_cast<int>(std::ceil(partHeight * image.AspectRatio())) : heights[i];
 			pixels[i] = image.Rasterize(widths[i], heights[i]);
 			if (pixels[i].empty())
 			{
 				continue;
 			}
-			offsets[i] = width;
-			width += widths[i] + kGap;
-			height = std::max(height, heights[i] + kGap * 2);
+			offsets[i] = textureWidth;
+			textureWidth += widths[i] + kGap;
+			textureHeight = std::max(textureHeight, heights[i] + kGap * 2);
 		}
 
-		if (height == 0)
+		if (textureHeight == 0)
 		{
 			_texture.Reset();
 			return;
 		}
-		if (!_texture.Create(width, height))
+		if (!_texture.Create(textureWidth, textureHeight))
 		{
 			return;
 		}

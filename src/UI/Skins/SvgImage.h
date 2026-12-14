@@ -8,7 +8,7 @@ namespace Orbit::UI::Skins
 	{
 	public:
 		explicit SvgImage(const std::filesystem::path &a_file);
-		float WidthPerHeight() const;
+		float AspectRatio() const;
 		std::vector<std::uint8_t> Rasterize(int a_width, int a_height) const;
 
 	private:

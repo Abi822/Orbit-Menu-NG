@@ -31,7 +31,7 @@ namespace Orbit::UI::Skins
 		}
 	}
 
-	float SvgImage::WidthPerHeight() const
+	float SvgImage::AspectRatio() const
 	{
 		return _image ? _image->width / _image->height : 1.0f;
 	}

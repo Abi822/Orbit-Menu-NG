@@ -15,7 +15,7 @@ namespace Orbit::UI::Graphics
 		ImTextureRef texture;
 		ImVec2 uv0{};
 		ImVec2 uv1{};
-		float widthPerHeight = 1.0f;
+		float aspectRatio = 1.0f;
 	};
 
 	class GpuTexture
