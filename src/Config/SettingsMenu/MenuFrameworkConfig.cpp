@@ -183,10 +183,6 @@ namespace Orbit::Config::SettingsMenu
 				Color("Item Description Highlight Color##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
 				Color("Item Description Border Color##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
 				Color("Item Description Inner Border Color##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
-				if (!_settings.controlsHintRoundedBorder)
-				{
-					Color("Controls Hint Inner Border Color##orbit", _settings.showControlsHintInnerBorder, _settings.controlsHintInnerBorderColor);
-				}
 			}
 			else
 			{
@@ -271,18 +267,25 @@ namespace Orbit::Config::SettingsMenu
 			Text("%s", Translation::Translate("Controls Hint Position"));
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
-			Color("Background Color##orbit_controls_hint_background_color", _settings.controlsHintBackgroundColor);
+			Check("Show Controls Hint Background Color##orbit", _settings.showControlsHintBackgroundColor);
 			Check("Show Controls Hint Button Color##orbit", _settings.showControlsHintButtonColor);
-			Color("Controls Hint Button Color##orbit", _settings.controlsHintButtonColor);
 			Check("Show Controls Hint Icon Color##orbit", _settings.showControlsHintIconColor);
-			Color("Controls Hint Icon Color##orbit", _settings.controlsHintIconColor);
-			Check("Use Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
-			if (_settings.controlsHintRoundedBorder)
+			Check("Show Controls Hint Inner Border##orbit", _settings.showControlsHintInnerBorder);
+			Check("Use Controls Hint Border##orbit", _settings.useControlsHintBorder);
+			if (_settings.useControlsHintBorder)
 			{
-				Color("Rounded Border Color##orbit", _settings.controlsHintRoundedBorderColor);
-				Check("Show Rounded Inner Border##orbit", _settings.showControlsHintRoundedInnerBorder);
-				Color("Rounded Inner Border Color##orbit", _settings.controlsHintRoundedInnerBorderColor);
+				_settings.useControlsHintRoundedBorder = false;
 			}
+			Check("Use Controls Hint Rounded Border##orbit", _settings.useControlsHintRoundedBorder);
+			if (_settings.useControlsHintRoundedBorder)
+			{
+				_settings.useControlsHintBorder = false;
+			}
+			Color("Controls Hint Background Color##orbit", _settings.controlsHintBackgroundColor);
+			Color("Controls Hint Button Color##orbit", _settings.controlsHintButtonColor);
+			Color("Controls Hint Icon Color##orbit", _settings.controlsHintIconColor);
+			Color("Controls Hint Inner Border Color##orbit", _settings.controlsHintInnerBorderColor);
+			Color("Controls Hint Border Color##orbit", _settings.controlsHintBorderColor);
 
 			NewLine();
 			SeparatorText(Translation::Translate("Text"));

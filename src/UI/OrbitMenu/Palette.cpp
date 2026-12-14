@@ -44,7 +44,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionHighlight = ShownColor(a_settings.showItemDescriptionHighlight, a_settings.itemDescriptionHighlightColor);
 			colors.itemDescriptionBorder = ShownColor(a_settings.showItemDescriptionBorder, a_settings.itemDescriptionBorderColor);
 			colors.itemDescriptionInnerBorder = ShownColor(a_settings.showItemDescriptionInnerBorder, a_settings.itemDescriptionInnerBorderColor);
-			colors.controlsHintInnerBorder = ShownColor(a_settings.showControlsHintInnerBorder, a_settings.controlsHintInnerBorderColor);
 			colors.slotHighlightBorder = a_settings.showSlotHighlightBorder ? FromArgb(a_settings.slotHighlightBorderColor, 1.0f) : colors.slotBorder;
 			colors.slotEquippedRing = a_settings.showSlotEquippedRing ? FromArgb(a_settings.slotEquippedRingColor, 1.0f) : colors.slotInnerRing;
 		}
@@ -60,7 +59,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionHighlight = highlight;
 			colors.itemDescriptionBorder = Shade(tint, 0.86f, 0.55f);
 			colors.itemDescriptionInnerBorder = Shade(tint, 1.0f, 0.10f);
-			colors.controlsHintInnerBorder = Fade(colors.slotBorder, 0.18f);
 		}
 		colors.slotName = FromArgb(a_settings.slotNameColor, 1.0f);
 		colors.slotNameHovered = Shade(colors.slotName, kBrighter, 1.0f);
@@ -73,14 +71,14 @@ namespace Orbit::UI::OrbitMenu
 		colors.descriptionBright = Shade(colors.description, kBrighter, 1.0f);
 		colors.descriptionDim = Shade(colors.description, kDimmer, 1.0f);
 		colors.controlsHint = FromArgb(a_settings.controlsHintColor, 1.0f);
-		colors.controlsHintBackground = FromArgb(a_settings.controlsHintBackgroundColor, 1.0f);
+		colors.controlsHintBackground = ShownColor(a_settings.showControlsHintBackgroundColor, a_settings.controlsHintBackgroundColor);
 		colors.controlsHintButton = ShownColor(a_settings.showControlsHintButtonColor, a_settings.controlsHintButtonColor);
 		if (a_settings.showControlsHintIconColor)
 		{
 			colors.controlsHintIcon = FromArgb(a_settings.controlsHintIconColor, 1.0f);
 		}
-		colors.controlsHintRoundedBorder = FromArgb(a_settings.controlsHintRoundedBorderColor, 1.0f);
-		colors.controlsHintRoundedInnerBorder = ShownColor(a_settings.showControlsHintRoundedInnerBorder, a_settings.controlsHintRoundedInnerBorderColor);
+		colors.controlsHintBorder = ShownColor(a_settings.useControlsHintBorder || a_settings.useControlsHintRoundedBorder, a_settings.controlsHintBorderColor);
+		colors.controlsHintInnerBorder = ShownColor(a_settings.showControlsHintInnerBorder, a_settings.controlsHintInnerBorderColor);
 		colors.pageIndicatorActive = FromArgb(a_settings.pageIndicatorActiveColor, 1.0f);
 		colors.pageIndicatorInactive = FromArgb(a_settings.pageIndicatorInactiveColor, 1.0f);
 		return colors;

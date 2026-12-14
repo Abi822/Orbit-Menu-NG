@@ -20,7 +20,6 @@ namespace Orbit::UI::OrbitMenu
 		ImVec4 itemDescriptionHighlight;
 		ImVec4 itemDescriptionBorder;
 		ImVec4 itemDescriptionInnerBorder;
-		ImVec4 controlsHintInnerBorder;
 		ImVec4 slotName;
 		ImVec4 slotNameHovered;
 		ImVec4 slotNameDim;
@@ -35,8 +34,8 @@ namespace Orbit::UI::OrbitMenu
 		ImVec4 controlsHintBackground;
 		ImVec4 controlsHintButton;
 		ImVec4 controlsHintIcon{1.0f, 1.0f, 1.0f, 1.0f};
-		ImVec4 controlsHintRoundedBorder;
-		ImVec4 controlsHintRoundedInnerBorder;
+		ImVec4 controlsHintBorder;
+		ImVec4 controlsHintInnerBorder;
 		ImVec4 pageIndicatorActive;
 		ImVec4 pageIndicatorInactive;
 		ImVec4 itemDescriptionFill;
