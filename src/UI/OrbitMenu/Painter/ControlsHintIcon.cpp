@@ -32,6 +32,8 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const auto &actions = _scene.content.ControlsHint();
 		const float textSize = TextPx(_scene.settings.controlsHintTextSize);
+		const float height = textSize * Layout::kControlsHintHeight;
+		const float padding = HintBarPadding(textSize * kBarPadding, height);
 		std::vector<float> actionWidths;
 		for (const auto &action : actions)
 		{
@@ -43,10 +45,10 @@ namespace Orbit::UI::OrbitMenu
 			actionWidths.push_back(width);
 		}
 
-		for (const auto &bar : HintBars(actionWidths, textSize * kGapBetweenActions, textSize * kBarPadding, textSize * Layout::kControlsHintHeight))
+		for (const auto &bar : HintBars(actionWidths, textSize * kGapBetweenActions, padding, height))
 		{
 			DrawHintBar(bar.topLeft, bar.size);
-			ImVec2 at = bar.topLeft + ImVec2{textSize * kBarPadding, bar.size.y * 0.5f};
+			ImVec2 at = bar.topLeft + ImVec2{padding, bar.size.y * 0.5f};
 			for (std::size_t i = bar.firstAction; i < bar.endAction; ++i)
 			{
 				for (const auto &key : actions[i].keys)

@@ -180,6 +180,8 @@ namespace Orbit::Config
 		controlsHintBackgroundColor = a_from.controlsHintBackgroundColor;
 		showControlsHintButtonColor = a_from.showControlsHintButtonColor;
 		controlsHintButtonColor = a_from.controlsHintButtonColor;
+		showControlsHintIconColor = a_from.showControlsHintIconColor;
+		controlsHintIconColor = a_from.controlsHintIconColor;
 		controlsHintRoundedBorder = a_from.controlsHintRoundedBorder;
 		controlsHintRoundedBorderColor = a_from.controlsHintRoundedBorderColor;
 		showControlsHintRoundedInnerBorder = a_from.showControlsHintRoundedInnerBorder;

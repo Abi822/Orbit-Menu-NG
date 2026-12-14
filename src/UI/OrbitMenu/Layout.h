@@ -13,6 +13,7 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kSlotGlowRatio = 1.5f;
 		static constexpr float kSlotKeyInset = 0.72f;
 		static constexpr float kControlsHintHeight = 2.6f;
+		static constexpr int kControlsHintImageParts = 3;
 		static constexpr int kItemDescriptionSides = 8;
 		ImVec2 center{};
 		float scale = 1.0f;

@@ -158,6 +158,8 @@ namespace Orbit::Config
 		a_visit(kDisplay, "sControlsHintBackgroundColor", Color{a_settings.controlsHintBackgroundColor});
 		a_visit(kDisplay, "bShowControlsHintButtonColor", a_settings.showControlsHintButtonColor);
 		a_visit(kDisplay, "sControlsHintButtonColor", Color{a_settings.controlsHintButtonColor});
+		a_visit(kDisplay, "bShowControlsHintIconColor", a_settings.showControlsHintIconColor);
+		a_visit(kDisplay, "sControlsHintIconColor", Color{a_settings.controlsHintIconColor});
 		a_visit(kDisplay, "bControlsHintRoundedBorder", a_settings.controlsHintRoundedBorder);
 		a_visit(kDisplay, "sControlsHintRoundedBorderColor", Color{a_settings.controlsHintRoundedBorderColor});
 		a_visit(kDisplay, "bShowControlsHintRoundedInnerBorder", a_settings.showControlsHintRoundedInnerBorder);

@@ -274,6 +274,8 @@ namespace Orbit::Config::SettingsMenu
 			Color("Background Color##orbit_controls_hint_background_color", _settings.controlsHintBackgroundColor);
 			Check("Show Controls Hint Button Color##orbit", _settings.showControlsHintButtonColor);
 			Color("Controls Hint Button Color##orbit", _settings.controlsHintButtonColor);
+			Check("Show Controls Hint Icon Color##orbit", _settings.showControlsHintIconColor);
+			Color("Controls Hint Icon Color##orbit", _settings.controlsHintIconColor);
 			Check("Use Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
 			if (_settings.controlsHintRoundedBorder)
 			{

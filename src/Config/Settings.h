@@ -150,6 +150,8 @@ namespace Orbit::Config
 		std::uint32_t controlsHintBackgroundColor{};
 		bool showControlsHintButtonColor{};
 		std::uint32_t controlsHintButtonColor{};
+		bool showControlsHintIconColor{};
+		std::uint32_t controlsHintIconColor{};
 		bool controlsHintRoundedBorder{};
 		std::uint32_t controlsHintRoundedBorderColor{};
 		bool showControlsHintRoundedInnerBorder{};

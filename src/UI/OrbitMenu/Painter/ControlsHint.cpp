@@ -16,6 +16,17 @@ namespace Orbit::UI::OrbitMenu
 				ImVec2{a_topLeft.x, a_bottomRight.y - cut}, ImVec2{a_topLeft.x, a_topLeft.y + cut}};
 	}
 
+	static float HintBarImagePartWidth(const Graphics::CachedImage &a_image, float a_height)
+	{
+		return a_height * a_image.aspectRatio / Layout::kControlsHintImageParts;
+	}
+
+	float Painter::HintBarPadding(float a_padding, float a_height) const
+	{
+		const auto image = _scene.skin.Find(Skins::Part::kControlsHintBackground);
+		return image ? HintBarImagePartWidth(*image, a_height) : a_padding;
+	}
+
 	std::vector<Painter::HintBar> Painter::HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const
 	{
 		const float menuWidth = (_layout.ringRadius + _layout.slotRadius) * 2.0f;
@@ -78,16 +89,22 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const
 	{
-		const ImVec2 bottomRight = a_topLeft + a_size;
-		const float imageWidth = a_size.y * a_image.aspectRatio;
-		const float endWidth = std::min(imageWidth, a_size.x) * 0.5f;
-		const float endUv = (a_image.uv1.x - a_image.uv0.x) * endWidth / imageWidth;
-		const std::array x{a_topLeft.x, a_topLeft.x + endWidth, bottomRight.x - endWidth, bottomRight.x};
-		const std::array u{a_image.uv0.x, a_image.uv0.x + endUv, a_image.uv1.x - endUv, a_image.uv1.x};
+		const float partWidth = HintBarImagePartWidth(a_image, a_size.y);
+		const float partUv = (a_image.uv1.x - a_image.uv0.x) / Layout::kControlsHintImageParts;
+		const float halfPixelUv = partUv * 0.5f / partWidth;
+		const float middleWidth = a_size.x - partWidth * 2.0f;
+		const int tiles = std::max(1, static_cast<int>(std::lround(middleWidth / partWidth)));
+		const float tileWidth = middleWidth / static_cast<float>(tiles);
+		const ImU32 color = Graphics::PremultipliedColor(_alpha);
 		Graphics::PremultipliedDraw premultiplied{_drawList};
-		for (std::size_t i = 0; i + 1 < x.size(); ++i)
+		float left = a_topLeft.x;
+		for (int i = 0; i < tiles + 2; ++i)
 		{
-			_drawList.AddImage(a_image.texture, {x[i], a_topLeft.y}, {x[i + 1], bottomRight.y}, {u[i], a_image.uv0.y}, {u[i + 1], a_image.uv1.y}, Graphics::PremultipliedColor(_alpha));
+			const int part = i == 0 ? 0 : (i <= tiles ? 1 : 2);
+			const float right = left + (part == 1 ? tileWidth : partWidth);
+			const float u = a_image.uv0.x + partUv * static_cast<float>(part);
+			_drawList.AddImage(a_image.texture, {left, a_topLeft.y}, {right, a_topLeft.y + a_size.y}, {u + halfPixelUv, a_image.uv0.y}, {u + partUv - halfPixelUv, a_image.uv1.y}, color);
+			left = right;
 		}
 	}
 

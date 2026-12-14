@@ -87,6 +87,7 @@ namespace Orbit::UI::OrbitMenu
 		float ControlsHintIconKeyWidth(const HintKey &a_key, float a_textSize) const;
 		void DrawControlsHintIconKey(const HintKey &a_key, ImVec2 a_leftCenter, float a_textSize) const;
 		void DrawControlsHintIcon() const;
+		float HintBarPadding(float a_padding, float a_height) const;
 		std::vector<HintBar> HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const;
 		void DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const;
 		void DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const;

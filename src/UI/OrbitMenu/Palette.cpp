@@ -72,9 +72,9 @@ namespace Orbit::UI::OrbitMenu
 		colors.controlsHint = FromArgb(a_settings.controlsHintColor, 1.0f);
 		colors.controlsHintBackground = FromArgb(a_settings.controlsHintBackgroundColor, 1.0f);
 		colors.controlsHintButton = shown(a_settings.showControlsHintButtonColor, a_settings.controlsHintButtonColor);
-		if (a_settings.showControlsHintButtonColor)
+		if (a_settings.showControlsHintIconColor)
 		{
-			colors.controlsHintIcon = colors.controlsHintButton;
+			colors.controlsHintIcon = FromArgb(a_settings.controlsHintIconColor, 1.0f);
 		}
 		colors.controlsHintRoundedBorder = FromArgb(a_settings.controlsHintRoundedBorderColor, 1.0f);
 		colors.controlsHintRoundedInnerBorder = shown(a_settings.showControlsHintRoundedInnerBorder, a_settings.controlsHintRoundedInnerBorderColor);

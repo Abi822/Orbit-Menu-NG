@@ -42,7 +42,12 @@ namespace Orbit::UI::Skins
 			const SvgImage image{file};
 			const float partHeight = std::ceil(PartSize(part, sizes) * sizes.pixelScale);
 			heights[i] = static_cast<int>(partHeight);
-			widths[i] = part == Part::kControlsHintBackground ? static_cast<int>(std::ceil(partHeight * image.AspectRatio())) : heights[i];
+			widths[i] = heights[i];
+			if (part == Part::kControlsHintBackground)
+			{
+				constexpr int parts = OrbitMenu::Layout::kControlsHintImageParts;
+				widths[i] = std::max(1, static_cast<int>(partHeight * image.AspectRatio()) / parts) * parts;
+			}
 			pixels[i] = image.Rasterize(widths[i], heights[i]);
 			if (pixels[i].empty())
 			{
