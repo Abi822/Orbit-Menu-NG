@@ -38,7 +38,9 @@ include(${commonlibsse_SOURCE_DIR}/cmake/CommonLibSSE.cmake)
 
 find_package(glaze CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
-find_package(libunibreak CONFIG REQUIRED)
+block()
+	find_package(libunibreak CONFIG REQUIRED)
+endblock()
 find_package(NanoSVG CONFIG REQUIRED)
 find_path(SIMPLEINI_INCLUDE_DIRS SimpleIni.h REQUIRED)
 
