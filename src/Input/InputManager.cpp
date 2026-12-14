@@ -103,56 +103,10 @@ namespace Orbit::Input
 			return false;
 		}
 
-		Result result;
-		{
-			std::scoped_lock lock{_lock};
-			if (!_enabled)
-			{
-				return false;
-			}
-			const auto &settings = CurrentSettingsLocked();
-
-			if (_state.IsOpen() && IsBlockedLocked(_assignMode))
-			{
-				CloseLocked(false);
-			}
-
-			switch (a_event->GetEventType())
-			{
-			case RE::INPUT_EVENT_TYPE::kButton:
-				if (auto *button = a_event->AsButtonEvent())
-				{
-					HandleButton(*button, settings, result);
-				}
-				break;
-			case RE::INPUT_EVENT_TYPE::kMouseMove:
-				if (const auto *move = a_event->AsMouseMoveEvent())
-				{
-					result.block = HandleMouseMove(*move, settings.mouseSensitivity, settings.SelectionDeadzone());
-				}
-				break;
-			case RE::INPUT_EVENT_TYPE::kThumbstick:
-				if (auto *stick = a_event->AsThumbstickEvent())
-				{
-					HandleThumbstick(*stick, settings.useRightStick, Config::Settings::kControllerDeadzone);
-				}
-				break;
-			default:
-				break;
-			}
-			result.saveSettings = !_state.IsOpen() && std::exchange(_slotsChanged, false);
-		}
-
+		Result result = HandleEvent(*a_event);
 		if (result.slotAction && RunSlotAction(*result.slotAction))
 		{
-			if (const auto *button = a_event->AsButtonEvent(); button && button->IsDown())
-			{
-				if (const auto code = ToKeyBind(*button))
-				{
-					std::scoped_lock lock{_lock};
-					_pressBlocked[*code] = true;
-				}
-			}
+			BlockPress(*a_event);
 			result.block = true;
 		}
 		if (result.swapHands)
@@ -168,6 +122,62 @@ namespace Orbit::Input
 			Config::SettingsStore::Get().Save();
 		}
 		return result.block;
+	}
+
+	InputManager::Result InputManager::HandleEvent(RE::InputEvent &a_event)
+	{
+		Result result;
+		std::scoped_lock lock{_lock};
+		if (!_enabled)
+		{
+			return result;
+		}
+		const auto &settings = CurrentSettingsLocked();
+
+		if (_state.IsOpen() && IsBlockedLocked(_assignMode))
+		{
+			CloseLocked(false);
+		}
+
+		switch (a_event.GetEventType())
+		{
+		case RE::INPUT_EVENT_TYPE::kButton:
+			if (auto *button = a_event.AsButtonEvent())
+			{
+				HandleButton(*button, settings, result);
+			}
+			break;
+		case RE::INPUT_EVENT_TYPE::kMouseMove:
+			if (const auto *move = a_event.AsMouseMoveEvent())
+			{
+				result.block = HandleMouseMove(*move, settings.mouseSensitivity, settings.SelectionDeadzone());
+			}
+			break;
+		case RE::INPUT_EVENT_TYPE::kThumbstick:
+			if (auto *stick = a_event.AsThumbstickEvent())
+			{
+				HandleThumbstick(*stick, settings.useRightStick, Config::Settings::kControllerDeadzone);
+			}
+			break;
+		default:
+			break;
+		}
+		result.saveSettings = !_state.IsOpen() && std::exchange(_slotsChanged, false);
+		return result;
+	}
+
+	void InputManager::BlockPress(const RE::InputEvent &a_event)
+	{
+		const auto *button = a_event.AsButtonEvent();
+		if (!button || !button->IsDown())
+		{
+			return;
+		}
+		if (const auto code = ToKeyBind(*button))
+		{
+			std::scoped_lock lock{_lock};
+			_pressBlocked[*code] = true;
+		}
 	}
 
 	const Config::Settings &InputManager::CurrentSettingsLocked()
@@ -402,24 +412,22 @@ namespace Orbit::Input
 	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_stick, bool a_rightStick, float a_deadzone)
 	{
 		const bool selects = a_rightStick ? a_stick.IsRight() : a_stick.IsLeft();
-		if (selects)
+		if (!selects)
 		{
-			_stick = {a_stick.xValue, -a_stick.yValue};
+			return;
 		}
+		_stick = {a_stick.xValue, -a_stick.yValue};
 		if (!_state.IsOpen())
 		{
 			return;
 		}
-		if (selects)
+		_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= a_deadzone;
+		if (_stickCentered)
 		{
-			_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= a_deadzone;
-			if (_stickCentered)
-			{
-				_state.SetPointer(_stick, {.deadzone = a_deadzone});
-			}
-			a_stick.xValue = 0.0f;
-			a_stick.yValue = 0.0f;
+			_state.SetPointer(_stick, {.deadzone = a_deadzone});
 		}
+		a_stick.xValue = 0.0f;
+		a_stick.yValue = 0.0f;
 	}
 
 	bool InputManager::IsBlockedLocked(bool a_assign) const

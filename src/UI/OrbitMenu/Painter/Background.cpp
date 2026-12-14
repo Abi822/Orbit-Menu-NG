@@ -2,7 +2,7 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	void Painter::DrawBackdrop() const
+	void Painter::DrawBackground() const
 	{
 		if (_scene.settings.showBackground && _colors.background.w > 0.0f)
 		{

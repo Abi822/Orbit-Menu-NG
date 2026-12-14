@@ -83,11 +83,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return ItemDescriptionLayout::ComputeStaticDescription(a_text, a_description, a_settings);
 		}
-		const float titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
-		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
-		const float iconSize = a_hasIcon && a_settings.showItemIconDescription ? static_cast<float>(a_settings.itemIconDescriptionSize) : 0.0f;
-		const float radius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f;
-		return ItemDescriptionLayout::ComputeDynamicDescription(a_text, a_description, titleSize, textSize, iconSize, radius);
+		return ItemDescriptionLayout::ComputeDynamicDescription(a_text, a_description, a_settings, a_hasIcon);
 	}
 
 	void Content::Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input)

@@ -120,33 +120,40 @@ namespace Orbit::UI::Skins
 		{
 			return item->second;
 		}
-		if (const auto *keywords = a_form.As<RE::BGSKeywordForm>(); keywords && !_keywordIcons.empty())
+		if (auto icon = KeywordIcon(a_form); !icon.empty())
 		{
-			const std::pair<const std::string, std::filesystem::path> *best = nullptr;
-			for (std::uint32_t i = 0; i < keywords->numKeywords; ++i)
-			{
-				const auto *keyword = keywords->keywords[i];
-				const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
-				if (!name)
-				{
-					continue;
-				}
-				const auto found = _keywordIcons.find(std::string_view{name});
-				if (found != _keywordIcons.end() && (!best || found->first < best->first))
-				{
-					best = &*found;
-				}
-			}
-			if (best)
-			{
-				return best->second;
-			}
+			return icon;
 		}
 		if (const auto type = _typeIcons.find(TypeIconName(a_type)); type != _typeIcons.end())
 		{
 			return type->second;
 		}
 		return {};
+	}
+
+	std::filesystem::path Skin::KeywordIcon(const RE::TESForm &a_form) const
+	{
+		const auto *keywords = a_form.As<RE::BGSKeywordForm>();
+		if (!keywords || _keywordIcons.empty())
+		{
+			return {};
+		}
+		auto best = _keywordIcons.end();
+		for (std::uint32_t i = 0; i < keywords->numKeywords; ++i)
+		{
+			const auto *keyword = keywords->keywords[i];
+			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
+			if (!name)
+			{
+				continue;
+			}
+			const auto found = _keywordIcons.find(std::string_view{name});
+			if (found != _keywordIcons.end() && (best == _keywordIcons.end() || found->first < best->first))
+			{
+				best = found;
+			}
+		}
+		return best != _keywordIcons.end() ? best->second : std::filesystem::path{};
 	}
 
 	void Skin::Index(const std::filesystem::path &a_folder)

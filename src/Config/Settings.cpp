@@ -246,57 +246,61 @@ namespace Orbit::Config
 		++_changes;
 	}
 
+	static bool ReadDefaultsFile(Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		if (const SI_Error result = file.Load(OrbitMenuIni::kDefaultsPath); result < 0)
+		{
+			logger::error("Settings: {} could not be read!{}", OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
+			return false;
+		}
+		file.Read(a_settings);
+		return true;
+	}
+
+	static void ReadUserFile(Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result < 0)
+		{
+			logger::warn("Settings: {} could not be read! {}, using the default settings!", OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
+			return;
+		}
+		file.Read(a_settings);
+	}
+
+	static void CreateUserFile(const Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		file.CopyDefaultsFile();
+		file.Write(a_settings);
+		if (file.SaveAs(OrbitMenuIni::kUserPath))
+		{
+			logger::info("Settings: Created {} with the default settings", OrbitMenuIni::kUserPath.string());
+		}
+	}
+
 	void SettingsStore::Load()
 	{
 		Settings defaults;
-		bool haveDefaults = false;
-		{
-			OrbitMenuIni file;
-			if (const SI_Error result = file.Load(OrbitMenuIni::kDefaultsPath); result >= 0)
-			{
-				file.Read(defaults);
-				haveDefaults = true;
-			}
-			else
-			{
-				logger::error("Settings: {} could not be read!{}",
-							  OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
-			}
-			defaults.Clamp(Settings{});
-		}
+		const bool haveDefaults = ReadDefaultsFile(defaults);
+		defaults.Clamp(Settings{});
 
 		Settings loaded = defaults;
 		if (std::error_code error; std::filesystem::is_regular_file(OrbitMenuIni::kUserPath, error))
 		{
-			OrbitMenuIni file;
-			if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result >= 0)
-			{
-				file.Read(loaded);
-			}
-			else
-			{
-				logger::warn("Settings: {} could not be read! {}, using the default settings!",
-							 OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
-			}
+			ReadUserFile(loaded);
 		}
 		else if (haveDefaults)
 		{
-			OrbitMenuIni file;
-			file.CopyDefaultsFile();
-			file.Write(defaults);
-			if (file.SaveAs(OrbitMenuIni::kUserPath))
-			{
-				logger::info("Settings: Created {} with the default settings", OrbitMenuIni::kUserPath.string());
-			}
+			CreateUserFile(defaults);
 		}
 		loaded.Clamp(defaults);
 
-		{
-			std::scoped_lock lock{_lock};
-			_defaults = defaults;
-			_settings = loaded;
-			++_changes;
-		}
+		std::scoped_lock lock{_lock};
+		_defaults = defaults;
+		_settings = loaded;
+		++_changes;
 	}
 
 	bool SettingsStore::Save() const

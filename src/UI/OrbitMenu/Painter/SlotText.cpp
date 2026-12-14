@@ -30,34 +30,37 @@ namespace Orbit::UI::OrbitMenu
 		return {center.x + Px(static_cast<float>(settings.slotNameX)), center.y + SlotRadius(a_slot) + Px(8.0f + static_cast<float>(settings.slotNameY))};
 	}
 
-	void Painter::DrawSlotLabels(int a_slot) const
+	void Painter::DrawSlotLabels() const
 	{
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
-		const auto state = content.View(a_slot).state;
-		const float alpha = SlotAlpha(a_slot);
-		if (state == Core::SlotState::kEmpty)
-		{
-			if (settings.showSlotEmpty)
-			{
-				TextCentered(TextPx(settings.slotEmptyTextSize), _layout.SlotCenter(a_slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
-			}
-			return;
-		}
-
-		const auto &text = content.Text(a_slot);
-		const float hover = _scene.motion.hover[static_cast<std::size_t>(a_slot)];
 		const float nameSize = TextPx(settings.slotNameTextSize);
-		const ImVec4 nameColor = Fade(Mix(_colors.slotName, _colors.slotNameHovered, hover), alpha);
-		ImVec2 at = NameAt(a_slot);
-		for (const auto &line : text.title)
+		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
-			Text(nameSize, at, nameColor, line);
-			at.y += nameSize * Content::kTitleLineSpacing;
-		}
-		if (state == Core::SlotState::kMissing)
-		{
-			Text(nameSize * Content::kStatusRatio, at, _colors.slotNameDim, text.status);
+			const auto state = content.View(slot).state;
+			const float alpha = SlotAlpha(slot);
+			if (state == Core::SlotState::kEmpty)
+			{
+				if (settings.showSlotEmpty)
+				{
+					TextCentered(TextPx(settings.slotEmptyTextSize), _layout.SlotCenter(slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
+				}
+				continue;
+			}
+
+			const auto &text = content.Text(slot);
+			const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
+			const ImVec4 nameColor = Fade(Mix(_colors.slotName, _colors.slotNameHovered, hover), alpha);
+			ImVec2 at = NameAt(slot);
+			for (const auto &line : text.title)
+			{
+				Text(nameSize, at, nameColor, line);
+				at.y += nameSize * Content::kTitleLineSpacing;
+			}
+			if (state == Core::SlotState::kMissing)
+			{
+				Text(nameSize * Content::kStatusRatio, at, _colors.slotNameDim, text.status);
+			}
 		}
 	}
 
@@ -137,6 +140,10 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawHands() const
 	{
 		const auto &settings = _scene.settings;
+		if (!settings.showHand)
+		{
+			return;
+		}
 		const float size = TextPx(settings.handTextSize);
 		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
@@ -147,6 +154,10 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawEquipped() const
 	{
 		const auto &settings = _scene.settings;
+		if (!settings.showEquipped)
+		{
+			return;
+		}
 		const float size = TextPx(settings.equippedTextSize);
 		for (int slot = 0; slot < _layout.slots; ++slot)
 		{

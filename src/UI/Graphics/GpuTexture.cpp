@@ -155,10 +155,11 @@ namespace Orbit::UI::Graphics
 
 	CachedImage GpuTexture::Image(int a_x, int a_y, int a_width, int a_height) const
 	{
-		const float width = static_cast<float>(std::max(_width, 1));
-		const float height = static_cast<float>(std::max(_height, 1));
+		const ImVec2 textureSize{static_cast<float>(std::max(_width, 1)), static_cast<float>(std::max(_height, 1))};
+		const ImVec2 topLeft{static_cast<float>(a_x), static_cast<float>(a_y)};
+		const ImVec2 size{static_cast<float>(a_width), static_cast<float>(a_height)};
 		const auto id = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(_view.Get()));
-		return {ImTextureRef{id}, {static_cast<float>(a_x) / width, static_cast<float>(a_y) / height}, {static_cast<float>(a_x + a_width) / width, static_cast<float>(a_y + a_height) / height}, static_cast<float>(a_width) / static_cast<float>(a_height)};
+		return {ImTextureRef{id}, topLeft / textureSize, (topLeft + size) / textureSize, size.x / size.y};
 	}
 
 	PremultipliedDraw::PremultipliedDraw(ImDrawList &a_drawList) : _drawList(a_drawList)

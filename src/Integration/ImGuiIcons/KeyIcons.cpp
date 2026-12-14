@@ -109,11 +109,12 @@ namespace Orbit::Integration::ImGuiIcons
 
 	void KeyIcons::LoadIcons(const Config::Settings &a_settings, bool a_gamepad)
 	{
-		const auto &s = a_settings;
-		const auto keys = a_gamepad ? std::array{s.gamepadActivationKey, s.gamepadLeftHandKey, s.gamepadRightHandKey, s.gamepadSwapHandsKey, s.gamepadAddSlotKey, s.gamepadRemoveSlotKey, s.gamepadPreviousPageKey, s.gamepadNextPageKey}
-									: std::array{s.activationKey, s.leftHandKey, s.rightHandKey, s.swapHandsKey, s.addSlotKey, s.removeSlotKey, s.previousPageKey, s.nextPageKey};
+		const std::array keyboardKeys{a_settings.activationKey, a_settings.leftHandKey, a_settings.rightHandKey, a_settings.swapHandsKey,
+									  a_settings.addSlotKey, a_settings.removeSlotKey, a_settings.previousPageKey, a_settings.nextPageKey};
+		const std::array gamepadKeys{a_settings.gamepadActivationKey, a_settings.gamepadLeftHandKey, a_settings.gamepadRightHandKey, a_settings.gamepadSwapHandsKey,
+									 a_settings.gamepadAddSlotKey, a_settings.gamepadRemoveSlotKey, a_settings.gamepadPreviousPageKey, a_settings.gamepadNextPageKey};
 		const auto iconsBefore = _icons.size();
-		for (const auto key : keys)
+		for (const auto key : a_gamepad ? gamepadKeys : keyboardKeys)
 		{
 			if (key != Input::kKeyBindNone && !_icons.contains(key))
 			{
@@ -133,6 +134,6 @@ namespace Orbit::Integration::ImGuiIcons
 				++loaded;
 			}
 		}
-		logger::info("ImGui Icons: {} key icon(s) loaded from {}", loaded, s.imGuiIconsPath);
+		logger::info("ImGui Icons: {} key icon(s) loaded from {}", loaded, a_settings.imGuiIconsPath);
 	}
 }

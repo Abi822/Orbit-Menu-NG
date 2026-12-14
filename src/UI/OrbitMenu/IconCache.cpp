@@ -1,5 +1,6 @@
 #include "UI/OrbitMenu/IconCache.h"
 #include "UI/Graphics/SwfIcon.h"
+#include "UI/OrbitMenu/Layout.h"
 #include "UI/Skins/SvgImage.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -7,75 +8,93 @@ namespace Orbit::UI::OrbitMenu
 	constexpr int kGap = 2;
 	constexpr int kIconSizes = 2;
 
-	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, int a_slots, int a_pages, int a_slotPixels, int a_itemDescriptionPixels)
+	static int PixelSize(float a_size, float a_pixelScale)
 	{
-		const bool pagesChanged = a_slots != _slots || a_pages != _pages;
-		const bool restart = pagesChanged || a_slotPixels != _slotPixels || a_itemDescriptionPixels != _itemDescriptionPixels;
-		if (a_iconChanges == _seenIconChanges && !restart)
+		return static_cast<int>(std::ceil(a_size * a_pixelScale));
+	}
+
+	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings)
+	{
+		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
+		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
+		const Sizes sizes{.slots = a_settings.SlotCount(),
+						  .pages = a_settings.enablePages ? a_settings.numberOfPages : 1,
+						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
+						  .itemDescriptionPixels = PixelSize(itemDescriptionIcon, a_pixelScale)};
+		const bool sizesChanged = sizes != _sizes;
+		if (a_iconChanges == _seenIconChanges && !sizesChanged)
 		{
 			return;
 		}
 		_seenIconChanges = a_iconChanges;
-		if (restart)
+		if (sizesChanged)
 		{
-			_slots = a_slots;
-			_pages = a_pages;
-			_slotPixels = a_slotPixels;
-			_itemDescriptionPixels = a_itemDescriptionPixels;
-			_cellSize = std::max(a_slotPixels, a_itemDescriptionPixels) + kGap;
-			const int rows = std::min(a_pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
-			_maxIcons = _slots * rows;
-			_icons.clear();
-			if (_texture.Create(_cellSize * _slots, _cellSize * kIconSizes * rows))
-			{
-				_texture.Clear();
-				if (pagesChanged)
-				{
-					logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _pages);
-				}
-			}
+			Resize(sizes);
 		}
+
 		_slotIcons.fill(-1);
 		if (!_texture.Valid())
 		{
 			return;
 		}
-
 		for (std::size_t slot = 0; slot < a_requests.size(); ++slot)
 		{
 			_slotIcons[slot] = IndexOf(a_requests[slot]);
 		}
+		const int drawn = DrawMissing(a_requests);
+		if (drawn > 0 && !sizesChanged)
+		{
+			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _maxIcons);
+		}
+	}
 
+	void IconCache::Resize(const Sizes &a_sizes)
+	{
+		const bool roomChanged = a_sizes.slots != _sizes.slots || a_sizes.pages != _sizes.pages;
+		_sizes = a_sizes;
+		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + kGap;
+		const int rows = std::min(_sizes.pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
+		_maxIcons = _sizes.slots * rows;
+		_icons.clear();
+		if (!_texture.Create(_cellSize * _sizes.slots, _cellSize * kIconSizes * rows))
+		{
+			return;
+		}
+		_texture.Clear();
+		if (roomChanged)
+		{
+			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pages);
+		}
+	}
+
+	int IconCache::DrawMissing(const Core::PerSlot<IconRequest> &a_requests)
+	{
 		const Graphics::GpuTexture::RenderTarget target{_texture};
 		if (!target.Bound())
 		{
-			return;
+			return 0;
 		}
 		int drawn = 0;
 		for (std::size_t slot = 0; slot < a_requests.size(); ++slot)
 		{
 			const auto &request = a_requests[slot];
-			if (request.Empty() || _slotIcons[slot] >= 0)
+			int &index = _slotIcons[slot];
+			if (request.Empty() || index >= 0)
 			{
 				continue;
 			}
-			int index = IndexOf(request);
+			index = IndexOf(request);
 			if (index < 0)
 			{
 				index = FreeIndex();
-				if (index < 0)
+				if (index >= 0)
 				{
-					continue;
+					Store(index, request);
+					++drawn;
 				}
-				Store(index, request);
-				++drawn;
 			}
-			_slotIcons[slot] = index;
 		}
-		if (drawn > 0 && !restart)
-		{
-			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _maxIcons);
-		}
+		return drawn;
 	}
 
 	void IconCache::Preload(const std::vector<IconRequest> &a_requests)
@@ -159,8 +178,8 @@ namespace Orbit::UI::OrbitMenu
 		else
 		{
 			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cellSize) * static_cast<std::size_t>(_cellSize) * 4);
-			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _slotPixels, _slotPixels, blank);
-			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, _itemDescriptionPixels, blank);
+			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _sizes.slotPixels, _sizes.slotPixels, blank);
+			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _sizes.itemDescriptionPixels, _sizes.itemDescriptionPixels, blank);
 			_icons[index] = a_request;
 		}
 		Draw(a_request, a_index);
@@ -172,14 +191,14 @@ namespace Orbit::UI::OrbitMenu
 		if (!a_request.skinFile.empty())
 		{
 			const Skins::SvgImage image{a_request.skinFile};
-			const auto slotIcon = image.Rasterize(_slotPixels, _slotPixels);
-			const auto itemDescriptionIcon = image.Rasterize(_itemDescriptionPixels, _itemDescriptionPixels);
+			const auto slotIcon = image.Rasterize(_sizes.slotPixels, _sizes.slotPixels);
+			const auto itemDescriptionIcon = image.Rasterize(_sizes.itemDescriptionPixels, _sizes.itemDescriptionPixels);
 			if (slotIcon.empty() || itemDescriptionIcon.empty())
 			{
 				return;
 			}
-			_texture.Upload(x, CellY(a_index, IconSize::kSlot), _slotPixels, _slotPixels, slotIcon);
-			_texture.Upload(x, CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, _itemDescriptionPixels, itemDescriptionIcon);
+			_texture.Upload(x, CellY(a_index, IconSize::kSlot), _sizes.slotPixels, _sizes.slotPixels, slotIcon);
+			_texture.Upload(x, CellY(a_index, IconSize::kItemDescription), _sizes.itemDescriptionPixels, _sizes.itemDescriptionPixels, itemDescriptionIcon);
 			return;
 		}
 		Graphics::SwfIcon icon{a_request.source, a_request.label, a_request.tint};
@@ -187,22 +206,22 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		icon.Render(x, CellY(a_index, IconSize::kSlot), _slotPixels, _texture.Width(), _texture.Height());
-		icon.Render(x, CellY(a_index, IconSize::kItemDescription), _itemDescriptionPixels, _texture.Width(), _texture.Height());
+		icon.Render(x, CellY(a_index, IconSize::kSlot), _sizes.slotPixels, _texture.Width(), _texture.Height());
+		icon.Render(x, CellY(a_index, IconSize::kItemDescription), _sizes.itemDescriptionPixels, _texture.Width(), _texture.Height());
 	}
 
 	int IconCache::Pixels(IconSize a_size) const
 	{
-		return a_size == IconSize::kSlot ? _slotPixels : _itemDescriptionPixels;
+		return a_size == IconSize::kSlot ? _sizes.slotPixels : _sizes.itemDescriptionPixels;
 	}
 
 	int IconCache::CellX(int a_index) const
 	{
-		return a_index % _slots * _cellSize + kGap / 2;
+		return a_index % _sizes.slots * _cellSize + kGap / 2;
 	}
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / _slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
+		return (a_index / _sizes.slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
 	}
 }

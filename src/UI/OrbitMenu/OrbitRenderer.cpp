@@ -7,11 +7,6 @@ namespace Orbit::UI::OrbitMenu
 {
 	constexpr MenuInput kPreloadInput{.open = true, .justOpened = true};
 
-	static int Pixels(float a_base, float a_pixelScale)
-	{
-		return static_cast<int>(std::ceil(a_base * a_pixelScale));
-	}
-
 	OrbitRenderer &OrbitRenderer::Get()
 	{
 		static auto *renderer = new OrbitRenderer;
@@ -77,8 +72,6 @@ namespace Orbit::UI::OrbitMenu
 		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
 		_skinImages.Update(_skin, pixelScale, _settings);
 		_keyIcons.Update(_settings, _seenSettingsChanges.value_or(0), a_gamepad);
-		const float slotIcon = static_cast<float>(_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
-		const int pages = _settings.enablePages ? _settings.numberOfPages : 1;
-		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), _settings.SlotCount(), pages, Pixels(slotIcon, pixelScale), Pixels(static_cast<float>(_settings.itemIconDescriptionSize), pixelScale));
+		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), pixelScale, _settings);
 	}
 }

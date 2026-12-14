@@ -81,6 +81,8 @@ namespace Orbit::Input
 		};
 
 		InputManager() = default;
+		Result HandleEvent(RE::InputEvent &a_event);
+		void BlockPress(const RE::InputEvent &a_event);
 		const Config::Settings &CurrentSettingsLocked();
 		void ChangeSlotsLocked(int a_step);
 		bool RunSlotAction(const SlotAction &a_action) const;

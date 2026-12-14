@@ -35,13 +35,24 @@ namespace Orbit::UI::OrbitMenu
 		float text = 0.0f;
 	};
 
+	struct TextStyle
+	{
+		float size = 0.0f;
+		float lineHeight = 0.0f;
+		std::size_t maxLines = kNoLineLimit;
+		ItemDescriptionLayout::TextRole role = ItemDescriptionLayout::TextRole::kText;
+	};
+
 	struct Block
 	{
 		std::vector<ItemDescriptionLayout::TextPiece> pieces;
+		float top = 0.0f;
 		float y = 0.0f;
 		float bottom = 0.0f;
 		bool even = false;
 		bool fits = true;
+
+		float Height() const { return y - top; }
 
 		void Gap(float a_gap)
 		{
@@ -58,10 +69,15 @@ namespace Orbit::UI::OrbitMenu
 		float space = 0.0f;
 	};
 
-	struct Lines
+	struct Line
 	{
-		std::vector<std::string> text;
-		std::vector<float> widths;
+		std::string text;
+		float width = 0.0f;
+	};
+
+	struct WrappedText
+	{
+		std::vector<Line> lines;
 		bool fits = true;
 	};
 
@@ -78,6 +94,11 @@ namespace Orbit::UI::OrbitMenu
 		return 2.0f * std::min(HalfWidthAt(a_radius, a_top), HalfWidthAt(a_radius, a_top + a_height));
 	}
 
+	static TextStyle NameStyle(float a_size)
+	{
+		return {a_size, a_size * kNameLineHeight, kNameLines, ItemDescriptionLayout::TextRole::kName};
+	}
+
 	class Placer
 	{
 	public:
@@ -85,41 +106,23 @@ namespace Orbit::UI::OrbitMenu
 
 		Block Place(const Core::ItemDescription &a_description, const Sizes &a_sizes, float a_top, float a_bottom, bool a_even) const
 		{
-			Block block{.y = a_top, .bottom = a_bottom, .even = a_even};
-			const float gap = kGap * a_sizes.headerScale;
+			Block block{.top = a_top, .y = a_top, .bottom = a_bottom, .even = a_even};
 			AddName(block, a_description.name, a_sizes.title);
-			if (!a_description.footer.empty())
-			{
-				block.Gap(gap);
-				AddStats(block, a_description.footer, kValueSize * a_sizes.headerScale);
-			}
-			if (!a_description.text.empty())
-			{
-				block.Gap(gap);
-				AddLines(block, a_description.text, a_sizes.text, a_sizes.text * kTextLineHeight, kNoLineLimit, ItemDescriptionLayout::TextRole::kText);
-			}
+			AddDetails(block, a_description, a_sizes.headerScale, {a_sizes.text, a_sizes.text * kTextLineHeight});
 			return block;
 		}
 
 		Block PlaceTitle(std::string_view a_name, float a_size, float a_top) const
 		{
-			Block block{.y = a_top, .bottom = FLT_MAX, .even = true};
-			AddLines(block, a_name, a_size, a_size * kNameLineHeight, kNameLines, ItemDescriptionLayout::TextRole::kName);
+			Block block{.top = a_top, .y = a_top, .bottom = FLT_MAX, .even = true};
+			AddLines(block, a_name, NameStyle(a_size));
 			return block;
 		}
 
-		Block PlaceText(const Core::ItemDescription &a_description, float a_headerScale, float a_textSize, float a_lineSpacing, float a_top) const
+		Block PlaceDetails(const Core::ItemDescription &a_description, float a_headerScale, const TextStyle &a_style, float a_top) const
 		{
-			Block block{.y = a_top, .bottom = FLT_MAX, .even = true};
-			if (!a_description.footer.empty())
-			{
-				AddStats(block, a_description.footer, kValueSize * a_headerScale);
-			}
-			if (!a_description.text.empty())
-			{
-				block.Gap(kGap * a_headerScale);
-				AddLines(block, a_description.text, a_textSize, a_textSize * a_lineSpacing, kNoLineLimit, ItemDescriptionLayout::TextRole::kText);
-			}
+			Block block{.top = a_top, .y = a_top, .bottom = FLT_MAX, .even = true};
+			AddDetails(block, a_description, a_headerScale, a_style);
 			return block;
 		}
 
@@ -145,98 +148,102 @@ namespace Orbit::UI::OrbitMenu
 			return words;
 		}
 
-		Lines Wrap(const Words &a_words, float a_size, float a_lineHeight, std::size_t a_maxLines, const Block &a_block, float a_maxWidth) const
+		Line NextLine(const Words &a_words, std::size_t &a_next, float a_maxWidth) const
 		{
-			Lines lines;
 			const auto &words = a_words.text;
-			std::size_t next = 0;
-			float top = a_block.y;
-			while (next < words.size())
+			Line line{std::string{words[a_next].text}, words[a_next].width};
+			for (++a_next; a_next < words.size() && !words[a_next].text.empty(); ++a_next)
 			{
-				if (top + a_size > a_block.bottom)
+				const auto &word = words[a_next];
+				const float longerWidth = line.width + (word.spaceBefore ? a_words.space : 0.0f) + word.width;
+				if (longerWidth > a_maxWidth)
 				{
-					lines.fits = false;
 					break;
 				}
-				const float width = std::min(LineWidth(top, a_size), a_maxWidth);
-				const bool last = lines.text.size() + 1 == a_maxLines || top + a_lineHeight + a_size > a_block.bottom;
-				std::string text{words[next].text};
-				float textWidth = words[next].width;
-				for (++next; next < words.size() && !words[next].text.empty(); ++next)
+				if (word.spaceBefore)
 				{
-					const float longerWidth = textWidth + (words[next].spaceBefore ? a_words.space : 0.0f) + words[next].width;
-					if (longerWidth > width)
-					{
-						break;
-					}
-					if (words[next].spaceBefore)
-					{
-						text += ' ';
-					}
-					text += words[next].text;
-					textWidth = longerWidth;
+					line.text += ' ';
 				}
-				if (next < words.size() && words[next].text.empty())
+				line.text += word.text;
+				line.width = longerWidth;
+			}
+			if (a_next < words.size() && words[a_next].text.empty())
+			{
+				++a_next;
+			}
+			return line;
+		}
+
+		WrappedText Wrap(const Words &a_words, const TextStyle &a_style, const Block &a_block, float a_maxWidth) const
+		{
+			WrappedText wrapped;
+			std::size_t next = 0;
+			float top = a_block.y;
+			while (next < a_words.text.size())
+			{
+				if (top + a_style.size > a_block.bottom)
 				{
-					++next;
+					wrapped.fits = false;
+					break;
 				}
-				if ((last && next < words.size()) || textWidth > width)
+				const float width = std::min(LineWidth(top, a_style.size), a_maxWidth);
+				const bool last = wrapped.lines.size() + 1 == a_style.maxLines || top + a_style.lineHeight + a_style.size > a_block.bottom;
+				Line line = NextLine(a_words, next, width);
+				if ((last && next < a_words.text.size()) || line.width > width)
 				{
-					_text.Shorten(a_size, text, width);
-					textWidth = _text.Width(a_size, text);
-					lines.fits = false;
+					_text.Shorten(a_style.size, line.text, width);
+					line.width = _text.Width(a_style.size, line.text);
+					wrapped.fits = false;
 				}
-				lines.text.push_back(std::move(text));
-				lines.widths.push_back(textWidth);
+				wrapped.lines.push_back(std::move(line));
 				if (last)
 				{
 					break;
 				}
-				top += a_lineHeight;
+				top += a_style.lineHeight;
 			}
-			return lines;
+			return wrapped;
 		}
 
-		Lines WrapEvenly(const Words &a_words, float a_size, float a_lineHeight, std::size_t a_maxLines, const Block &a_block) const
+		WrappedText WrapEvenly(const Words &a_words, const TextStyle &a_style, const Block &a_block) const
 		{
-			Lines lines = Wrap(a_words, a_size, a_lineHeight, a_maxLines, a_block, FLT_MAX);
-			if (!lines.fits || lines.text.size() < 2)
+			WrappedText wrapped = Wrap(a_words, a_style, a_block, FLT_MAX);
+			if (!wrapped.fits || wrapped.lines.size() < 2)
 			{
-				return lines;
+				return wrapped;
 			}
-			float narrow = std::ranges::max(a_words.text, {}, &Graphics::Word::width).width;
-			float wide = std::ranges::max(lines.widths);
+			float narrow = std::ranges::max_element(a_words.text, {}, &Graphics::Word::width)->width;
+			float wide = std::ranges::max_element(wrapped.lines, {}, &Line::width)->width;
 			for (int i = 0; i < kEvenLineTries; ++i)
 			{
 				const float maxWidth = (narrow + wide) * 0.5f;
-				Lines narrowerLines = Wrap(a_words, a_size, a_lineHeight, a_maxLines, a_block, maxWidth);
-				if (narrowerLines.fits && narrowerLines.text.size() <= lines.text.size())
+				WrappedText narrower = Wrap(a_words, a_style, a_block, maxWidth);
+				if (narrower.fits && narrower.lines.size() <= wrapped.lines.size())
 				{
 					wide = maxWidth;
-					lines = std::move(narrowerLines);
+					wrapped = std::move(narrower);
 				}
 				else
 				{
 					narrow = maxWidth;
 				}
 			}
-			return lines;
+			return wrapped;
 		}
 
-		bool AddLines(Block &a_block, std::string_view a_text, float a_size, float a_lineHeight, std::size_t a_maxLines, ItemDescriptionLayout::TextRole a_role) const
+		bool AddLines(Block &a_block, std::string_view a_text, const TextStyle &a_style) const
 		{
-			const Words words = Measure(a_size, a_text, LineWidth(a_block.bottom - a_size, a_size));
-			const Lines lines = a_block.even ? WrapEvenly(words, a_size, a_lineHeight, a_maxLines, a_block)
-											 : Wrap(words, a_size, a_lineHeight, a_maxLines, a_block, FLT_MAX);
+			const Words words = Measure(a_style.size, a_text, LineWidth(a_block.bottom - a_style.size, a_style.size));
+			const WrappedText wrapped = a_block.even ? WrapEvenly(words, a_style, a_block) : Wrap(words, a_style, a_block, FLT_MAX);
 			float top = a_block.y;
-			for (std::size_t i = 0; i < lines.text.size(); ++i)
+			for (const auto &line : wrapped.lines)
 			{
-				a_block.pieces.push_back({lines.text[i], a_size, {-lines.widths[i] * 0.5f, top}, a_role});
-				a_block.y = top + a_size;
-				top += a_lineHeight;
+				a_block.pieces.push_back({line.text, a_style.size, {-line.width * 0.5f, top}, a_style.role});
+				a_block.y = top + a_style.size;
+				top += a_style.lineHeight;
 			}
-			a_block.fits = a_block.fits && lines.fits;
-			return lines.fits;
+			a_block.fits = a_block.fits && wrapped.fits;
+			return wrapped.fits;
 		}
 
 		void AddName(Block &a_block, std::string_view a_name, float a_size) const
@@ -245,11 +252,25 @@ namespace Orbit::UI::OrbitMenu
 			for (float size = a_size;; size -= 1.0f)
 			{
 				Block nameBlock = a_block;
-				if (AddLines(nameBlock, a_name, size, size * kNameLineHeight, kNameLines, ItemDescriptionLayout::TextRole::kName) || size - 1.0f < smallest)
+				if (AddLines(nameBlock, a_name, NameStyle(size)) || size - 1.0f < smallest)
 				{
 					a_block = std::move(nameBlock);
 					return;
 				}
+			}
+		}
+
+		void AddDetails(Block &a_block, const Core::ItemDescription &a_description, float a_headerScale, const TextStyle &a_style) const
+		{
+			if (!a_description.footer.empty())
+			{
+				a_block.Gap(kGap * a_headerScale);
+				AddStats(a_block, a_description.footer, kValueSize * a_headerScale);
+			}
+			if (!a_description.text.empty())
+			{
+				a_block.Gap(kGap * a_headerScale);
+				AddLines(a_block, a_description.text, a_style);
 			}
 		}
 
@@ -278,69 +299,80 @@ namespace Orbit::UI::OrbitMenu
 			return width;
 		}
 
-		void AddStats(Block &a_block, const std::vector<Core::ItemStat> &a_stats, float a_size) const
+		std::span<const Core::ItemStat> NextRow(std::span<const Core::ItemStat> a_stats, float a_size, float a_width) const
 		{
-			const std::span<const Core::ItemStat> stats{a_stats};
-			const float rowGap = a_size * kStatRowGapRatio;
+			const float rowScale = _fixedWidth > 0.0f ? 1.0f : kMinRowScale;
+			std::size_t count = 1;
+			while (count < a_stats.size() && RowWidth(a_stats.first(count + 1), a_size) * rowScale <= a_width)
+			{
+				++count;
+			}
+			return a_stats.first(count);
+		}
 
+		void AddStats(Block &a_block, std::span<const Core::ItemStat> a_stats, float a_size) const
+		{
+			const float rowGap = a_size * kStatRowGapRatio;
 			std::vector<std::span<const Core::ItemStat>> rows;
 			float scale = 1.0f;
 			float top = a_block.y;
-			for (std::size_t next = 0; next < stats.size(); top += a_size + rowGap)
+			while (!a_stats.empty())
 			{
-				const float availableWidth = LineWidth(top, a_size);
-				const float rowScale = _fixedWidth > 0.0f ? 1.0f : kMinRowScale;
-				std::size_t count = 1;
-				while (next + count < stats.size() && RowWidth(stats.subspan(next, count + 1), a_size) * rowScale <= availableWidth)
-				{
-					++count;
-				}
-				rows.push_back(stats.subspan(next, count));
+				const float width = LineWidth(top, a_size);
+				const auto row = NextRow(a_stats, a_size, width);
 				if (_fixedWidth <= 0.0f)
 				{
-					scale = std::min(scale, availableWidth / RowWidth(rows.back(), a_size));
+					scale = std::min(scale, width / RowWidth(row, a_size));
 				}
-				next += count;
+				rows.push_back(row);
+				a_stats = a_stats.subspan(row.size());
+				top += a_size + rowGap;
 			}
 
 			const float size = a_size * scale;
-			const float labelSize = size * kLabelRatio;
 			for (std::size_t i = 0; i < rows.size(); ++i)
 			{
 				if (i > 0)
 				{
 					a_block.y += rowGap * scale;
 				}
-				const float rowTop = a_block.y;
-				if (rowTop + size > a_block.bottom)
+				if (a_block.y + size > a_block.bottom)
 				{
 					a_block.fits = false;
 					return;
 				}
-				const float labelTop = rowTop + (size - labelSize) * 0.8f;
-				float x = -RowWidth(rows[i], size) * 0.5f;
-				const auto add = [&](const std::string &a_text, float a_textSize, float a_y, ItemDescriptionLayout::TextRole a_role)
-				{
-					a_block.pieces.push_back({a_text, a_textSize, {x, a_y}, a_role});
-					x += _text.Width(a_textSize, a_text);
-				};
-				for (const auto &stat : rows[i])
-				{
-					if (!stat.label.empty())
-					{
-						add(stat.label, labelSize, labelTop, ItemDescriptionLayout::TextRole::kLabel);
-						x += size * kLabelSpacingRatio;
-					}
-					add(stat.value, size, rowTop, ItemDescriptionLayout::TextRole::kValue);
-					if (!stat.suffix.empty())
-					{
-						x += size * kLabelSpacingRatio;
-						add(stat.suffix, labelSize, labelTop, ItemDescriptionLayout::TextRole::kLabel);
-					}
-					x += size * kStatSpacingRatio;
-				}
-				a_block.y = rowTop + size;
+				AddStatRow(a_block, rows[i], size);
 			}
+		}
+
+		void AddStatRow(Block &a_block, std::span<const Core::ItemStat> a_row, float a_size) const
+		{
+			const float top = a_block.y;
+			const float labelSize = a_size * kLabelRatio;
+			const float labelTop = top + (a_size - labelSize) * 0.8f;
+			float x = -RowWidth(a_row, a_size) * 0.5f;
+			for (const auto &stat : a_row)
+			{
+				if (!stat.label.empty())
+				{
+					x += AddStatText(a_block, stat.label, labelSize, {x, labelTop}, ItemDescriptionLayout::TextRole::kLabel);
+					x += a_size * kLabelSpacingRatio;
+				}
+				x += AddStatText(a_block, stat.value, a_size, {x, top}, ItemDescriptionLayout::TextRole::kValue);
+				if (!stat.suffix.empty())
+				{
+					x += a_size * kLabelSpacingRatio;
+					x += AddStatText(a_block, stat.suffix, labelSize, {x, labelTop}, ItemDescriptionLayout::TextRole::kLabel);
+				}
+				x += a_size * kStatSpacingRatio;
+			}
+			a_block.y = top + a_size;
+		}
+
+		float AddStatText(Block &a_block, const std::string &a_text, float a_size, ImVec2 a_topLeft, ItemDescriptionLayout::TextRole a_role) const
+		{
+			a_block.pieces.push_back({a_text, a_size, a_topLeft, a_role});
+			return _text.Width(a_size, a_text);
 		}
 
 		Graphics::TextMeasure _text;
@@ -348,37 +380,43 @@ namespace Orbit::UI::OrbitMenu
 		float _fixedWidth;
 	};
 
-	ItemDescriptionLayout ItemDescriptionLayout::ComputeDynamicDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, float a_titleSize, float a_textSize, float a_iconSize, float a_itemDescriptionBackgroundRadius)
+	static std::vector<Sizes> SizesToTry(float a_titleSize, float a_textSize)
 	{
+		const float headerScale = a_textSize / kTextSize;
+		const float smallestText = std::min(a_textSize, kMinTextSize);
+		std::vector<Sizes> sizes;
+		for (float size = a_textSize; size > smallestText; size -= 1.0f)
+		{
+			sizes.push_back({a_titleSize, headerScale, size});
+		}
+		sizes.push_back({a_titleSize, headerScale, smallestText});
+		for (const float scale : kSmallerHeaders)
+		{
+			sizes.push_back({a_titleSize * scale, headerScale * scale, smallestText * scale});
+		}
+		return sizes;
+	}
+
+	ItemDescriptionLayout ItemDescriptionLayout::ComputeDynamicDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon)
+	{
+		const float iconSize = a_hasIcon && a_settings.showItemIconDescription ? static_cast<float>(a_settings.itemIconDescriptionSize) : 0.0f;
 		ItemDescriptionLayout layout;
-		layout.iconTop = -a_iconSize * 0.5f;
+		layout.iconTop = -iconSize * 0.5f;
 		if (a_description.name.empty())
 		{
 			return layout;
 		}
 
-		const bool hasIcon = a_iconSize > 0.0f;
-		const float innerRadius = Layout::InnerRadius(a_itemDescriptionBackgroundRadius);
-		const float iconSpace = hasIcon ? a_iconSize + kIconGap : 0.0f;
-		const float top = hasIcon ? kIconInset + iconSpace - innerRadius : kEdgeInset - innerRadius;
+		const bool showIcon = iconSize > 0.0f;
+		const float radius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f;
+		const float innerRadius = Layout::InnerRadius(radius);
+		const float iconSpace = showIcon ? iconSize + kIconGap : 0.0f;
+		const float top = showIcon ? kIconInset + iconSpace - innerRadius : kEdgeInset - innerRadius;
 		const float bottom = innerRadius - kEdgeInset;
 
-		const float headerScale = a_textSize / kTextSize;
-		const float smallestText = std::min(a_textSize, kMinTextSize);
-		std::vector<Sizes> sizesToTry;
-		for (float size = a_textSize; size > smallestText; size -= 1.0f)
-		{
-			sizesToTry.push_back({a_titleSize, headerScale, size});
-		}
-		sizesToTry.push_back({a_titleSize, headerScale, smallestText});
-		for (const float scale : kSmallerHeaders)
-		{
-			sizesToTry.push_back({a_titleSize * scale, headerScale * scale, smallestText * scale});
-		}
-
-		const Placer placer{a_text, a_itemDescriptionBackgroundRadius};
+		const Placer placer{a_text, radius};
 		Sizes sizes;
-		for (const auto &nextSizes : sizesToTry)
+		for (const auto &nextSizes : SizesToTry(static_cast<float>(a_settings.itemDescriptionTitleTextSize), static_cast<float>(a_settings.itemDescriptionTextSize)))
 		{
 			sizes = nextSizes;
 			if (placer.Place(a_description, sizes, top, bottom, false).fits)
@@ -387,12 +425,10 @@ namespace Orbit::UI::OrbitMenu
 			}
 		}
 
-		float blockTop = top;
 		Block block = placer.Place(a_description, sizes, top, bottom, true);
-		float height = block.y - top;
 		for (int i = 0; block.fits && i < kCenteringTries; ++i)
 		{
-			const float centeredTop = (iconSpace - height) * 0.5f;
+			const float centeredTop = (iconSpace - block.Height()) * 0.5f;
 			if (centeredTop <= top)
 			{
 				break;
@@ -402,18 +438,16 @@ namespace Orbit::UI::OrbitMenu
 			{
 				break;
 			}
-			const float movedHeight = movedBlock.y - centeredTop;
-			blockTop = centeredTop;
+			const float heightChange = std::abs(movedBlock.Height() - block.Height());
 			block = std::move(movedBlock);
-			if (std::abs(movedHeight - height) < kCenteringTolerance)
+			if (heightChange < kCenteringTolerance)
 			{
 				break;
 			}
-			height = movedHeight;
 		}
 
 		layout.pieces = std::move(block.pieces);
-		layout.iconTop = blockTop - iconSpace;
+		layout.iconTop = block.top - iconSpace;
 		return layout;
 	}
 
@@ -426,14 +460,14 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		const float titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
-		const float titleTop = static_cast<float>(a_settings.itemDescriptionTitleY);
-		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
-		const float headerScale = textSize / kTextSize;
 		const Placer titlePlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionTitleWidth)};
+		Block title = titlePlacer.PlaceTitle(a_description.name, titleSize, static_cast<float>(a_settings.itemDescriptionTitleY));
+
+		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
+		const float extraTitleHeight = a_settings.itemDescriptionTextFollowsTitle ? title.Height() - titleSize : 0.0f;
+		const float textTop = static_cast<float>(a_settings.itemDescriptionTextY) + extraTitleHeight;
 		const Placer textPlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionWidth)};
-		Block title = titlePlacer.PlaceTitle(a_description.name, titleSize, titleTop);
-		const float extraTitleHeight = a_settings.itemDescriptionTextFollowsTitle ? title.y - titleTop - titleSize : 0.0f;
-		Block text = textPlacer.PlaceText(a_description, headerScale, textSize, a_settings.itemDescriptionLineSpacing, static_cast<float>(a_settings.itemDescriptionTextY) + extraTitleHeight);
+		Block text = textPlacer.PlaceDetails(a_description, textSize / kTextSize, {textSize, textSize * a_settings.itemDescriptionLineSpacing}, textTop);
 
 		for (auto &piece : title.pieces)
 		{

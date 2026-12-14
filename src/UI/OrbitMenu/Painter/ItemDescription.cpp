@@ -19,6 +19,10 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawItemDescriptionBackground() const
 	{
+		if (!_scene.settings.showItemDescriptionBackground)
+		{
+			return;
+		}
 		const float alpha = ItemDescriptionBackgroundAlpha();
 		if (alpha <= kHidden)
 		{

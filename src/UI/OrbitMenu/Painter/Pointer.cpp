@@ -8,7 +8,7 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawPointer() const
 	{
 		const auto &motion = _scene.motion;
-		if (_hoverAmount <= kHidden || !motion.pointerValid)
+		if (!_scene.settings.showPointer || _hoverAmount <= kHidden || !motion.pointerValid)
 		{
 			return;
 		}

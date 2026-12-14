@@ -238,6 +238,7 @@ namespace Orbit::Config
 		void Load();
 		bool Save() const;
 		std::uint32_t ChangeCount() const { return _changes; }
+
 	private:
 		SettingsStore() = default;
 		mutable std::mutex _lock;

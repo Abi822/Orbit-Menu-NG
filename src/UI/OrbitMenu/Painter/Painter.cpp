@@ -2,20 +2,12 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	static Layout LayoutFor(ImVec2 a_display, const Scene &a_scene)
-	{
-		const auto &settings = a_scene.settings;
-		const ImVec2 offset{static_cast<float>(settings.positionX), static_cast<float>(settings.positionY)};
-		return Layout::Compute(a_display, offset, settings.orbitMenuScale, a_scene.motion.scale, static_cast<float>(settings.slotDistance),
-							   static_cast<float>(settings.slotSize) * 0.5f, static_cast<float>(settings.itemDescriptionBackgroundSize) * 0.5f, settings.SlotCount());
-	}
-
 	Painter::Painter(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display, const Scene &a_scene) : _drawList(a_drawList),
 																									   _font(a_font),
 																									   _display(a_display),
 																									   _scene(a_scene),
 																									   _colors(a_scene.content.Colors()),
-																									   _layout(LayoutFor(a_display, a_scene)),
+																									   _layout(Layout::Make(a_scene.settings, a_display, a_scene.motion.scale)),
 																									   _curve(Curve::Make(a_scene.settings, _layout, a_display)),
 																									   _alpha(a_scene.motion.alpha),
 																									   _mostHoveredSlot(a_scene.motion.MostHoveredSlot()),
@@ -36,53 +28,18 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::Paint() const
 	{
-		DrawBackdrop();
+		DrawBackground();
 		const int firstVertex = _drawList.VtxBuffer.Size;
-		if (_scene.settings.showItemDescriptionBackground)
-		{
-			DrawItemDescriptionBackground();
-		}
-		if (_scene.settings.showPointer)
-		{
-			DrawPointer();
-		}
-		if (_scene.settings.showSlotGlow)
-		{
-			for (int slot = 0; slot < _layout.slots; ++slot)
-			{
-				DrawSlotGlow(slot);
-			}
-		}
-		if (_scene.settings.showSlotBackground)
-		{
-			if (_scene.skin.Find(Skins::Part::kSlot))
-			{
-				Graphics::PremultipliedDraw premultiplied{_drawList};
-				for (int slot = 0; slot < _layout.slots; ++slot)
-				{
-					DrawSkinSlot(slot);
-				}
-			}
-			else
-			{
-				for (int slot = 0; slot < _layout.slots; ++slot)
-				{
-					DrawSlotShape(slot);
-				}
-			}
-		}
+		DrawItemDescriptionBackground();
+		DrawPointer();
+		DrawSlotGlow();
+		DrawSlotBackgrounds();
 		DrawItemDescriptionIcon();
 		DrawSlotIcons();
-		for (int slot = 0; slot < _layout.slots; ++slot)
-		{
-			DrawSlotLabels(slot);
-		}
+		DrawSlotLabels();
 		DrawSlotKeys();
 		DrawHands();
-		if (_scene.settings.showEquipped)
-		{
-			DrawEquipped();
-		}
+		DrawEquipped();
 		DrawItemDescription();
 		const int controlsHintVertex = _drawList.VtxBuffer.Size;
 		DrawControlsHint();

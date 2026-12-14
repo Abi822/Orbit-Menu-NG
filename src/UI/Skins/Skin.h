@@ -32,6 +32,7 @@ namespace Orbit::UI::Skins
 
 	private:
 		void Index(const std::filesystem::path &a_folder);
+		std::filesystem::path KeywordIcon(const RE::TESForm &a_form) const;
 		std::string _path;
 		bool _loaded = false;
 		std::uint32_t _changes = 0;

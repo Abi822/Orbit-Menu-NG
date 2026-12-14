@@ -40,6 +40,7 @@ namespace Orbit::UI::OrbitMenu
 	private:
 		using Clock = std::chrono::steady_clock;
 		float Progress(Clock::time_point a_since, float a_seconds, float a_speed) const;
+		void MoveHover(int a_slot, int a_slots, float a_speed);
 		std::atomic<bool> _preview{false};
 		Input::OrbitSnapshot _snapshot{};
 		Clock::time_point _now{};

@@ -10,7 +10,6 @@ namespace Orbit::UI::Skins
 	{
 	public:
 		void Update(const Skin &a_skin, float a_pixelScale, const Config::Settings &a_settings);
-
 		std::optional<Graphics::CachedImage> Find(Part a_part) const;
 
 	private:

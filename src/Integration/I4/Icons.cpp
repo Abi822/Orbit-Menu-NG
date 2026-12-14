@@ -56,44 +56,53 @@ namespace Orbit::Integration::I4
 			{
 				continue;
 			}
-			const auto path = std::filesystem::path{"Data"} / folder.relative_path() / std::filesystem::path{file->fileName}.replace_extension(".json");
-			std::ifstream stream{path};
-			if (!stream)
+			if (LoadFile(std::filesystem::path{"Data"} / folder.relative_path() / std::filesystem::path{file->fileName}.replace_extension(".json")))
 			{
-				continue;
-			}
-			std::string text{std::istreambuf_iterator<char>{stream}, {}};
-			if (text.starts_with("\xEF\xBB\xBF"))
-			{
-				text.erase(0, 3);
-			}
-			RuleFile ruleFile;
-			bool broken = static_cast<bool>(glz::read<kReadOptions>(ruleFile, text));
-			if (broken && ruleFile.rules.empty())
-			{
-				logger::warn("I4 Icons: could not read {}", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}));
-				continue;
-			}
-			++files;
-			const auto rulesBefore = _rules.size();
-			for (const auto &json : ruleFile.rules)
-			{
-				glz::generic_sorted::object_t rule;
-				if (glz::read<kReadOptions>(rule, json.str))
-				{
-					broken = true;
-				}
-				else if (auto parsed = ParseRule(rule))
-				{
-					_rules.push_back(std::move(*parsed));
-				}
-			}
-			if (broken)
-			{
-				logger::warn("I4 Icons: {} has errors, {} rule(s) could be read", SKSE::stl::utf16_to_utf8(path.native()).value_or(std::string{}), _rules.size() - rulesBefore);
+				++files;
 			}
 		}
 		logger::info("I4 Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), files);
+	}
+
+	bool Icons::LoadFile(const std::filesystem::path &a_path)
+	{
+		std::ifstream stream{a_path};
+		if (!stream)
+		{
+			return false;
+		}
+		std::string text{std::istreambuf_iterator<char>{stream}, {}};
+		if (text.starts_with("\xEF\xBB\xBF"))
+		{
+			text.erase(0, 3);
+		}
+
+		const auto name = SKSE::stl::utf16_to_utf8(a_path.native()).value_or(std::string{});
+		RuleFile file;
+		bool broken = static_cast<bool>(glz::read<kReadOptions>(file, text));
+		if (broken && file.rules.empty())
+		{
+			logger::warn("I4 Icons: could not read {}", name);
+			return false;
+		}
+		const auto rulesBefore = _rules.size();
+		for (const auto &json : file.rules)
+		{
+			glz::generic_sorted::object_t rule;
+			if (glz::read<kReadOptions>(rule, json.str))
+			{
+				broken = true;
+			}
+			else if (auto parsed = ParseRule(rule))
+			{
+				_rules.push_back(std::move(*parsed));
+			}
+		}
+		if (broken)
+		{
+			logger::warn("I4 Icons: {} has errors, {} rule(s) could be read", name, _rules.size() - rulesBefore);
+		}
+		return true;
 	}
 
 	Core::ItemType Icons::ChangeType(Values &a_itemData, const Core::ItemType &a_type) const

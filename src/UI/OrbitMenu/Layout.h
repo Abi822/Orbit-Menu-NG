@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Config/Settings.h"
 #include "Core/OrbitMath.h"
 #include <algorithm>
 
@@ -33,17 +34,18 @@ namespace Orbit::UI::OrbitMenu
 			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
-		static Layout Compute(ImVec2 a_display, ImVec2 a_offset, float a_userScale, float a_animationScale, float a_ringRadius, float a_slotRadius, float a_itemDescriptionBackgroundRadius, int a_slots)
+		static Layout Make(const Config::Settings &a_settings, ImVec2 a_display, float a_animationScale)
 		{
 			Layout layout;
 			const float screenScale = ScreenScale(a_display);
-			layout.center = a_display * 0.5f + a_offset * screenScale;
-			layout.scale = screenScale * a_userScale * a_animationScale;
-			layout.ringRadius = a_ringRadius * layout.scale;
-			layout.slotRadius = a_slotRadius * layout.scale;
-			layout.itemDescriptionBackgroundRadius = a_itemDescriptionBackgroundRadius * layout.scale;
-			layout.slots = a_slots;
-			layout.itemDescriptionSides = (kItemDescriptionSides + a_slots - 1) / a_slots * a_slots;
+			const ImVec2 offset{static_cast<float>(a_settings.positionX), static_cast<float>(a_settings.positionY)};
+			layout.center = a_display * 0.5f + offset * screenScale;
+			layout.scale = screenScale * a_settings.orbitMenuScale * a_animationScale;
+			layout.ringRadius = static_cast<float>(a_settings.slotDistance) * layout.scale;
+			layout.slotRadius = static_cast<float>(a_settings.slotSize) * 0.5f * layout.scale;
+			layout.itemDescriptionBackgroundRadius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f * layout.scale;
+			layout.slots = a_settings.SlotCount();
+			layout.itemDescriptionSides = (kItemDescriptionSides + layout.slots - 1) / layout.slots * layout.slots;
 			return layout;
 		}
 

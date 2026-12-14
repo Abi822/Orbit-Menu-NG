@@ -107,22 +107,26 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		const int target = _snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : -1);
-		const float moveAmount = a_speed > 0.0f ? 1.0f - std::exp(-_frameSeconds * kHoverSpeed * a_speed) : 1.0f;
-		for (std::size_t i = 0; i < _motion.hover.size(); ++i)
-		{
-			const float targetHover = static_cast<int>(i) == target ? 1.0f : 0.0f;
-			_motion.hover[i] += (targetHover - _motion.hover[i]) * moveAmount;
-		}
-		if (target >= 0)
-		{
-			const float targetAngle = Core::SlotCenterAngle(target, a_slots);
-			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;
-			_motion.pointerValid = true;
-		}
+		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : -1), a_slots, a_speed);
 		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : -1;
 		_motion.flash = _motion.flashSlot >= 0 ? 1.0f - closeProgress : 0.0f;
 		return true;
+	}
+
+	void Animation::MoveHover(int a_slot, int a_slots, float a_speed)
+	{
+		const float moveAmount = a_speed > 0.0f ? 1.0f - std::exp(-_frameSeconds * kHoverSpeed * a_speed) : 1.0f;
+		for (std::size_t i = 0; i < _motion.hover.size(); ++i)
+		{
+			const float targetHover = static_cast<int>(i) == a_slot ? 1.0f : 0.0f;
+			_motion.hover[i] += (targetHover - _motion.hover[i]) * moveAmount;
+		}
+		if (a_slot >= 0)
+		{
+			const float targetAngle = Core::SlotCenterAngle(a_slot, a_slots);
+			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;
+			_motion.pointerValid = true;
+		}
 	}
 
 	float Animation::Progress(Clock::time_point a_since, float a_seconds, float a_speed) const

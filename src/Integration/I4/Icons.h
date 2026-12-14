@@ -23,6 +23,7 @@ namespace Orbit::Integration::I4
 
 	private:
 		Icons() = default;
+		bool LoadFile(const std::filesystem::path &a_path);
 		std::vector<Rule> _rules;
 	};
 }

@@ -4,6 +4,25 @@ namespace Orbit::UI::OrbitMenu
 {
 	constexpr int kPageIndicatorSegments = 24;
 
+	std::vector<ImVec2> Painter::PageIndicatorSpots(ImVec2 a_across, ImVec2 a_down, float a_distance) const
+	{
+		const auto &settings = _scene.settings;
+		const int count = settings.numberOfPages;
+		const int columns = std::min(settings.pageIndicatorColumns, count);
+		const int rows = (count + columns - 1) / columns;
+		const ImVec2 middle = _layout.center + ImVec2{Px(static_cast<float>(settings.pageIndicatorX)), Px(static_cast<float>(settings.pageIndicatorY))};
+		std::vector<ImVec2> spots;
+		for (int page = 0; page < count; ++page)
+		{
+			const int row = page / columns;
+			const int inRow = row == rows - 1 ? count - row * columns : columns;
+			const float x = (static_cast<float>(page % columns) - static_cast<float>(inRow - 1) * 0.5f) * a_distance;
+			const float y = (static_cast<float>(row) - static_cast<float>(rows - 1) * 0.5f) * a_distance;
+			spots.push_back(middle + a_across * x + a_down * y);
+		}
+		return spots;
+	}
+
 	void Painter::DrawPageIndicator() const
 	{
 		const auto &settings = _scene.settings;
@@ -11,26 +30,12 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		const int count = settings.numberOfPages;
-		const int current = _scene.content.Page();
-		const int columns = std::min(settings.pageIndicatorColumns, count);
-		const int rows = (count + columns - 1) / columns;
 		const float size = Px(static_cast<float>(settings.pageIndicatorSize));
-		const float step = size + Px(static_cast<float>(settings.pageIndicatorSpacing));
-		const ImVec2 middle = _layout.center + ImVec2{Px(static_cast<float>(settings.pageIndicatorX)), Px(static_cast<float>(settings.pageIndicatorY))};
 		const float rotation = static_cast<float>(settings.pageIndicatorRotation) * Core::kPi / 180.0f;
 		const ImVec2 across = Core::DirectionFromAngle(rotation + Core::kPi * 0.5f);
 		const ImVec2 down = Core::DirectionFromAngle(rotation + Core::kPi);
-
-		std::array<ImVec2, static_cast<std::size_t>(Config::Settings::kMaxNumberOfPages)> spots{};
-		for (int page = 0; page < count; ++page)
-		{
-			const int row = page / columns;
-			const int inRow = row == rows - 1 ? count - row * columns : columns;
-			const float x = (static_cast<float>(page % columns) - static_cast<float>(inRow - 1) * 0.5f) * step;
-			const float y = (static_cast<float>(row) - static_cast<float>(rows - 1) * 0.5f) * step;
-			spots[static_cast<std::size_t>(page)] = middle + across * x + down * y;
-		}
+		const auto spots = PageIndicatorSpots(across, down, size + Px(static_cast<float>(settings.pageIndicatorSpacing)));
+		const auto current = static_cast<std::size_t>(_scene.content.Page());
 
 		const auto active = _scene.skin.Find(Skins::Part::kPageIndicatorActive);
 		const auto inactive = _scene.skin.Find(Skins::Part::kPageIndicatorInactive);
@@ -39,29 +44,23 @@ namespace Orbit::UI::OrbitMenu
 			const ImVec2 up = down * (-size * 0.5f);
 			const ImVec2 right = across * (size * 0.5f);
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			for (int page = 0; page < count; ++page)
+			for (std::size_t page = 0; page < spots.size(); ++page)
 			{
 				if (const auto &image = page == current ? active : inactive)
 				{
-					RotatedImage(*image, spots[static_cast<std::size_t>(page)], up, right, Graphics::PremultipliedColor(_alpha));
+					RotatedImage(*image, spots[page], up, right, Graphics::PremultipliedColor(_alpha));
 				}
 			}
 		}
-		for (int page = 0; page < count; ++page)
+		for (std::size_t page = 0; page < spots.size(); ++page)
 		{
-			const bool isCurrent = page == current;
-			if (isCurrent ? active : inactive)
+			if (page == current && !active)
 			{
-				continue;
+				_drawList.AddCircleFilled(spots[page], size * 0.5f, Color(_colors.pageIndicatorActive, _alpha), kPageIndicatorSegments);
 			}
-			const ImVec2 at = spots[static_cast<std::size_t>(page)];
-			if (isCurrent)
+			else if (page != current && !inactive)
 			{
-				_drawList.AddCircleFilled(at, size * 0.5f, Color(_colors.pageIndicatorActive, _alpha), kPageIndicatorSegments);
-			}
-			else
-			{
-				_drawList.AddCircle(at, size * 0.5f - Px(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, std::max(1.0f, Px(1.5f)));
+				_drawList.AddCircle(spots[page], size * 0.5f - Px(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, std::max(1.0f, Px(1.5f)));
 			}
 		}
 	}

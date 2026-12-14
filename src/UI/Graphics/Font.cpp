@@ -9,18 +9,22 @@ namespace Orbit::UI::Graphics
 	static std::filesystem::path FontFile(std::string_view a_fontPath)
 	{
 		const std::filesystem::path path{std::u8string{a_fontPath.begin(), a_fontPath.end()}};
-		std::filesystem::path font;
 		if (path.has_root_name() || path.relative_path().empty())
 		{
-			return font;
+			return {};
 		}
+		std::filesystem::path font;
 		std::error_code error;
 		for (std::filesystem::directory_iterator it{std::filesystem::path{"Data"} / path.relative_path(), error}, end; !error && it != end; it.increment(error))
 		{
 			std::error_code fileError;
 			const auto extension = it->path().extension();
-			if (it->is_regular_file(fileError) && (_wcsicmp(extension.c_str(), L".ttf") == 0 || _wcsicmp(extension.c_str(), L".otf") == 0) &&
-				(font.empty() || _wcsicmp(it->path().filename().c_str(), font.filename().c_str()) < 0))
+			const bool isFont = _wcsicmp(extension.c_str(), L".ttf") == 0 || _wcsicmp(extension.c_str(), L".otf") == 0;
+			if (!isFont || !it->is_regular_file(fileError))
+			{
+				continue;
+			}
+			if (font.empty() || _wcsicmp(it->path().filename().c_str(), font.filename().c_str()) < 0)
 			{
 				font = it->path();
 			}
@@ -28,14 +32,13 @@ namespace Orbit::UI::Graphics
 		return font;
 	}
 
-	static ImFont *AddFont(ImFontAtlas &a_atlas, const std::filesystem::path &a_path)
+	static ImFont *AddFontFile(ImFontAtlas &a_atlas, const std::filesystem::path &a_file)
 	{
-		std::error_code error;
-		if (!std::filesystem::is_regular_file(a_path, error))
+		if (a_file.empty())
 		{
 			return nullptr;
 		}
-		const auto name = SKSE::stl::utf16_to_utf8(a_path.native()).value_or(std::string{});
+		const auto name = SKSE::stl::utf16_to_utf8(a_file.native()).value_or(std::string{});
 		if (ImFont *font = a_atlas.AddFontFromFileTTF(name.c_str(), kFontSize))
 		{
 			logger::info("Font: Orbit Menu font: {}", name);
@@ -47,12 +50,9 @@ namespace Orbit::UI::Graphics
 
 	ImFont *LoadFont(ImFontAtlas &a_atlas, std::string_view a_fontPath)
 	{
-		if (const auto file = FontFile(a_fontPath); !file.empty())
+		if (ImFont *font = AddFontFile(a_atlas, FontFile(a_fontPath)))
 		{
-			if (ImFont *font = AddFont(a_atlas, file))
-			{
-				return font;
-			}
+			return font;
 		}
 
 		ImFontConfig config;

@@ -124,10 +124,45 @@ namespace Orbit::Items
 		return Translation::Translate("Novice");
 	}
 
+	static std::string DamageOrArmor(RE::PlayerCharacter &a_player, RE::TESForm &a_form, ItemKind a_kind, RE::InventoryEntryData &a_entry)
+	{
+		switch (a_kind)
+		{
+		case ItemKind::kWeapon:
+			return Translation::Translate("Deals {} Damage", Rounded(a_player.GetDamage(&a_entry)));
+		case ItemKind::kAmmo:
+			return Translation::Translate("Deals {} Damage", Decimal(a_form.As<RE::TESAmmo>()->GetRuntimeData().data.damage));
+		case ItemKind::kShield:
+		case ItemKind::kArmor:
+		{
+			const auto armor = std::lround(a_player.GetArmorValue(&a_entry));
+			return armor > 0 ? Translation::Translate("Gives {} Armor", armor) : std::string{};
+		}
+		default:
+			return {};
+		}
+	}
+
+	static std::string ItemText(RE::TESForm &a_form, RE::InventoryEntryData &a_entry)
+	{
+		if (auto *ingredient = a_form.As<RE::IngredientItem>())
+		{
+			return KnownEffects(*ingredient);
+		}
+		if (auto *magic = a_form.As<RE::MagicItem>())
+		{
+			return MagicDescription(magic);
+		}
+		if (auto *enchantment = a_entry.GetEnchantment())
+		{
+			return MagicDescription(enchantment);
+		}
+		return FormDescription(a_form);
+	}
+
 	Core::ItemDescription DescribeItem(RE::PlayerCharacter &a_player, RE::TESForm &a_form, std::string_view a_title, ItemKind a_kind, RE::ExtraDataList *a_extraList)
 	{
 		Core::ItemDescription item{Upper(a_title)};
-
 		if (a_kind == ItemKind::kSpell || a_kind == ItemKind::kPower)
 		{
 			auto *spell = a_form.As<RE::MagicItem>();
@@ -153,47 +188,11 @@ namespace Orbit::Items
 		}
 		RE::InventoryEntryData entry{object, 1};
 		entry.AddExtraList(a_extraList);
-
-		std::string line;
-		switch (a_kind)
+		const auto damageOrArmor = DamageOrArmor(a_player, a_form, a_kind, entry);
+		item.text = ItemText(a_form, entry);
+		if (!damageOrArmor.empty())
 		{
-		case ItemKind::kWeapon:
-			line = Translation::Translate("Deals {} Damage", Rounded(a_player.GetDamage(&entry)));
-			break;
-		case ItemKind::kAmmo:
-			line = Translation::Translate("Deals {} Damage", Decimal(a_form.As<RE::TESAmmo>()->GetRuntimeData().data.damage));
-			break;
-		case ItemKind::kShield:
-		case ItemKind::kArmor:
-			if (const auto armor = std::lround(a_player.GetArmorValue(&entry)); armor > 0)
-			{
-				line = Translation::Translate("Gives {} Armor", armor);
-			}
-			break;
-		default:
-			break;
-		}
-
-		if (auto *ingredient = a_form.As<RE::IngredientItem>())
-		{
-			item.text = KnownEffects(*ingredient);
-		}
-		else if (auto *magic = a_form.As<RE::MagicItem>())
-		{
-			item.text = MagicDescription(magic);
-		}
-		else if (auto *enchantment = entry.GetEnchantment())
-		{
-			item.text = MagicDescription(enchantment);
-		}
-		else
-		{
-			item.text = FormDescription(a_form);
-		}
-
-		if (!line.empty())
-		{
-			item.text = item.text.empty() ? line : line + '\n' + item.text;
+			item.text = item.text.empty() ? damageOrArmor : damageOrArmor + '\n' + item.text;
 		}
 		return item;
 	}
