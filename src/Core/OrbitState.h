@@ -18,6 +18,7 @@ namespace Orbit::Core
 	{
 	public:
 		void Open(int a_slots);
+		void ChangeSlots(int a_slots);
 		void AddPointerDelta(ImVec2 a_delta, const PointerLimits &a_limits);
 		void SetPointer(ImVec2 a_position, const PointerLimits &a_limits);
 		void Select(int a_slot);

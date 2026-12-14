@@ -12,6 +12,16 @@ namespace Orbit::Core
 		++_openCount;
 	}
 
+	void OrbitState::ChangeSlots(int a_slots)
+	{
+		_slots = a_slots;
+		_pointer = {};
+		if (_hovered >= _slots)
+		{
+			_hovered = -1;
+		}
+	}
+
 	void OrbitState::AddPointerDelta(ImVec2 a_delta, const PointerLimits &a_limits)
 	{
 		if (!_open)

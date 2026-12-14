@@ -47,6 +47,8 @@ namespace Orbit::Config::SettingsMenu
 			Check("Enable More Slots##orbit", _settings.enableMoreSlots);
 			if (_settings.enableMoreSlots)
 			{
+				KeyRow("Add Slot:", Input::kBindingAddSlot);
+				KeyRow("Remove Slot:", Input::kBindingRemoveSlot);
 				Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 			}
 			TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
@@ -262,11 +264,11 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Controls Hint"));
-			Check("Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
 			Text("%s", Translation::Translate("Controls Hint Position"));
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Color("Background Colour##orbit_controls_hint_background_colour", _settings.controlsHintBackgroundColor);
+			Check("Use Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
 
 			NewLine();
 			SeparatorText(Translation::Translate("Text"));

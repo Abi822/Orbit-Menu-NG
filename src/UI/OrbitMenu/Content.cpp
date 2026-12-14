@@ -242,6 +242,8 @@ namespace Orbit::UI::OrbitMenu
 		const auto left = _gamepad ? a_settings.gamepadLeftHandKey : a_settings.leftHandKey;
 		const auto right = _gamepad ? a_settings.gamepadRightHandKey : a_settings.rightHandKey;
 		const auto swap = _gamepad ? a_settings.gamepadSwapHandsKey : a_settings.swapHandsKey;
+		const auto addSlot = _gamepad ? a_settings.gamepadAddSlotKey : a_settings.addSlotKey;
+		const auto removeSlot = _gamepad ? a_settings.gamepadRemoveSlotKey : a_settings.removeSlotKey;
 		const auto previousPage = _gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;
 		const auto nextPage = _gamepad ? a_settings.gamepadNextPageKey : a_settings.nextPageKey;
 
@@ -252,13 +254,18 @@ namespace Orbit::UI::OrbitMenu
 		{
 			AddHintAction(a_text, {swap}, Measure(a_text, Translation::Translate("Swap hands")));
 		}
+		if (a_settings.enableMoreSlots)
+		{
+			AddHintAction(a_text, {addSlot}, Measure(a_text, Translation::Translate("Add Slot")), true);
+			AddHintAction(a_text, {removeSlot}, Measure(a_text, Translation::Translate("Remove Slot")), true);
+		}
 		if (a_settings.enablePages)
 		{
-			AddHintAction(a_text, {previousPage, nextPage}, PageLabel(a_text, a_settings));
+			AddHintAction(a_text, {previousPage, nextPage}, PageLabel(a_text, a_settings), true);
 		}
 	}
 
-	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label)
+	void Content::AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label, bool a_secondLine)
 	{
 		HintAction action;
 		for (const auto key : a_keys)
@@ -271,6 +278,7 @@ namespace Orbit::UI::OrbitMenu
 		if (!action.keys.empty())
 		{
 			action.label = std::move(a_label);
+			action.secondLine = a_secondLine;
 			_controlsHint.push_back(std::move(action));
 		}
 	}

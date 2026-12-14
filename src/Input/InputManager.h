@@ -77,10 +77,12 @@ namespace Orbit::Input
 			std::optional<SlotAction> slotAction;
 			bool swapHands = false;
 			int pageStep = 0;
+			bool saveSettings = false;
 		};
 
 		InputManager() = default;
 		const Config::Settings &CurrentSettingsLocked();
+		void ChangeSlotsLocked(int a_step);
 		bool RunSlotAction(const SlotAction &a_action) const;
 		void HandleButton(RE::ButtonEvent &a_button, const Config::Settings &a_settings, Result &a_result);
 		bool HandleActivationCombo(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
@@ -113,6 +115,7 @@ namespace Orbit::Input
 		bool _choseSlotOnClose = false;
 		bool _openedWithGamepad = false;
 		bool _activationHeld = false;
+		bool _slotsChanged = false;
 		std::atomic<bool> _orbitMenuOpen{false};
 		std::atomic<bool> _assignMode{false};
 	};

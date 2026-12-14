@@ -39,6 +39,10 @@ namespace Orbit::Config
 		a_visit(kControls, "iGamepadSwapHandsKey", a_settings.gamepadSwapHandsKey);
 		a_visit(kAssignment, "bEnableMoreSlots", a_settings.enableMoreSlots);
 		a_visit(kAssignment, "iNumberOfSlots", a_settings.numberOfSlots);
+		a_visit(kAssignment, "iAddSlotKey", a_settings.addSlotKey);
+		a_visit(kAssignment, "iRemoveSlotKey", a_settings.removeSlotKey);
+		a_visit(kAssignment, "iGamepadAddSlotKey", a_settings.gamepadAddSlotKey);
+		a_visit(kAssignment, "iGamepadRemoveSlotKey", a_settings.gamepadRemoveSlotKey);
 		for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
 		{
 			a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);

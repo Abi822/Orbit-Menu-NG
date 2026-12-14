@@ -3,6 +3,7 @@
 namespace Orbit::UI::OrbitMenu
 {
 	constexpr float kBarBottomGap = 0.25f;
+	constexpr float kGapBetweenBars = 0.15f;
 	constexpr float kBarCornerCut = 0.293f;
 	constexpr float kBarInnerLineInset = 4.0f;
 
@@ -15,11 +16,38 @@ namespace Orbit::UI::OrbitMenu
 				ImVec2{a_topLeft.x, a_bottomRight.y - cut}, ImVec2{a_topLeft.x, a_topLeft.y + cut}};
 	}
 
-	ImVec2 Painter::HintBarTopLeft(ImVec2 a_size) const
+	std::vector<Painter::HintBar> Painter::HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const
 	{
+		const float menuWidth = (_layout.ringRadius + _layout.slotRadius) * 2.0f;
+		const auto &actions = _scene.content.ControlsHint();
+		float oneLineWidth = a_padding * 2.0f - a_gap;
+		for (const float width : a_actionWidths)
+		{
+			oneLineWidth += a_gap + width;
+		}
+
+		std::vector<HintBar> bars;
+		for (std::size_t i = 0; i < a_actionWidths.size(); ++i)
+		{
+			if (bars.empty() || (bars.size() == 1 && actions[i].secondLine && oneLineWidth > menuWidth))
+			{
+				bars.push_back({i, i, {}, {a_padding * 2.0f - a_gap, a_height}});
+			}
+			bars.back().end = i + 1;
+			bars.back().size.x += a_gap + a_actionWidths[i];
+		}
+
 		const auto &settings = _scene.settings;
-		const ImVec2 topCenter = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};
-		return {topCenter.x - a_size.x * 0.5f, std::min(topCenter.y, _display.y - a_size.y * (1.0f + kBarBottomGap))};
+		const float nextBar = a_height * (1.0f + kGapBetweenBars);
+		const float bottom = nextBar * static_cast<float>(bars.size() - 1) + a_height * (1.0f + kBarBottomGap);
+		ImVec2 at = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};
+		at.y = std::min(at.y, _display.y - bottom);
+		for (auto &bar : bars)
+		{
+			bar.topLeft = {at.x - bar.size.x * 0.5f, at.y};
+			at.y += nextBar;
+		}
+		return bars;
 	}
 
 	void Painter::DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const

@@ -27,28 +27,32 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const auto &actions = _scene.content.ControlsHint();
 		const float textSize = TextPx(_scene.settings.controlsHintTextSize);
-		ImVec2 barSize{textSize * (kBarPadding * 2.0f - kGapBetweenActions), textSize * Layout::kControlsHintHeight};
+		std::vector<float> actionWidths;
 		for (const auto &action : actions)
 		{
+			float width = textSize * kLabelGap + action.label.Width(textSize);
 			for (const auto &key : action.keys)
 			{
-				barSize.x += ControlsHintTextKeyWidth(key, textSize) + textSize * kKeyGap;
+				width += ControlsHintTextKeyWidth(key, textSize) + textSize * kKeyGap;
 			}
-			barSize.x += action.label.Width(textSize) + textSize * (kLabelGap + kGapBetweenActions);
+			actionWidths.push_back(width);
 		}
-		const ImVec2 barTopLeft = HintBarTopLeft(barSize);
-		DrawHintBar(barTopLeft, barSize);
-		ImVec2 at = barTopLeft + ImVec2{textSize * kBarPadding, barSize.y * 0.5f};
-		for (const auto &action : actions)
+
+		for (const auto &bar : HintBars(actionWidths, textSize * kGapBetweenActions, textSize * kBarPadding, textSize * Layout::kControlsHintHeight))
 		{
-			for (const auto &key : action.keys)
+			DrawHintBar(bar.topLeft, bar.size);
+			ImVec2 at = bar.topLeft + ImVec2{textSize * kBarPadding, bar.size.y * 0.5f};
+			for (std::size_t i = bar.first; i < bar.end; ++i)
 			{
-				DrawControlsHintTextKey(key, at, textSize);
-				at.x += ControlsHintTextKeyWidth(key, textSize) + textSize * kKeyGap;
+				for (const auto &key : actions[i].keys)
+				{
+					DrawControlsHintTextKey(key, at, textSize);
+					at.x += ControlsHintTextKeyWidth(key, textSize) + textSize * kKeyGap;
+				}
+				at.x += textSize * kLabelGap;
+				TextAt(textSize, {at.x, at.y - textSize * 0.5f}, _colors.controlsHint, actions[i].label.text);
+				at.x += actions[i].label.Width(textSize) + textSize * kGapBetweenActions;
 			}
-			at.x += textSize * kLabelGap;
-			TextAt(textSize, {at.x, at.y - textSize * 0.5f}, _colors.controlsHint, action.label.text);
-			at.x += action.label.Width(textSize) + textSize * kGapBetweenActions;
 		}
 	}
 }

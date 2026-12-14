@@ -34,6 +34,10 @@ namespace Orbit::Config
 		std::uint32_t gamepadSwapHandsKey{};
 		bool enableMoreSlots{};
 		std::int32_t numberOfSlots{};
+		std::uint32_t addSlotKey{};
+		std::uint32_t removeSlotKey{};
+		std::uint32_t gamepadAddSlotKey{};
+		std::uint32_t gamepadRemoveSlotKey{};
 		std::array<std::uint32_t, Core::kSlotKeyCount> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};

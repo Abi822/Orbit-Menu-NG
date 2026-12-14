@@ -39,6 +39,14 @@ namespace Orbit::UI::OrbitMenu
 			float alpha;
 		};
 
+		struct HintBar
+		{
+			std::size_t first;
+			std::size_t end;
+			ImVec2 topLeft;
+			ImVec2 size;
+		};
+
 		static constexpr std::size_t kEdgeSegments = 8;
 		static constexpr float kSlotInnerRingInset = 6.0f;
 		static constexpr float kHidden = 0.01f;
@@ -79,7 +87,7 @@ namespace Orbit::UI::OrbitMenu
 		float ControlsHintIconKeyWidth(const HintKey &a_key, float a_textSize) const;
 		void DrawControlsHintIconKey(const HintKey &a_key, ImVec2 a_leftCenter, float a_textSize) const;
 		void DrawControlsHintIcon() const;
-		ImVec2 HintBarTopLeft(ImVec2 a_size) const;
+		std::vector<HintBar> HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const;
 		void DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const;
 		void DrawControlsHint() const;
 		void DrawPageIndicator() const;

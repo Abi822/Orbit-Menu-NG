@@ -30,6 +30,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		std::vector<HintKey> keys;
 		TextLine label;
+		bool secondLine = false;
 	};
 
 	struct SlotText
@@ -68,7 +69,7 @@ namespace Orbit::UI::OrbitMenu
 		void LayoutSlotText(std::size_t a_slot, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label);
+		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label, bool a_secondLine = false);
 		TextLine PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const;
 		const ImFont *_font = nullptr;
 		bool _gamepad = false;

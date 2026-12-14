@@ -25,6 +25,10 @@ namespace Orbit::Config
 		checkKey(gamepadRightHandKey, a_valueDefault.gamepadRightHandKey, true);
 		checkKey(gamepadSwapHandsKey, a_valueDefault.gamepadSwapHandsKey, true);
 		numberOfSlots = std::clamp(numberOfSlots, kMinNumberOfSlots, kMaxNumberOfSlots);
+		checkKey(addSlotKey, a_valueDefault.addSlotKey, false);
+		checkKey(removeSlotKey, a_valueDefault.removeSlotKey, false);
+		checkKey(gamepadAddSlotKey, a_valueDefault.gamepadAddSlotKey, true);
+		checkKey(gamepadRemoveSlotKey, a_valueDefault.gamepadRemoveSlotKey, true);
 		for (std::size_t i = 0; i < slotKeys.size(); ++i)
 		{
 			checkKey(slotKeys[i], a_valueDefault.slotKeys[i], false);
