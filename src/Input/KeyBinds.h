@@ -5,8 +5,8 @@ namespace Orbit::Input
 	namespace InputMap = SKSE::InputMap;
 	inline constexpr std::uint32_t kKeyBindNone = 0;
 	inline constexpr std::uint32_t kMouseLeft = InputMap::kMacro_MouseButtonOffset;
-	inline constexpr std::uint32_t kMouseWheelUp = InputMap::kMacro_MouseWheelOffset;
-	inline constexpr std::uint32_t kMouseWheelDown = kMouseWheelUp + 1;
+	inline constexpr std::uint32_t kMouseScrollUp = InputMap::kMacro_MouseWheelOffset;
+	inline constexpr std::uint32_t kMouseScrollDown = kMouseScrollUp + 1;
 	inline constexpr int kBindingActivation = -1;
 	inline constexpr int kBindingLeftHand = -2;
 	inline constexpr int kBindingRightHand = -3;
@@ -24,7 +24,7 @@ namespace Orbit::Input
 
 	constexpr bool IsMouseBind(std::uint32_t a_keybind)
 	{
-		return a_keybind >= kMouseLeft && a_keybind <= kMouseWheelDown;
+		return a_keybind >= kMouseLeft && a_keybind <= kMouseScrollDown;
 	}
 
 	constexpr bool IsGamepadBind(std::uint32_t a_keybind)

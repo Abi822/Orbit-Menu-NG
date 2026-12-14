@@ -7,8 +7,8 @@ namespace Orbit::Integration::ImGuiIcons
 {
 	constexpr std::string_view kXboxButton = "360_";
 	constexpr std::string_view kPlayStationButton = "PS3_";
-	constexpr std::string_view kGameMouseWheel = "MouseWheel";
-	constexpr std::string_view kIconMouseWheel = "Wheel";
+	constexpr std::string_view kGameMouseScroll = "MouseWheel";
+	constexpr std::string_view kIconMouseScroll = "Wheel";
 
 	static std::filesystem::path IconFolder(const std::string &a_path)
 	{
@@ -28,9 +28,9 @@ namespace Orbit::Integration::ImGuiIcons
 		{
 			name.replace(0, kXboxButton.size(), kPlayStationButton);
 		}
-		else if (name.starts_with(kGameMouseWheel))
+		else if (name.starts_with(kGameMouseScroll))
 		{
-			name.replace(0, kGameMouseWheel.size(), kIconMouseWheel);
+			name.replace(0, kGameMouseScroll.size(), kIconMouseScroll);
 		}
 		return SKSE::stl::utf8_to_utf16(name).value_or(std::wstring{}) + L".png";
 	}
