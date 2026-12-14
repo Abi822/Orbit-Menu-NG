@@ -94,8 +94,6 @@ namespace Orbit::Config
 		a_visit(kDisplay, "sItemDescriptionInnerBorderColor", Color{a_settings.itemDescriptionInnerBorderColor});
 		a_visit(kDisplay, "bShowControlsHintInnerBorder", a_settings.showControlsHintInnerBorder);
 		a_visit(kDisplay, "sControlsHintInnerBorderColor", Color{a_settings.controlsHintInnerBorderColor});
-		a_visit(kDisplay, "bShowControlsHintButtonColor", a_settings.showControlsHintButtonColor);
-		a_visit(kDisplay, "sControlsHintButtonColor", Color{a_settings.controlsHintButtonColor});
 		a_visit(kDisplay, "bShowSlotBackground", a_settings.showSlotBackground);
 		a_visit(kDisplay, "sSlotColor", Color{a_settings.slotColor});
 		a_visit(kDisplay, "iSlotSize", a_settings.slotSize);
@@ -158,7 +156,12 @@ namespace Orbit::Config
 		a_visit(kDisplay, "bShowControlsHint", a_settings.showControlsHint);
 		a_visit(kDisplay, "sControlsHintColor", Color{a_settings.controlsHintColor});
 		a_visit(kDisplay, "sControlsHintBackgroundColor", Color{a_settings.controlsHintBackgroundColor});
+		a_visit(kDisplay, "bShowControlsHintButtonColor", a_settings.showControlsHintButtonColor);
+		a_visit(kDisplay, "sControlsHintButtonColor", Color{a_settings.controlsHintButtonColor});
 		a_visit(kDisplay, "bControlsHintRoundedBorder", a_settings.controlsHintRoundedBorder);
+		a_visit(kDisplay, "sControlsHintRoundedBorderColor", Color{a_settings.controlsHintRoundedBorderColor});
+		a_visit(kDisplay, "bShowControlsHintRoundedInnerBorder", a_settings.showControlsHintRoundedInnerBorder);
+		a_visit(kDisplay, "sControlsHintRoundedInnerBorderColor", Color{a_settings.controlsHintRoundedInnerBorderColor});
 		a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
 		a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
 		a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
@@ -225,7 +228,7 @@ namespace Orbit::Config
 			const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
 			if (digits.empty() || digits.size() > 8 || error != std::errc{} || end != digits.data() + digits.size())
 			{
-				logger::warn("Orbit Menu Ini: {} = {} is not a colour!", a_key, text);
+				logger::warn("Orbit Menu Ini: {} = {} is not a color!", a_key, text);
 				return;
 			}
 			a_color.value = digits.size() == 8 ? value : value | 0xFF000000;

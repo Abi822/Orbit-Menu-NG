@@ -116,8 +116,6 @@ namespace Orbit::Config
 		itemDescriptionInnerBorderColor = a_from.itemDescriptionInnerBorderColor;
 		showControlsHintInnerBorder = a_from.showControlsHintInnerBorder;
 		controlsHintInnerBorderColor = a_from.controlsHintInnerBorderColor;
-		showControlsHintButtonColor = a_from.showControlsHintButtonColor;
-		controlsHintButtonColor = a_from.controlsHintButtonColor;
 		showSlotBackground = a_from.showSlotBackground;
 		slotColor = a_from.slotColor;
 		slotSize = a_from.slotSize;
@@ -180,7 +178,12 @@ namespace Orbit::Config
 		showControlsHint = a_from.showControlsHint;
 		controlsHintColor = a_from.controlsHintColor;
 		controlsHintBackgroundColor = a_from.controlsHintBackgroundColor;
+		showControlsHintButtonColor = a_from.showControlsHintButtonColor;
+		controlsHintButtonColor = a_from.controlsHintButtonColor;
 		controlsHintRoundedBorder = a_from.controlsHintRoundedBorder;
+		controlsHintRoundedBorderColor = a_from.controlsHintRoundedBorderColor;
+		showControlsHintRoundedInnerBorder = a_from.showControlsHintRoundedInnerBorder;
+		controlsHintRoundedInnerBorderColor = a_from.controlsHintRoundedInnerBorderColor;
 		controlsHintTextSize = a_from.controlsHintTextSize;
 		controlsHintX = a_from.controlsHintX;
 		controlsHintY = a_from.controlsHintY;

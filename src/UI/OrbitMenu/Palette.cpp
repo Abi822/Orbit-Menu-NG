@@ -31,10 +31,10 @@ namespace Orbit::UI::OrbitMenu
 		colors.slotFill = FromArgb(a_settings.slotColor, 0.92f);
 		colors.slotKeyBackground = FromArgb(a_settings.slotKeyBackgroundColor, 0.95f);
 		colors.background = FromArgb(a_settings.backgroundColor, 1.0f);
+		const auto shown = [](bool a_show, std::uint32_t a_argb)
+		{ return FromArgb(a_argb, a_show ? 1.0f : 0.0f); };
 		if (a_settings.advancedHighlightColors)
 		{
-			const auto shown = [](bool a_show, std::uint32_t a_argb)
-			{ return FromArgb(a_argb, a_show ? 1.0f : 0.0f); };
 			colors.slotBorder = shown(a_settings.showSlotBorder, a_settings.slotBorderColor);
 			colors.slotInnerRing = shown(a_settings.showSlotInnerRing, a_settings.slotInnerRingColor);
 			colors.slotKeyBorder = shown(a_settings.showSlotKeyBorder, a_settings.slotKeyBorderColor);
@@ -42,11 +42,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionBorder = shown(a_settings.showItemDescriptionBorder, a_settings.itemDescriptionBorderColor);
 			colors.itemDescriptionInnerBorder = shown(a_settings.showItemDescriptionInnerBorder, a_settings.itemDescriptionInnerBorderColor);
 			colors.controlsHintInnerBorder = shown(a_settings.showControlsHintInnerBorder, a_settings.controlsHintInnerBorderColor);
-			colors.controlsHintButton = shown(a_settings.showControlsHintButtonColor, a_settings.controlsHintButtonColor);
-			if (a_settings.showControlsHintButtonColor)
-			{
-				colors.controlsHintIcon = colors.controlsHintButton;
-			}
 			colors.slotHighlightBorder = a_settings.showSlotHighlightBorder ? FromArgb(a_settings.slotHighlightBorderColor, 1.0f) : colors.slotBorder;
 			colors.slotEquippedRing = a_settings.showSlotEquippedRing ? FromArgb(a_settings.slotEquippedRingColor, 1.0f) : colors.slotInnerRing;
 		}
@@ -63,8 +58,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionBorder = Shade(tint, 0.86f, 0.55f);
 			colors.itemDescriptionInnerBorder = Shade(tint, 1.0f, 0.10f);
 			colors.controlsHintInnerBorder = Fade(colors.slotBorder, 0.18f);
-			colors.controlsHintButton = tint;
-			colors.controlsHintIcon = tint;
 		}
 		colors.slotName = FromArgb(a_settings.slotNameColor, 1.0f);
 		colors.slotNameHovered = Shade(colors.slotName, kBrighter, 1.0f);
@@ -78,6 +71,13 @@ namespace Orbit::UI::OrbitMenu
 		colors.descriptionDim = Shade(colors.description, kDimmer, 1.0f);
 		colors.controlsHint = FromArgb(a_settings.controlsHintColor, 1.0f);
 		colors.controlsHintBackground = FromArgb(a_settings.controlsHintBackgroundColor, 1.0f);
+		colors.controlsHintButton = shown(a_settings.showControlsHintButtonColor, a_settings.controlsHintButtonColor);
+		if (a_settings.showControlsHintButtonColor)
+		{
+			colors.controlsHintIcon = colors.controlsHintButton;
+		}
+		colors.controlsHintRoundedBorder = FromArgb(a_settings.controlsHintRoundedBorderColor, 1.0f);
+		colors.controlsHintRoundedInnerBorder = shown(a_settings.showControlsHintRoundedInnerBorder, a_settings.controlsHintRoundedInnerBorderColor);
 		colors.pageIndicatorActive = FromArgb(a_settings.pageIndicatorActiveColor, 1.0f);
 		colors.pageIndicatorInactive = FromArgb(a_settings.pageIndicatorInactiveColor, 1.0f);
 		return colors;

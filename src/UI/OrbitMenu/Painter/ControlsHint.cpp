@@ -59,16 +59,17 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		const ImVec2 bottomRight = a_topLeft + a_size;
+		const ImVec2 inset{Px(kBarInnerLineInset), Px(kBarInnerLineInset)};
 		const ImU32 background = Color(_colors.controlsHintBackground, _alpha);
 		if (_scene.settings.controlsHintRoundedBorder)
 		{
 			const float rounding = a_size.y * 0.5f;
 			_drawList.AddRectFilled(a_topLeft, bottomRight, background, rounding);
-			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.slotBorder, _alpha), rounding, std::max(1.0f, Px(1.5f)));
+			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintRoundedBorder, _alpha), rounding, std::max(1.0f, Px(1.5f)));
+			_drawList.AddRect(a_topLeft + inset, bottomRight - inset, Color(_colors.controlsHintRoundedInnerBorder, _alpha), rounding - inset.y, std::max(1.0f, Px(1.0f)));
 			return;
 		}
 
-		const ImVec2 inset{Px(kBarInnerLineInset), Px(kBarInnerLineInset)};
 		const auto outer = HintBarCorners(a_topLeft, bottomRight);
 		const auto inner = HintBarCorners(a_topLeft + inset, bottomRight - inset);
 		_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), background);

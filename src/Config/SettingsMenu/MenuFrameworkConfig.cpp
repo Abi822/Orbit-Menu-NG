@@ -51,7 +51,10 @@ namespace Orbit::Config::SettingsMenu
 				KeyRow("Remove Slot:", Input::kBindingRemoveSlot);
 				Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 			}
-			TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
+			else
+			{
+				TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
+			}
 			const float fontSize = GetFontSize();
 			const auto slots = Items::SlotStore::Get().Snapshot();
 			for (int i = 0; i < _settings.SlotCount(); ++i)
@@ -169,28 +172,30 @@ namespace Orbit::Config::SettingsMenu
 			Number("Curve##orbit_curve", _settings.curve, Settings::kMinCurve, Settings::kMaxCurve, 5);
 			Slider("Animation Speed##orbit", _settings.animationSpeed, Settings::kMinAnimationSpeed, Settings::kMaxAnimationSpeed, "%.2f",
 				   "0 to turn off animations.");
-			Color("Background Colour##orbit", _settings.backgroundColor);
+			Color("Background Color##orbit", _settings.backgroundColor);
 			if (_settings.advancedHighlightColors)
 			{
-				Color("Highlighted Slot Border Colour##orbit", _settings.showSlotHighlightBorder, _settings.slotHighlightBorderColor);
-				Color("Equipped Slot Ring Colour##orbit", _settings.showSlotEquippedRing, _settings.slotEquippedRingColor);
-				Color("Slot Border Colour##orbit", _settings.showSlotBorder, _settings.slotBorderColor);
-				Color("Slot Inner Ring Colour##orbit", _settings.showSlotInnerRing, _settings.slotInnerRingColor);
-				Color("Slot Key Border Colour##orbit", _settings.showSlotKeyBorder, _settings.slotKeyBorderColor);
-				Color("Item Description Highlight Colour##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
-				Color("Item Description Border Colour##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
-				Color("Item Description Inner Border Colour##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
-				Color("Controls Hint Inner Border Colour##orbit", _settings.showControlsHintInnerBorder, _settings.controlsHintInnerBorderColor);
-				Color("Controls Hint Button Colour##orbit", _settings.showControlsHintButtonColor, _settings.controlsHintButtonColor);
+				Color("Highlighted Slot Border Color##orbit", _settings.showSlotHighlightBorder, _settings.slotHighlightBorderColor);
+				Color("Equipped Slot Ring Color##orbit", _settings.showSlotEquippedRing, _settings.slotEquippedRingColor);
+				Color("Slot Border Color##orbit", _settings.showSlotBorder, _settings.slotBorderColor);
+				Color("Slot Inner Ring Color##orbit", _settings.showSlotInnerRing, _settings.slotInnerRingColor);
+				Color("Slot Key Border Color##orbit", _settings.showSlotKeyBorder, _settings.slotKeyBorderColor);
+				Color("Item Description Highlight Color##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
+				Color("Item Description Border Color##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
+				Color("Item Description Inner Border Color##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
+				if (!_settings.controlsHintRoundedBorder)
+				{
+					Color("Controls Hint Inner Border Color##orbit", _settings.showControlsHintInnerBorder, _settings.controlsHintInnerBorderColor);
+				}
 			}
 			else
 			{
-				Color("Colour##orbit", _settings.highlightColor);
+				Color("Color##orbit", _settings.highlightColor);
 			}
-			Check("Advanced Colours##orbit", _settings.advancedHighlightColors);
+			Check("Advanced Colors##orbit", _settings.advancedHighlightColors);
 			if (!_settings.advancedHighlightColors)
 			{
-				Check("Show Colour##orbit", _settings.showHighlightColor);
+				Check("Show Color##orbit", _settings.showHighlightColor);
 			}
 			Check("Show Background##orbit", _settings.showBackground);
 			Check("Show the Controls Hint##orbit", _settings.showControlsHint);
@@ -205,9 +210,9 @@ namespace Orbit::Config::SettingsMenu
 			Check("Show Slot Empty##orbit", _settings.showSlotEmpty);
 			Check("Show Slot Glow##orbit", _settings.showSlotGlow);
 			Check("Show Slot Background##orbit", _settings.showSlotBackground);
-			Color("Slot Colour##orbit", _settings.slotColor);
-			Color("Slot Key Background Colour##orbit", _settings.slotKeyBackgroundColor);
-			Color("Slot Glow Colour##orbit", _settings.slotGlowColor);
+			Color("Slot Color##orbit", _settings.slotColor);
+			Color("Slot Key Background Color##orbit", _settings.slotKeyBackgroundColor);
+			Color("Slot Glow Color##orbit", _settings.slotGlowColor);
 			Number("Slot Size##orbit", _settings.slotSize, Settings::kMinSlotSize, Settings::kMaxSlotSize, 2);
 			Number("Slot Icon Size##orbit", _settings.slotIconSize, Settings::kMinSlotIconSize, Settings::kMaxSlotIconSize, 2);
 			Text("%s", Translation::Translate("Slot Icon Position"));
@@ -232,7 +237,7 @@ namespace Orbit::Config::SettingsMenu
 			{
 				Check("Show Last Equipped Item Background##orbit", _settings.showLastEquippedItemBackground);
 			}
-			Color("Item Description Background Colour##orbit", _settings.itemDescriptionBackgroundColor);
+			Color("Item Description Background Color##orbit", _settings.itemDescriptionBackgroundColor);
 			Number("Item Description Background Size##orbit", _settings.itemDescriptionBackgroundSize, Settings::kMinItemDescriptionBackgroundSize, Settings::kMaxItemDescriptionBackgroundSize, 2);
 			Number("Item Icon Description Size##orbit", _settings.itemIconDescriptionSize, Settings::kMinItemIconDescriptionSize, Settings::kMaxItemIconDescriptionSize);
 			Check("Static Item Description##orbit", _settings.staticItemDescription);
@@ -256,7 +261,7 @@ namespace Orbit::Config::SettingsMenu
 			NewLine();
 			SeparatorText(Translation::Translate("Pointer"));
 			Check("Show Pointer##orbit", _settings.showPointer);
-			Color("Pointer Colour##orbit", _settings.pointerColor);
+			Color("Pointer Color##orbit", _settings.pointerColor);
 			Number("Pointer Size##orbit", _settings.pointerSize, Settings::kMinPointerSize, Settings::kMaxPointerSize);
 			Number("Pointer Distance##orbit", _settings.pointerDistance, Settings::kMinPointerDistance, Settings::kMaxPointerDistance);
 			Slider("Pointer Rotation##orbit", _settings.pointerRotation, 0, Settings::kMaxPointerRotation);
@@ -266,39 +271,47 @@ namespace Orbit::Config::SettingsMenu
 			Text("%s", Translation::Translate("Controls Hint Position"));
 			Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 			Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
-			Color("Background Colour##orbit_controls_hint_background_colour", _settings.controlsHintBackgroundColor);
+			Color("Background Color##orbit_controls_hint_background_color", _settings.controlsHintBackgroundColor);
+			Check("Show Controls Hint Button Color##orbit", _settings.showControlsHintButtonColor);
+			Color("Controls Hint Button Color##orbit", _settings.controlsHintButtonColor);
 			Check("Use Rounded Border##orbit_controls_hint_rounded_border", _settings.controlsHintRoundedBorder);
+			if (_settings.controlsHintRoundedBorder)
+			{
+				Color("Rounded Border Color##orbit", _settings.controlsHintRoundedBorderColor);
+				Check("Show Rounded Inner Border##orbit", _settings.showControlsHintRoundedInnerBorder);
+				Color("Rounded Inner Border Color##orbit", _settings.controlsHintRoundedInnerBorderColor);
+			}
 
 			NewLine();
 			SeparatorText(Translation::Translate("Text"));
 			Text("%s", Translation::Translate("Slot Name"));
 			Number("##orbit_slot_name_size", _settings.slotNameTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_slot_name_colour", _settings.slotNameColor);
+			Color("##orbit_slot_name_color", _settings.slotNameColor);
 			Spacing();
 			Text("%s", Translation::Translate("Slot Empty"));
 			Number("##orbit_slot_empty_size", _settings.slotEmptyTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_slot_empty_colour", _settings.slotEmptyColor);
+			Color("##orbit_slot_empty_color", _settings.slotEmptyColor);
 			Spacing();
 			Text("%s", Translation::Translate("Slot Key"));
 			Number("##orbit_slot_key_size", _settings.slotKeyTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_slot_key_colour", _settings.slotKeyColor);
+			Color("##orbit_slot_key_color", _settings.slotKeyColor);
 			Spacing();
 			Text("%s", Translation::Translate("Hand"));
 			Number("##orbit_hand_size", _settings.handTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_hand_colour", _settings.handColor);
+			Color("##orbit_hand_color", _settings.handColor);
 			Spacing();
 			Text("%s", Translation::Translate("Equipped"));
 			Number("##orbit_equipped_size", _settings.equippedTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_equipped_colour", _settings.equippedColor);
+			Color("##orbit_equipped_color", _settings.equippedColor);
 			Spacing();
 			Text("%s", Translation::Translate("Item Description"));
 			Number("Title##orbit_item_title_size", _settings.itemDescriptionTitleTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
 			Number("Description##orbit_item_description_size", _settings.itemDescriptionTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_item_description_colour", _settings.itemDescriptionColor);
+			Color("##orbit_item_description_color", _settings.itemDescriptionColor);
 			Spacing();
 			Text("%s", Translation::Translate("Controls Hint"));
 			Number("##orbit_controls_hint_size", _settings.controlsHintTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
-			Color("##orbit_controls_hint_colour", _settings.controlsHintColor);
+			Color("##orbit_controls_hint_color", _settings.controlsHintColor);
 
 			Spacing();
 			SeparatorText("");
@@ -331,8 +344,8 @@ namespace Orbit::Config::SettingsMenu
 			Number("Columns##orbit_page_indicator_columns", _settings.pageIndicatorColumns, 1, Settings::kMaxNumberOfPages);
 			Number("Spacing##orbit_page_indicator_spacing", _settings.pageIndicatorSpacing, 0, Settings::kMaxPageIndicatorSpacing);
 			Number("Size##orbit_page_indicator_size", _settings.pageIndicatorSize, Settings::kMinPageIndicatorSize, Settings::kMaxPageIndicatorSize);
-			Color("Active Colour##orbit_page_indicator_active_colour", _settings.pageIndicatorActiveColor);
-			Color("Inactive Colour##orbit_page_indicator_inactive_colour", _settings.pageIndicatorInactiveColor);
+			Color("Active Color##orbit_page_indicator_active_color", _settings.pageIndicatorActiveColor);
+			Color("Inactive Color##orbit_page_indicator_inactive_color", _settings.pageIndicatorInactiveColor);
 
 			Spacing();
 			SeparatorText("");
