@@ -72,7 +72,7 @@ namespace Orbit::UI::OrbitMenu
 		const ImVec2 bottomRight = a_topLeft + a_size;
 		const ImVec2 inset{Px(kBarInnerLineInset), Px(kBarInnerLineInset)};
 		const ImU32 background = Color(_colors.controlsHintBackground, _alpha);
-		if (_scene.settings.useControlsHintRoundedBorder)
+		if (_scene.settings.useControlsHintRoundedBackground)
 		{
 			const float rounding = a_size.y * 0.5f;
 			_drawList.AddRectFilled(a_topLeft, bottomRight, background, rounding);

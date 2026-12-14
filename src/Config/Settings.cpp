@@ -82,7 +82,6 @@ namespace Orbit::Config
 		pointerSize = std::clamp(pointerSize, kMinPointerSize, kMaxPointerSize);
 		pointerDistance = std::clamp(pointerDistance, kMinPointerDistance, kMaxPointerDistance);
 		pointerRotation = std::clamp(pointerRotation, 0, kMaxPointerRotation);
-		useControlsHintBorder = useControlsHintBorder && !useControlsHintRoundedBorder;
 		controlsHintTextSize = std::clamp(controlsHintTextSize, kMinTextSize, kMaxTextSize);
 		controlsHintX = std::clamp(controlsHintX, kMinPosition, kMaxPosition);
 		controlsHintY = std::clamp(controlsHintY, kMinPosition, kMaxPosition);
@@ -185,7 +184,7 @@ namespace Orbit::Config
 		controlsHintIconColor = a_from.controlsHintIconColor;
 		useControlsHintBorder = a_from.useControlsHintBorder;
 		controlsHintBorderColor = a_from.controlsHintBorderColor;
-		useControlsHintRoundedBorder = a_from.useControlsHintRoundedBorder;
+		useControlsHintRoundedBackground = a_from.useControlsHintRoundedBackground;
 		showControlsHintInnerBorder = a_from.showControlsHintInnerBorder;
 		controlsHintInnerBorderColor = a_from.controlsHintInnerBorderColor;
 		controlsHintTextSize = a_from.controlsHintTextSize;

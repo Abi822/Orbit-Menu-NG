@@ -77,7 +77,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			colors.controlsHintIcon = FromArgb(a_settings.controlsHintIconColor, 1.0f);
 		}
-		colors.controlsHintBorder = ShownColor(a_settings.useControlsHintBorder || a_settings.useControlsHintRoundedBorder, a_settings.controlsHintBorderColor);
+		colors.controlsHintBorder = ShownColor(a_settings.useControlsHintBorder, a_settings.controlsHintBorderColor);
 		colors.controlsHintInnerBorder = ShownColor(a_settings.showControlsHintInnerBorder, a_settings.controlsHintInnerBorderColor);
 		colors.pageIndicatorActive = FromArgb(a_settings.pageIndicatorActiveColor, 1.0f);
 		colors.pageIndicatorInactive = FromArgb(a_settings.pageIndicatorInactiveColor, 1.0f);

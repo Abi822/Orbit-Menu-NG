@@ -272,15 +272,7 @@ namespace Orbit::Config::SettingsMenu
 			Check("Show Controls Hint Icon Color##orbit", _settings.showControlsHintIconColor);
 			Check("Show Controls Hint Inner Border##orbit", _settings.showControlsHintInnerBorder);
 			Check("Use Controls Hint Border##orbit", _settings.useControlsHintBorder);
-			if (_settings.useControlsHintBorder)
-			{
-				_settings.useControlsHintRoundedBorder = false;
-			}
-			Check("Use Controls Hint Rounded Border##orbit", _settings.useControlsHintRoundedBorder);
-			if (_settings.useControlsHintRoundedBorder)
-			{
-				_settings.useControlsHintBorder = false;
-			}
+			Check("Use Controls Hint Rounded Background##orbit", _settings.useControlsHintRoundedBackground);
 			Color("Controls Hint Background Color##orbit", _settings.controlsHintBackgroundColor);
 			Color("Controls Hint Button Color##orbit", _settings.controlsHintButtonColor);
 			Color("Controls Hint Icon Color##orbit", _settings.controlsHintIconColor);
