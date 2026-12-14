@@ -41,7 +41,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionHighlight = shown(a_settings.showItemDescriptionHighlight, a_settings.itemDescriptionHighlightColor);
 			colors.itemDescriptionBorder = shown(a_settings.showItemDescriptionBorder, a_settings.itemDescriptionBorderColor);
 			colors.itemDescriptionInnerBorder = shown(a_settings.showItemDescriptionInnerBorder, a_settings.itemDescriptionInnerBorderColor);
-			colors.controlsHintBorder = shown(a_settings.showControlsHintBorder, a_settings.controlsHintBorderColor);
 			colors.controlsHintInnerBorder = shown(a_settings.showControlsHintInnerBorder, a_settings.controlsHintInnerBorderColor);
 			colors.controlsHintButton = shown(a_settings.showControlsHintButtonColor, a_settings.controlsHintButtonColor);
 			if (a_settings.showControlsHintButtonColor)
@@ -63,7 +62,6 @@ namespace Orbit::UI::OrbitMenu
 			colors.itemDescriptionHighlight = highlight;
 			colors.itemDescriptionBorder = Shade(tint, 0.86f, 0.55f);
 			colors.itemDescriptionInnerBorder = Shade(tint, 1.0f, 0.10f);
-			colors.controlsHintBorder = colors.slotBorder;
 			colors.controlsHintInnerBorder = Fade(colors.slotBorder, 0.18f);
 			colors.controlsHintButton = tint;
 			colors.controlsHintIcon = tint;

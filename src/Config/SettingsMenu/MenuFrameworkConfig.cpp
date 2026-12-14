@@ -180,7 +180,6 @@ namespace Orbit::Config::SettingsMenu
 				Color("Item Description Highlight Colour##orbit", _settings.showItemDescriptionHighlight, _settings.itemDescriptionHighlightColor);
 				Color("Item Description Border Colour##orbit", _settings.showItemDescriptionBorder, _settings.itemDescriptionBorderColor);
 				Color("Item Description Inner Border Colour##orbit", _settings.showItemDescriptionInnerBorder, _settings.itemDescriptionInnerBorderColor);
-				Color("Controls Hint Border Colour##orbit", _settings.showControlsHintBorder, _settings.controlsHintBorderColor);
 				Color("Controls Hint Inner Border Colour##orbit", _settings.showControlsHintInnerBorder, _settings.controlsHintInnerBorderColor);
 				Color("Controls Hint Button Colour##orbit", _settings.showControlsHintButtonColor, _settings.controlsHintButtonColor);
 			}

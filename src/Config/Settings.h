@@ -84,8 +84,6 @@ namespace Orbit::Config
 		std::uint32_t itemDescriptionBorderColor{};
 		bool showItemDescriptionInnerBorder{};
 		std::uint32_t itemDescriptionInnerBorderColor{};
-		bool showControlsHintBorder{};
-		std::uint32_t controlsHintBorderColor{};
 		bool showControlsHintInnerBorder{};
 		std::uint32_t controlsHintInnerBorderColor{};
 		bool showControlsHintButtonColor{};

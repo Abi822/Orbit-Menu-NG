@@ -114,8 +114,6 @@ namespace Orbit::Config
 		itemDescriptionBorderColor = a_from.itemDescriptionBorderColor;
 		showItemDescriptionInnerBorder = a_from.showItemDescriptionInnerBorder;
 		itemDescriptionInnerBorderColor = a_from.itemDescriptionInnerBorderColor;
-		showControlsHintBorder = a_from.showControlsHintBorder;
-		controlsHintBorderColor = a_from.controlsHintBorderColor;
 		showControlsHintInnerBorder = a_from.showControlsHintInnerBorder;
 		controlsHintInnerBorderColor = a_from.controlsHintInnerBorderColor;
 		showControlsHintButtonColor = a_from.showControlsHintButtonColor;

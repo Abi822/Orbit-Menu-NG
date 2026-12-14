@@ -60,13 +60,11 @@ namespace Orbit::UI::OrbitMenu
 
 		const ImVec2 bottomRight = a_topLeft + a_size;
 		const ImU32 background = Color(_colors.controlsHintBackground, _alpha);
-		const ImU32 border = Color(_colors.controlsHintBorder, _alpha);
-		const float borderThickness = std::max(1.0f, Px(1.5f));
 		if (_scene.settings.controlsHintRoundedBorder)
 		{
 			const float rounding = a_size.y * 0.5f;
 			_drawList.AddRectFilled(a_topLeft, bottomRight, background, rounding);
-			_drawList.AddRect(a_topLeft, bottomRight, border, rounding, borderThickness);
+			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.slotBorder, _alpha), rounding, std::max(1.0f, Px(1.5f)));
 			return;
 		}
 
@@ -74,7 +72,6 @@ namespace Orbit::UI::OrbitMenu
 		const auto outer = HintBarCorners(a_topLeft, bottomRight);
 		const auto inner = HintBarCorners(a_topLeft + inset, bottomRight - inset);
 		_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), background);
-		_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), border, ImDrawFlags_Closed, borderThickness);
 		_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, std::max(1.0f, Px(1.0f)));
 	}
 

@@ -92,8 +92,6 @@ namespace Orbit::Config
 		a_visit(kDisplay, "sItemDescriptionBorderColor", Color{a_settings.itemDescriptionBorderColor});
 		a_visit(kDisplay, "bShowItemDescriptionInnerBorder", a_settings.showItemDescriptionInnerBorder);
 		a_visit(kDisplay, "sItemDescriptionInnerBorderColor", Color{a_settings.itemDescriptionInnerBorderColor});
-		a_visit(kDisplay, "bShowControlsHintBorder", a_settings.showControlsHintBorder);
-		a_visit(kDisplay, "sControlsHintBorderColor", Color{a_settings.controlsHintBorderColor});
 		a_visit(kDisplay, "bShowControlsHintInnerBorder", a_settings.showControlsHintInnerBorder);
 		a_visit(kDisplay, "sControlsHintInnerBorderColor", Color{a_settings.controlsHintInnerBorderColor});
 		a_visit(kDisplay, "bShowControlsHintButtonColor", a_settings.showControlsHintButtonColor);
