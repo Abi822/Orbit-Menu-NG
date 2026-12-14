@@ -61,12 +61,12 @@ namespace Orbit::UI::OrbitMenu
 		}
 	}
 
-	template <class Visit>
-	void Painter::ForEachSlotKey(const Visit &a_visit) const
+	std::vector<Painter::SlotKey> Painter::SlotKeys() const
 	{
 		const auto &settings = _scene.settings;
 		const ImVec2 side = PositionSide(static_cast<Config::SlotTextPosition>(settings.slotKeyPosition));
 		const float size = TextPx(settings.slotKeyTextSize);
+		std::vector<SlotKey> keys;
 		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			const auto &key = _scene.content.Text(slot).key;
@@ -74,32 +74,39 @@ namespace Orbit::UI::OrbitMenu
 			{
 				const ImVec2 at = _layout.SlotCenter(slot) + side * (SlotRadius(slot) * Layout::kSlotKeyInset);
 				const float alpha = SlotAlpha(slot);
-				a_visit(SlotKey{at, size, key, Fade(_colors.slotKey, alpha), alpha});
+				keys.push_back({at, size, key, Fade(_colors.slotKey, alpha), alpha});
 			}
 		}
+		return keys;
 	}
 
 	void Painter::DrawSlotKeys() const
 	{
+		const auto keys = SlotKeys();
 		if (const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			ForEachSlotKey([&](const SlotKey &a_key)
-						   { Image(*image, a_key.at, a_key.size * 2.0f, Graphics::PremultipliedColor(a_key.alpha * _alpha)); });
+			for (const auto &key : keys)
+			{
+				Image(*image, key.at, key.size * 2.0f, Graphics::PremultipliedColor(key.alpha * _alpha));
+			}
 		}
 		else
 		{
 			const bool border = _colors.slotKeyBorder.w > 0.0f;
-			ForEachSlotKey([&](const SlotKey &a_key)
-						   {
-				_drawList.AddCircleFilled(a_key.at, a_key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
+			for (const auto &key : keys)
+			{
+				_drawList.AddCircleFilled(key.at, key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
 				if (border)
 				{
-					_drawList.AddCircle(a_key.at, a_key.size, Color(_colors.slotKeyBorder, a_key.alpha * _alpha), kSlotKeySegments, std::max(1.0f, Px(1.0f)));
-				} });
+					_drawList.AddCircle(key.at, key.size, Color(_colors.slotKeyBorder, key.alpha * _alpha), kSlotKeySegments, std::max(1.0f, Px(1.0f)));
+				}
+			}
 		}
-		ForEachSlotKey([&](const SlotKey &a_key)
-					   { TextCentered(a_key.size, a_key.at, a_key.color, a_key.text); });
+		for (const auto &key : keys)
+		{
+			TextCentered(key.size, key.at, key.color, key.text);
+		}
 	}
 
 	void Painter::DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const

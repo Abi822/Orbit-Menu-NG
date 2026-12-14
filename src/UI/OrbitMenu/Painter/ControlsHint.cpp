@@ -90,22 +90,30 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const
 	{
 		const float partWidth = HintBarImagePartWidth(a_image, a_size.y);
-		const float partUv = (a_image.uv1.x - a_image.uv0.x) / Layout::kControlsHintImageParts;
-		const float halfPixelUv = partUv * 0.5f / partWidth;
 		const float middleWidth = a_size.x - partWidth * 2.0f;
 		const int tiles = std::max(1, static_cast<int>(std::lround(middleWidth / partWidth)));
-		const float tileWidth = middleWidth / static_cast<float>(tiles);
-		const ImU32 color = Graphics::PremultipliedColor(_alpha);
+		const ImVec2 endSize{partWidth, a_size.y};
+		const ImVec2 tileSize{middleWidth / static_cast<float>(tiles), a_size.y};
 		Graphics::PremultipliedDraw premultiplied{_drawList};
-		float left = a_topLeft.x;
-		for (int i = 0; i < tiles + 2; ++i)
+		ImVec2 at = a_topLeft;
+		DrawHintBarImagePart(a_image, 0, at, endSize);
+		at.x += endSize.x;
+		for (int i = 0; i < tiles; ++i)
 		{
-			const int part = i == 0 ? 0 : (i <= tiles ? 1 : 2);
-			const float right = left + (part == 1 ? tileWidth : partWidth);
-			const float u = a_image.uv0.x + partUv * static_cast<float>(part);
-			_drawList.AddImage(a_image.texture, {left, a_topLeft.y}, {right, a_topLeft.y + a_size.y}, {u + halfPixelUv, a_image.uv0.y}, {u + partUv - halfPixelUv, a_image.uv1.y}, color);
-			left = right;
+			DrawHintBarImagePart(a_image, 1, at, tileSize);
+			at.x += tileSize.x;
 		}
+		DrawHintBarImagePart(a_image, 2, at, endSize);
+	}
+
+	void Painter::DrawHintBarImagePart(const Graphics::CachedImage &a_image, int a_part, ImVec2 a_topLeft, ImVec2 a_size) const
+	{
+		const float partUv = (a_image.uv1.x - a_image.uv0.x) / Layout::kControlsHintImageParts;
+		const float halfPixelUv = partUv * 0.5f / HintBarImagePartWidth(a_image, a_size.y);
+		const float left = a_image.uv0.x + partUv * static_cast<float>(a_part);
+		const ImVec2 uv0{left + halfPixelUv, a_image.uv0.y};
+		const ImVec2 uv1{left + partUv - halfPixelUv, a_image.uv1.y};
+		_drawList.AddImage(a_image.texture, a_topLeft, a_topLeft + a_size, uv0, uv1, Graphics::PremultipliedColor(_alpha));
 	}
 
 	void Painter::DrawControlsHint() const

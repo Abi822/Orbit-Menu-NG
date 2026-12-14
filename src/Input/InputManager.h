@@ -109,7 +109,7 @@ namespace Orbit::Input
 		std::array<bool, InputMap::kMaxMacros> _pressBlocked{};
 		std::uint8_t _clicks = 0;
 		ImVec2 _stick{};
-		bool _stickCentred = false;
+		bool _stickCentered = false;
 		std::optional<CapturedPress> _capturedPress;
 		std::uint32_t _closeCount = 0;
 		bool _choseSlotOnClose = false;

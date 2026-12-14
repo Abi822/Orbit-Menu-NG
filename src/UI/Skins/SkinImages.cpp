@@ -6,6 +6,21 @@ namespace Orbit::UI::Skins
 {
 	constexpr int kGap = 2;
 
+	struct PartPixels
+	{
+		std::vector<std::uint8_t> rgba;
+		int x = 0;
+		int width = 0;
+		int height = 0;
+	};
+
+	static int ControlsHintWidth(const SvgImage &a_image, int a_height)
+	{
+		constexpr int parts = OrbitMenu::Layout::kControlsHintImageParts;
+		const int width = static_cast<int>(static_cast<float>(a_height) * a_image.AspectRatio());
+		return std::max(1, width / parts) * parts;
+	}
+
 	void SkinImages::Update(const Skin &a_skin, float a_pixelScale, const Config::Settings &a_settings)
 	{
 		const Sizes sizes{.pixelScale = a_pixelScale,
@@ -24,10 +39,7 @@ namespace Orbit::UI::Skins
 		_seenSkinChanges = a_skin.ChangeCount();
 		_sizes = sizes;
 		_images = {};
-		std::array<std::vector<std::uint8_t>, kPartCount> pixels{};
-		std::array<int, kPartCount> widths{};
-		std::array<int, kPartCount> heights{};
-		std::array<int, kPartCount> offsets{};
+		std::array<PartPixels, kPartCount> parts{};
 		int textureWidth = kGap;
 		int textureHeight = 0;
 
@@ -40,22 +52,17 @@ namespace Orbit::UI::Skins
 				continue;
 			}
 			const SvgImage image{file};
-			const float partHeight = std::ceil(PartSize(part, sizes) * sizes.pixelScale);
-			heights[i] = static_cast<int>(partHeight);
-			widths[i] = heights[i];
-			if (part == Part::kControlsHintBackground)
-			{
-				constexpr int parts = OrbitMenu::Layout::kControlsHintImageParts;
-				widths[i] = std::max(1, static_cast<int>(partHeight * image.AspectRatio()) / parts) * parts;
-			}
-			pixels[i] = image.Rasterize(widths[i], heights[i]);
-			if (pixels[i].empty())
+			auto &pixels = parts[i];
+			pixels.height = static_cast<int>(std::ceil(PartSize(part, sizes) * sizes.pixelScale));
+			pixels.width = part == Part::kControlsHintBackground ? ControlsHintWidth(image, pixels.height) : pixels.height;
+			pixels.rgba = image.Rasterize(pixels.width, pixels.height);
+			if (pixels.rgba.empty())
 			{
 				continue;
 			}
-			offsets[i] = textureWidth;
-			textureWidth += widths[i] + kGap;
-			textureHeight = std::max(textureHeight, heights[i] + kGap * 2);
+			pixels.x = textureWidth;
+			textureWidth += pixels.width + kGap;
+			textureHeight = std::max(textureHeight, pixels.height + kGap * 2);
 		}
 
 		if (textureHeight == 0)
@@ -70,10 +77,11 @@ namespace Orbit::UI::Skins
 		_texture.Clear();
 		for (std::size_t i = 0; i < kPartCount; ++i)
 		{
-			if (!pixels[i].empty())
+			const auto &pixels = parts[i];
+			if (!pixels.rgba.empty())
 			{
-				_texture.Upload(offsets[i], kGap, widths[i], heights[i], pixels[i]);
-				_images[i] = _texture.Image(offsets[i], kGap, widths[i], heights[i]);
+				_texture.Upload(pixels.x, kGap, pixels.width, pixels.height, pixels.rgba);
+				_images[i] = _texture.Image(pixels.x, kGap, pixels.width, pixels.height);
 			}
 		}
 	}

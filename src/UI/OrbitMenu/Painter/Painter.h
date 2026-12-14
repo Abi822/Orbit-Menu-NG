@@ -75,8 +75,7 @@ namespace Orbit::UI::OrbitMenu
 		void DrawSlotIcons() const;
 		ImVec2 NameAt(int a_slot) const;
 		void DrawSlotLabels(int a_slot) const;
-		template <class Visit>
-		void ForEachSlotKey(const Visit &a_visit) const;
+		std::vector<SlotKey> SlotKeys() const;
 		void DrawSlotKeys() const;
 		void DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const;
 		void DrawHands() const;
@@ -91,6 +90,7 @@ namespace Orbit::UI::OrbitMenu
 		std::vector<HintBar> HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const;
 		void DrawHintBar(ImVec2 a_topLeft, ImVec2 a_size) const;
 		void DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const;
+		void DrawHintBarImagePart(const Graphics::CachedImage &a_image, int a_part, ImVec2 a_topLeft, ImVec2 a_size) const;
 		void DrawControlsHint() const;
 		void DrawPageIndicator() const;
 		ImDrawList &_drawList;

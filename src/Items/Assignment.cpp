@@ -68,9 +68,7 @@ namespace Orbit::Items
 		}
 
 		const AssignedItem chosen{form->GetFormID(), row->name.empty() ? form->GetName() : row->name};
-
 		const bool fromSlotKey = !Input::InputManager::Get().IsOrbitMenuOpen();
-
 		auto &store = SlotStore::Get();
 		if (store.Slot(a_slot) == chosen)
 		{

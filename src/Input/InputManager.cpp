@@ -412,8 +412,8 @@ namespace Orbit::Input
 		}
 		if (selects)
 		{
-			_stickCentred = _stickCentred || std::hypot(_stick.x, _stick.y) <= a_deadzone;
-			if (_stickCentred)
+			_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= a_deadzone;
+			if (_stickCentered)
 			{
 				_state.SetPointer(_stick, {.deadzone = a_deadzone});
 			}
@@ -442,7 +442,7 @@ namespace Orbit::Input
 	void InputManager::OpenLocked(bool a_gamepad, bool a_assign)
 	{
 		_state.Open(CurrentSettingsLocked().SlotCount());
-		_stickCentred = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
+		_stickCentered = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;
 		_assignMode = a_assign;

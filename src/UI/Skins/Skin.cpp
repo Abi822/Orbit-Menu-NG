@@ -38,23 +38,19 @@ namespace Orbit::UI::Skins
 		return std::filesystem::path{"Data"} / path;
 	}
 
-	template <class Svg>
-	static void ForEachSkinFile(const std::filesystem::path &a_folder, Svg a_svg)
+	static std::vector<std::filesystem::path> SkinFiles(const std::filesystem::path &a_folder)
 	{
+		std::vector<std::filesystem::path> files;
 		std::error_code error;
 		for (std::filesystem::recursive_directory_iterator it{a_folder, error}, end; !error && it != end; it.increment(error))
 		{
 			std::error_code fileError;
-			if (!it->is_regular_file(fileError))
+			if (it->is_regular_file(fileError) && _wcsicmp(it->path().extension().c_str(), L".svg") == 0)
 			{
-				continue;
-			}
-			const auto extension = it->path().extension();
-			if (_wcsicmp(extension.c_str(), L".svg") == 0)
-			{
-				a_svg(it->path(), SKSE::stl::utf16_to_utf8(it->path().stem().native()).value_or(std::string{}));
+				files.push_back(it->path());
 			}
 		}
+		return files;
 	}
 
 	static RE::FormID ItemFormID(RE::TESDataHandler &a_data, std::string_view a_name)
@@ -158,34 +154,34 @@ namespace Orbit::UI::Skins
 		auto *data = RE::TESDataHandler::GetSingleton();
 		std::array<std::size_t, kPartCount> partRanks{};
 		partRanks.fill(kPartNames.size());
-		ForEachSkinFile(
-			a_folder, [this, data, &partRanks](const std::filesystem::path &a_file, const std::string &a_name)
+		for (const auto &file : SkinFiles(a_folder))
+		{
+			const auto name = SKSE::stl::utf16_to_utf8(file.stem().native()).value_or(std::string{});
+			if (const auto entry = std::ranges::find(kPartNames, name, &PartName::name); entry != kPartNames.end())
 			{
-				const std::string_view name{a_name};
-				if (const auto entry = std::ranges::find(kPartNames, name, &PartName::name); entry != kPartNames.end())
+				const auto rank = static_cast<std::size_t>(entry - kPartNames.begin());
+				const auto part = static_cast<std::size_t>(entry->part);
+				if (rank < partRanks[part])
 				{
-					const auto rank = static_cast<std::size_t>(entry - kPartNames.begin());
-					const auto part = static_cast<std::size_t>(entry->part);
-					if (rank < partRanks[part])
-					{
-						partRanks[part] = rank;
-						_parts[part] = a_file;
-					}
+					partRanks[part] = rank;
+					_parts[part] = file;
 				}
-				else if (name.starts_with("FID_"))
+			}
+			else if (name.starts_with("FID_"))
+			{
+				if (const auto formID = data ? ItemFormID(*data, name.substr(4)) : 0; formID != 0)
 				{
-					if (const auto formID = data ? ItemFormID(*data, name.substr(4)) : 0; formID != 0)
-					{
-						_itemIcons.emplace(formID, a_file);
-					}
+					_itemIcons.emplace(formID, file);
 				}
-				else if (name.starts_with("KWD_"))
-				{
-					_keywordIcons.emplace(name.substr(4), a_file);
-				}
-				else
-				{
-					_typeIcons.emplace(a_name, a_file);
-				} });
+			}
+			else if (name.starts_with("KWD_"))
+			{
+				_keywordIcons.emplace(name.substr(4), file);
+			}
+			else
+			{
+				_typeIcons.emplace(name, file);
+			}
+		}
 	}
 }

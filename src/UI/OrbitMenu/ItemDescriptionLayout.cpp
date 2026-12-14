@@ -25,8 +25,8 @@ namespace Orbit::UI::OrbitMenu
 	constexpr std::size_t kNoLineLimit = SIZE_MAX;
 	constexpr std::array kSmallerHeaders{0.9f, 0.8f, 0.7f};
 	constexpr int kEvenLineTries = 8;
-	constexpr int kCentringTries = 3;
-	constexpr float kCentringTolerance = 1.0f;
+	constexpr int kCenteringTries = 3;
+	constexpr float kCenteringTolerance = 1.0f;
 
 	struct Sizes
 	{
@@ -390,22 +390,22 @@ namespace Orbit::UI::OrbitMenu
 		float blockTop = top;
 		Block block = placer.Place(a_description, sizes, top, bottom, true);
 		float height = block.y - top;
-		for (int i = 0; block.fits && i < kCentringTries; ++i)
+		for (int i = 0; block.fits && i < kCenteringTries; ++i)
 		{
-			const float centredTop = (iconSpace - height) * 0.5f;
-			if (centredTop <= top)
+			const float centeredTop = (iconSpace - height) * 0.5f;
+			if (centeredTop <= top)
 			{
 				break;
 			}
-			Block movedBlock = placer.Place(a_description, sizes, centredTop, bottom, true);
+			Block movedBlock = placer.Place(a_description, sizes, centeredTop, bottom, true);
 			if (!movedBlock.fits)
 			{
 				break;
 			}
-			const float movedHeight = movedBlock.y - centredTop;
-			blockTop = centredTop;
+			const float movedHeight = movedBlock.y - centeredTop;
+			blockTop = centeredTop;
 			block = std::move(movedBlock);
-			if (std::abs(movedHeight - height) < kCentringTolerance)
+			if (std::abs(movedHeight - height) < kCenteringTolerance)
 			{
 				break;
 			}
