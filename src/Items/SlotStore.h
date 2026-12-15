@@ -21,7 +21,7 @@ namespace Orbit::Items
 		AssignedItem Slot(int a_slot) const;
 		SlotArray Snapshot() const;
 		std::optional<int> Find(const AssignedItem &a_item) const;
-		std::uint32_t ChangeCount() const;
+		std::uint32_t ChangeCount() const { return _changes; }
 		void Assign(int a_slot, AssignedItem a_item);
 		void Clear(int a_slot);
 		void ReplaceAll(SlotArray a_slots);
@@ -31,6 +31,6 @@ namespace Orbit::Items
 		SlotStore() = default;
 		mutable std::mutex _lock;
 		SlotArray _slots{};
-		std::uint32_t _changes = 0;
+		std::atomic<std::uint32_t> _changes{0};
 	};
 }

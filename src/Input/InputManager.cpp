@@ -127,6 +127,10 @@ namespace Orbit::Input
 	InputManager::Result InputManager::HandleEvent(RE::InputEvent &a_event)
 	{
 		Result result;
+		if (a_event.GetEventType() == RE::INPUT_EVENT_TYPE::kMouseMove && !_orbitMenuOpen)
+		{
+			return result;
+		}
 		std::scoped_lock lock{_lock};
 		if (!_enabled)
 		{

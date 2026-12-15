@@ -31,12 +31,6 @@ namespace Orbit::Items
 		return it != _slots.end() ? std::optional{static_cast<int>(it - _slots.begin())} : std::nullopt;
 	}
 
-	std::uint32_t SlotStore::ChangeCount() const
-	{
-		std::scoped_lock lock{_lock};
-		return _changes;
-	}
-
 	void SlotStore::Assign(int a_slot, AssignedItem a_item)
 	{
 		if (!Core::IsValidSlot(a_slot))
