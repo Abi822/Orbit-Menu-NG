@@ -21,8 +21,8 @@ include(FetchContent)
 
 FetchContent_Declare(
 	commonlibsse
-	URL https://github.com/alandtse/CommonLibSSE-NG/archive/f49373ed922fde1dfbff0208f63a49bf8846c109.tar.gz
-	URL_HASH SHA256=d5f3068944afceae56c50ee0a08bf5b798cc0f13451af345046f342a660f5095
+	URL https://github.com/alandtse/CommonLibSSE-NG/archive/ea5d53a6422ac604d8dbfaf245c09775ea8a9445.tar.gz
+	URL_HASH SHA256=83980fd6b3e24aac4c2f18d9eec8ead4d4c4d4f6d8b319cc79cb813e4d217722
 	SYSTEM
 )
 
