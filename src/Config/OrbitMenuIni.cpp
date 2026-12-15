@@ -169,6 +169,7 @@ namespace Orbit::Config
 		a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
 		a_visit(kSkins, "sSkinPath", a_settings.skinPath);
 		a_visit(kSkins, "sFontPath", a_settings.fontPath);
+		a_visit(kSkins, "sFontTranslationPriority", a_settings.fontTranslationPriority);
 		a_visit(kTranslation, "sLanguagePath", a_settings.languagePath);
 		a_visit(kIntegration, "bUseI4", a_settings.useI4);
 		a_visit(kIntegration, "sI4Path", a_settings.i4Path);

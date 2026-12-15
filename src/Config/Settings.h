@@ -161,6 +161,7 @@ namespace Orbit::Config
 		std::int32_t controlsHintY{};
 		std::string skinPath;
 		std::string fontPath;
+		std::string fontTranslationPriority;
 		std::string languagePath;
 		bool useI4{};
 		std::string i4Path;

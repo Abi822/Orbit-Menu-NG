@@ -6,16 +6,21 @@ namespace Orbit::UI::Graphics
 {
 	constexpr float kFontSize = 32.0f;
 
-	static std::filesystem::path FontFile(std::string_view a_fontPath)
+	static std::filesystem::path FontFolder(std::string_view a_path)
 	{
-		const std::filesystem::path path{std::u8string{a_fontPath.begin(), a_fontPath.end()}};
+		const std::filesystem::path path{std::u8string{a_path.begin(), a_path.end()}};
 		if (path.has_root_name() || path.relative_path().empty())
 		{
 			return {};
 		}
+		return std::filesystem::path{"Data"} / path.relative_path();
+	}
+
+	static std::filesystem::path FirstFont(const std::filesystem::path &a_folder)
+	{
 		std::filesystem::path font;
 		std::error_code error;
-		for (std::filesystem::directory_iterator it{std::filesystem::path{"Data"} / path.relative_path(), error}, end; !error && it != end; it.increment(error))
+		for (std::filesystem::directory_iterator it{a_folder, error}, end; !error && it != end; it.increment(error))
 		{
 			std::error_code fileError;
 			const auto extension = it->path().extension();
@@ -32,25 +37,34 @@ namespace Orbit::UI::Graphics
 		return font;
 	}
 
-	static ImFont *AddFontFile(ImFontAtlas &a_atlas, const std::filesystem::path &a_file)
+	static std::filesystem::path FindFont(const Config::Settings &a_settings)
+	{
+		if (auto font = FirstFont(FontFolder(a_settings.fontTranslationPriority)); !font.empty())
+		{
+			return font;
+		}
+		return FirstFont(FontFolder(a_settings.fontPath));
+	}
+
+	static ImFont *AddFont(ImFontAtlas &a_atlas, const std::filesystem::path &a_file)
 	{
 		if (a_file.empty())
 		{
 			return nullptr;
 		}
-		const auto name = SKSE::stl::utf16_to_utf8(a_file.native()).value_or(std::string{});
-		if (ImFont *font = a_atlas.AddFontFromFileTTF(name.c_str(), kFontSize))
+		const auto path = SKSE::stl::utf16_to_utf8(a_file.native()).value_or(std::string{});
+		if (ImFont *font = a_atlas.AddFontFromFileTTF(path.c_str(), kFontSize))
 		{
-			logger::info("Font: Orbit Menu font: {}", name);
+			logger::info("Font: Orbit Menu font: {}", path);
 			return font;
 		}
-		logger::warn("Font: Could not load font {}", name);
+		logger::warn("Font: Could not load font {}", path);
 		return nullptr;
 	}
 
-	ImFont *LoadFont(ImFontAtlas &a_atlas, std::string_view a_fontPath)
+	ImFont *LoadFont(ImFontAtlas &a_atlas, const Config::Settings &a_settings)
 	{
-		if (ImFont *font = AddFontFile(a_atlas, FontFile(a_fontPath)))
+		if (ImFont *font = AddFont(a_atlas, FindFont(a_settings)))
 		{
 			return font;
 		}

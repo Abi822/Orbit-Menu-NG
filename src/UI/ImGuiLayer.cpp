@@ -100,7 +100,7 @@ namespace Orbit::UI
 		io.ConfigFlags |= ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange;
 		io.MouseDrawCursor = false;
 
-		_font = Graphics::LoadFont(*io.Fonts, Config::SettingsStore::Get().Snapshot().fontPath);
+		_font = Graphics::LoadFont(*io.Fonts, Config::SettingsStore::Get().Snapshot());
 
 		if (!_font || !ImGui_ImplDX11_Init(device, context))
 		{
