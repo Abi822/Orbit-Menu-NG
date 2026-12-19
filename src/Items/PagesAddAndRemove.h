@@ -9,8 +9,8 @@ namespace Orbit::Items
 	public:
 		struct Counts
 		{
-			std::int32_t pages = 1;
-			std::array<std::int32_t, Config::Settings::kMaxNumberOfPages> slots{};
+			std::int32_t pageCount = 1;
+			std::array<std::int32_t, Config::Settings::kMaxNumberOfPages> slotCounts{};
 		};
 
 		static PagesAddAndRemove &Get();
@@ -21,7 +21,7 @@ namespace Orbit::Items
 		void Remove(int a_slot, const Config::Settings &a_settings);
 		void AddPage(const Config::Settings &a_settings);
 		void TurnPage(int a_step);
-		void SetPageCount(int a_pages, const Config::Settings &a_settings);
+		void SetPageCount(int a_pageCount, const Config::Settings &a_settings);
 		void Reset(const Config::Settings &a_settings);
 		Counts Snapshot() const;
 		void Restore(Counts a_counts);

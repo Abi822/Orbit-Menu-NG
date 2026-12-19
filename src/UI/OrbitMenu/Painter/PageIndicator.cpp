@@ -7,15 +7,15 @@ namespace Orbit::UI::OrbitMenu
 	std::vector<ImVec2> Painter::PageIndicatorSpots(ImVec2 a_across, ImVec2 a_down, float a_distance) const
 	{
 		const auto &settings = _scene.settings;
-		const int count = _scene.content.PageCount();
-		const int columns = std::min(settings.pageIndicatorColumns, count);
-		const int rows = (count + columns - 1) / columns;
+		const int pageCount = _scene.content.PageCount();
+		const int columns = std::min(settings.pageIndicatorColumns, pageCount);
+		const int rows = (pageCount + columns - 1) / columns;
 		const ImVec2 middle = _layout.center + ImVec2{Px(static_cast<float>(settings.pageIndicatorX)), Px(static_cast<float>(settings.pageIndicatorY))};
 		std::vector<ImVec2> spots;
-		for (int page = 0; page < count; ++page)
+		for (int page = 0; page < pageCount; ++page)
 		{
 			const int row = page / columns;
-			const int inRow = row == rows - 1 ? count - row * columns : columns;
+			const int inRow = row == rows - 1 ? pageCount - row * columns : columns;
 			const float x = (static_cast<float>(page % columns) - static_cast<float>(inRow - 1) * 0.5f) * a_distance;
 			const float y = (static_cast<float>(row) - static_cast<float>(rows - 1) * 0.5f) * a_distance;
 			spots.push_back(middle + a_across * x + a_down * y);

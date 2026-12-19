@@ -26,21 +26,21 @@ namespace Orbit::Core
 		return {std::sin(a_angle), -std::cos(a_angle)};
 	}
 
-	inline float SliceAngle(int a_slots)
+	inline float SliceAngle(int a_slotCount)
 	{
-		return kTwoPi / static_cast<float>(a_slots);
+		return kTwoPi / static_cast<float>(a_slotCount);
 	}
 
-	inline float SlotCenterAngle(int a_slot, int a_slots)
+	inline float SlotCenterAngle(int a_slot, int a_slotCount)
 	{
-		return static_cast<float>(a_slot) * SliceAngle(a_slots);
+		return static_cast<float>(a_slot) * SliceAngle(a_slotCount);
 	}
 
-	inline int SlotFromAngle(float a_angle, int a_slots)
+	inline int SlotFromAngle(float a_angle, int a_slotCount)
 	{
-		const float slice = SliceAngle(a_slots);
+		const float slice = SliceAngle(a_slotCount);
 		const int slot = static_cast<int>(std::floor((a_angle + slice * 0.5f) / slice));
-		return ((slot % a_slots) + a_slots) % a_slots;
+		return ((slot % a_slotCount) + a_slotCount) % a_slotCount;
 	}
 
 	inline float AngularDistance(float a_lhs, float a_rhs)

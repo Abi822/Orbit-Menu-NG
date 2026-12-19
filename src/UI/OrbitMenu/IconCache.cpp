@@ -13,12 +13,12 @@ namespace Orbit::UI::OrbitMenu
 		return static_cast<int>(std::ceil(a_size * a_pixelScale));
 	}
 
-	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pages)
+	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount)
 	{
 		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
 		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
-		const Sizes sizes{.slots = a_settings.SlotCount(),
-						  .pages = a_settings.enablePages ? a_pages : 1,
+		const Sizes sizes{.slotCount = a_settings.SlotCount(),
+						  .pageCount = a_settings.enablePages ? a_pageCount : 1,
 						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
 						  .itemDescriptionPixels = PixelSize(itemDescriptionIcon, a_pixelScale)};
 		const bool sizesChanged = sizes != _sizes;
@@ -50,20 +50,20 @@ namespace Orbit::UI::OrbitMenu
 
 	void IconCache::Resize(const Sizes &a_sizes)
 	{
-		const bool roomChanged = a_sizes.slots != _sizes.slots || a_sizes.pages != _sizes.pages;
+		const bool roomChanged = a_sizes.slotCount != _sizes.slotCount || a_sizes.pageCount != _sizes.pageCount;
 		_sizes = a_sizes;
 		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + kGap;
-		const int rows = std::min(_sizes.pages, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
-		_maxIcons = _sizes.slots * rows;
+		const int rows = std::min(_sizes.pageCount, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
+		_maxIcons = _sizes.slotCount * rows;
 		_icons.clear();
-		if (!_texture.Create(_cellSize * _sizes.slots, _cellSize * kIconSizes * rows))
+		if (!_texture.Create(_cellSize * _sizes.slotCount, _cellSize * kIconSizes * rows))
 		{
 			return;
 		}
 		_texture.Clear();
 		if (roomChanged)
 		{
-			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pages);
+			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pageCount);
 		}
 	}
 
@@ -217,11 +217,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::CellX(int a_index) const
 	{
-		return a_index % _sizes.slots * _cellSize + kGap / 2;
+		return a_index % _sizes.slotCount * _cellSize + kGap / 2;
 	}
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / _sizes.slots * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
+		return (a_index / _sizes.slotCount * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
 	}
 }

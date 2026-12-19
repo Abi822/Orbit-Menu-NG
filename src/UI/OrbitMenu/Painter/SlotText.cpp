@@ -35,11 +35,11 @@ namespace Orbit::UI::OrbitMenu
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
 		const float nameSize = TextPx(settings.slotNameTextSize);
-		if (_layout.slots == 0)
+		if (_layout.slotCount == 0)
 		{
 			TextCentered(TextPx(settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), content.NoSlotsLabel());
 		}
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			const auto state = content.View(slot).state;
 			const float alpha = SlotAlpha(slot);
@@ -74,7 +74,7 @@ namespace Orbit::UI::OrbitMenu
 		const ImVec2 side = PositionSide(static_cast<Config::SlotTextPosition>(settings.slotKeyPosition));
 		const float size = TextPx(settings.slotKeyTextSize);
 		std::vector<SlotKey> keys;
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			const auto &key = _scene.content.Text(slot).key;
 			if (!key.text.empty())
@@ -149,7 +149,7 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 		const float size = TextPx(settings.handTextSize);
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			DrawSlotText(slot, _scene.content.Text(slot).hand, settings.handPosition, size, _colors.hand);
 		}
@@ -163,7 +163,7 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 		const float size = TextPx(settings.equippedTextSize);
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			DrawSlotText(slot, _scene.content.Text(slot).equipped, settings.equippedPosition, size, _colors.equipped);
 		}

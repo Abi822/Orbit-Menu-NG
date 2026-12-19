@@ -21,7 +21,7 @@ namespace Orbit::UI::OrbitMenu
 		float ringRadius = kBaseRingRadius;
 		float slotRadius = 0.0f;
 		float itemDescriptionBackgroundRadius = 0.0f;
-		int slots = Core::kSlotKeyCount;
+		int slotCount = Core::kSlotKeyCount;
 		int itemDescriptionSides = kItemDescriptionSides;
 
 		static float ScreenScale(ImVec2 a_display)
@@ -34,7 +34,7 @@ namespace Orbit::UI::OrbitMenu
 			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
-		static Layout Make(const Config::Settings &a_settings, int a_slots, ImVec2 a_display, float a_animationScale)
+		static Layout Make(const Config::Settings &a_settings, int a_slotCount, ImVec2 a_display, float a_animationScale)
 		{
 			Layout layout;
 			const float screenScale = ScreenScale(a_display);
@@ -44,10 +44,10 @@ namespace Orbit::UI::OrbitMenu
 			layout.ringRadius = static_cast<float>(a_settings.slotDistance) * layout.scale;
 			layout.slotRadius = static_cast<float>(a_settings.slotSize) * 0.5f * layout.scale;
 			layout.itemDescriptionBackgroundRadius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f * layout.scale;
-			layout.slots = a_slots;
-			if (layout.slots > 0)
+			layout.slotCount = a_slotCount;
+			if (layout.slotCount > 0)
 			{
-				layout.itemDescriptionSides = (kItemDescriptionSides + layout.slots - 1) / layout.slots * layout.slots;
+				layout.itemDescriptionSides = (kItemDescriptionSides + layout.slotCount - 1) / layout.slotCount * layout.slotCount;
 			}
 			return layout;
 		}
@@ -59,7 +59,7 @@ namespace Orbit::UI::OrbitMenu
 
 		ImVec2 SlotCenter(int a_slot) const
 		{
-			return PointAt(Core::SlotCenterAngle(a_slot, slots), ringRadius);
+			return PointAt(Core::SlotCenterAngle(a_slot, slotCount), ringRadius);
 		}
 
 		ImVec2 ItemDescriptionBackgroundVertex(int a_index, float a_radius) const

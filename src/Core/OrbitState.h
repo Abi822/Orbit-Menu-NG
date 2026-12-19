@@ -17,8 +17,8 @@ namespace Orbit::Core
 	class OrbitState
 	{
 	public:
-		void Open(int a_slots);
-		void ChangeSlots(int a_slots);
+		void Open(int a_slotCount);
+		void ChangeSlots(int a_slotCount);
 		void AddPointerDelta(ImVec2 a_delta, const PointerLimits &a_limits);
 		void SetPointer(ImVec2 a_position, const PointerLimits &a_limits);
 		void Select(int a_slot);
@@ -33,7 +33,7 @@ namespace Orbit::Core
 		bool _open = false;
 		bool _chosen = false;
 		int _hovered = -1;
-		int _slots = kSlotKeyCount;
+		int _slotCount = kSlotKeyCount;
 		ImVec2 _pointer{};
 		std::uint32_t _openCount = 0;
 	};

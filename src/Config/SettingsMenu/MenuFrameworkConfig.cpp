@@ -342,15 +342,15 @@ namespace Orbit::Config::SettingsMenu
 		{
 			using namespace ImGuiMCP;
 			const bool enabled = _settings.enablePages;
-			const auto count = _settings.numberOfPages;
+			const auto numberOfPages = _settings.numberOfPages;
 
 			SeparatorText(Translation::Translate("Pages"));
 			Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or decreased.");
 			if (_settings.enableSlotAndPageRemoval)
 			{
-				int pages = Items::PagesAddAndRemove::Get().PageCount(_settings);
-				Number("Number of Pages##orbit", pages, 1, Settings::kMaxNumberOfPages);
-				Items::PagesAddAndRemove::Get().SetPageCount(pages, _settings);
+				int pageCount = Items::PagesAddAndRemove::Get().PageCount(_settings);
+				Number("Number of Pages##orbit", pageCount, 1, Settings::kMaxNumberOfPages);
+				Items::PagesAddAndRemove::Get().SetPageCount(pageCount, _settings);
 			}
 			else
 			{
@@ -389,7 +389,7 @@ namespace Orbit::Config::SettingsMenu
 			}
 			Tooltip("Page 2 and beyond are not saved while Pages is off or decreased.");
 
-			if (_settings.enablePages != enabled || _settings.numberOfPages != count)
+			if (_settings.enablePages != enabled || _settings.numberOfPages != numberOfPages)
 			{
 				Items::Pages::Get().LeaveHiddenPage(_settings);
 			}

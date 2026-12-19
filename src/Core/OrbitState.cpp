@@ -2,25 +2,25 @@
 
 namespace Orbit::Core
 {
-	void OrbitState::Open(int a_slots)
+	void OrbitState::Open(int a_slotCount)
 	{
 		_open = true;
-		_slots = a_slots;
+		_slotCount = a_slotCount;
 		_chosen = false;
 		_pointer = {};
 		_hovered = -1;
 		++_openCount;
 	}
 
-	void OrbitState::ChangeSlots(int a_slots)
+	void OrbitState::ChangeSlots(int a_slotCount)
 	{
-		if (a_slots == _slots)
+		if (a_slotCount == _slotCount)
 		{
 			return;
 		}
-		_slots = a_slots;
+		_slotCount = a_slotCount;
 		_pointer = {};
-		if (_hovered >= _slots)
+		if (_hovered >= _slotCount)
 		{
 			_hovered = -1;
 		}
@@ -53,7 +53,7 @@ namespace Orbit::Core
 
 	void OrbitState::Select(int a_slot)
 	{
-		if (!_open || a_slot < 0 || a_slot >= _slots)
+		if (!_open || a_slot < 0 || a_slot >= _slotCount)
 		{
 			return;
 		}
@@ -63,13 +63,13 @@ namespace Orbit::Core
 
 	void OrbitState::UpdateHover(const PointerLimits &a_limits)
 	{
-		if (_slots == 0 || std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
+		if (_slotCount == 0 || std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
 		{
 			return;
 		}
 
 		const float angle = AngleFromUp(_pointer);
-		const int newSlot = SlotFromAngle(angle, _slots);
+		const int newSlot = SlotFromAngle(angle, _slotCount);
 		if (newSlot == _hovered)
 		{
 			return;
@@ -77,8 +77,8 @@ namespace Orbit::Core
 
 		if (_hovered >= 0)
 		{
-			const float angleFromHovered = AngularDistance(angle, SlotCenterAngle(_hovered, _slots));
-			if (angleFromHovered < SliceAngle(_slots) * 0.5f + a_limits.stickiness)
+			const float angleFromHovered = AngularDistance(angle, SlotCenterAngle(_hovered, _slotCount));
+			if (angleFromHovered < SliceAngle(_slotCount) * 0.5f + a_limits.stickiness)
 			{
 				return;
 			}

@@ -12,7 +12,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		const auto &motion = _scene.motion;
 		const auto image = _scene.skin.Find(Skins::Part::kSlotGlow);
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			const float flash = slot == motion.flashSlot ? motion.flash : 0.0f;
 			const float glow = std::max(motion.hover[static_cast<std::size_t>(slot)], flash);
@@ -53,7 +53,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::DrawSlotShapes() const
 	{
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			const ImVec2 center = _layout.SlotCenter(slot);
 			const float radius = SlotRadius(slot);
@@ -78,7 +78,7 @@ namespace Orbit::UI::OrbitMenu
 		const auto equipped = _scene.skin.Find(Skins::Part::kSlotEquipped);
 		const auto hovered = _scene.skin.Find(Skins::Part::kSlotHovered);
 		Graphics::PremultipliedDraw premultiplied{_drawList};
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			const ImVec2 center = _layout.SlotCenter(slot);
 			const float size = SlotRadius(slot) * 2.0f;
@@ -104,7 +104,7 @@ namespace Orbit::UI::OrbitMenu
 		const auto &icons = _scene.icons;
 		const ImVec2 offset{Px(static_cast<float>(settings.slotIconX)), Px(static_cast<float>(settings.slotIconY))};
 		Graphics::PremultipliedDraw premultiplied{_drawList};
-		for (int slot = 0; slot < _layout.slots; ++slot)
+		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
 			if (content.View(slot).state == Core::SlotState::kEmpty)
 			{

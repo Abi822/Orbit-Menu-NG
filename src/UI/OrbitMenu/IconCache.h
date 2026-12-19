@@ -25,15 +25,15 @@ namespace Orbit::UI::OrbitMenu
 	class IconCache
 	{
 	public:
-		void Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pages);
+		void Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount);
 		void Preload(const std::vector<IconRequest> &a_requests);
 		std::optional<Graphics::CachedImage> Find(int a_slot, IconSize a_size) const;
 
 	private:
 		struct Sizes
 		{
-			int slots = 0;
-			int pages = 0;
+			int slotCount = 0;
+			int pageCount = 0;
 			int slotPixels = 0;
 			int itemDescriptionPixels = 0;
 			bool operator==(const Sizes &) const = default;
