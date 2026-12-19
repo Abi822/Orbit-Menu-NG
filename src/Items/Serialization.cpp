@@ -3,6 +3,7 @@
 #include "Items/ItemKind.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
+#include "Items/QuickSlotCycle.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items::Serialization
@@ -14,6 +15,8 @@ namespace Orbit::Items::Serialization
 	constexpr std::uint32_t kPagesVersion = 1;
 	constexpr std::uint32_t kSlotAndPageCountRecord = 'SPCT';
 	constexpr std::uint32_t kSlotAndPageCountVersion = 1;
+	constexpr std::uint32_t kQuickSlotCycleRecord = 'QSCY';
+	constexpr std::uint32_t kQuickSlotCycleVersion = 1;
 	constexpr std::size_t kMaxNameLength = 512;
 
 	static bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_slotCount)
@@ -119,7 +122,7 @@ namespace Orbit::Items::Serialization
 		}
 		if (!written)
 		{
-			logger::error("Serialization: SKSE co-save writing pages 2 and up failed and they will load empty!");
+			logger::error("Serialization: SKSE co-save writing pages 2 and up failed and will load empty!");
 		}
 	}
 
@@ -193,6 +196,64 @@ namespace Orbit::Items::Serialization
 		logger::info("Serialization: SKSE co-save slot and page counts loaded, {} page(s)", counts.pages);
 	}
 
+	static void SaveQuickSlotCycle(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
+	{
+		if (!a_settings.enableQuickSlotCycle)
+		{
+			return;
+		}
+		if (!a_serialization.OpenRecord(kQuickSlotCycleRecord, kQuickSlotCycleVersion))
+		{
+			logger::error("Serialization: SKSE co-save could not open the Quick Slot Cycle record!");
+			return;
+		}
+		const auto cycles = QuickSlotCycle::Get().Snapshot();
+		const int pageCount = a_settings.enablePages ? PagesAddAndRemove::Get().PageCount(a_settings) : 1;
+		const int slotCount = a_settings.SlotCount();
+		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pageCount)) && a_serialization.WriteRecordData(static_cast<std::uint32_t>(slotCount));
+		for (int page = 0; page < pageCount; ++page)
+		{
+			for (int slot = 0; slot < slotCount; ++slot)
+			{
+				const auto &cycle = cycles[static_cast<std::size_t>(page)][static_cast<std::size_t>(slot)];
+				SlotArray items{};
+				std::ranges::copy(cycle, items.begin());
+				written = written && WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.size()));
+			}
+		}
+		if (!written)
+		{
+			logger::error("Serialization: SKSE co-save writing the Quick Slot Cycle items failed and will load without them!");
+		}
+	}
+
+	static void LoadQuickSlotCycle(SKSE::SerializationInterface &a_serialization)
+	{
+		QuickSlotCycle::CycleArray cycles{};
+		std::uint32_t pageCount = 0;
+		std::uint32_t slotCount = 0;
+		bool read = a_serialization.ReadRecordData(pageCount) == sizeof(pageCount) && a_serialization.ReadRecordData(slotCount) == sizeof(slotCount);
+		for (std::uint32_t page = 0; read && page < pageCount; ++page)
+		{
+			for (std::uint32_t slot = 0; read && slot < slotCount; ++slot)
+			{
+				SlotArray items{};
+				read = ReadSlots(a_serialization, items);
+				if (read && page < cycles.size() && slot < cycles[page].size())
+				{
+					std::ranges::copy_if(items, std::back_inserter(cycles[page][slot]), std::not_fn(&AssignedItem::IsEmpty));
+				}
+			}
+		}
+		if (!read)
+		{
+			logger::error("Serialization: SKSE co-save Quick Slot Cycle record is damaged, the slots keep only the item showen!");
+			return;
+		}
+		QuickSlotCycle::Get().Restore(std::move(cycles));
+		logger::info("Serialization: SKSE co-save Quick Slot Cycle items loaded");
+	}
+
 	static void OnSave(SKSE::SerializationInterface *a_serialization)
 	{
 		const auto settings = Config::SettingsStore::Get().Snapshot();
@@ -200,6 +261,7 @@ namespace Orbit::Items::Serialization
 		SaveFirstPage(*a_serialization, pages[0], settings.SlotCount());
 		SaveExtraPages(*a_serialization, pages, settings);
 		SaveSlotAndPageCounts(*a_serialization, settings);
+		SaveQuickSlotCycle(*a_serialization, settings);
 	}
 
 	static void OnLoad(SKSE::SerializationInterface *a_serialization)
@@ -226,6 +288,10 @@ namespace Orbit::Items::Serialization
 			{
 				LoadSlotAndPageCounts(*a_serialization);
 			}
+			else if (type == kQuickSlotCycleRecord && version == kQuickSlotCycleVersion)
+			{
+				LoadQuickSlotCycle(*a_serialization);
+			}
 			else
 			{
 				logger::warn("Serialization: SKSE co-save skipped unknown record {:08X} version {}", type, version);
@@ -242,6 +308,7 @@ namespace Orbit::Items::Serialization
 		SlotStore::Get().ReplaceAll({});
 		Pages::Get().Revert();
 		PagesAddAndRemove::Get().Reset(Config::SettingsStore::Get().Snapshot());
+		QuickSlotCycle::Get().Revert();
 		EquipController::Get().Revert();
 	}
 

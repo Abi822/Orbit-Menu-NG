@@ -57,6 +57,11 @@ namespace Orbit::Config
 		std::int32_t pageIndicatorSize{};
 		std::uint32_t pageIndicatorActiveColor{};
 		std::uint32_t pageIndicatorInactiveColor{};
+		bool enableQuickSlotCycle{};
+		std::uint32_t nextItemKey{};
+		std::uint32_t previousItemKey{};
+		std::uint32_t gamepadNextItemKey{};
+		std::uint32_t gamepadPreviousItemKey{};
 		bool enableSlowMotion{};
 		float slowMotionTimeSpeed{};
 		float slowMotionFadeIn{};
@@ -228,6 +233,7 @@ namespace Orbit::Config
 		void Clamp(const Settings &a_valueDefault);
 		void CopyDisplay(const Settings &a_from);
 		void CopyPages(const Settings &a_from);
+		void CopyQuickSlotCycle(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);
 		float SelectionDeadzone() const { return 24000.0f / static_cast<float>(mouseDPI); }
 		std::int32_t SlotCount() const { return enableMoreSlots ? numberOfSlots : Core::kSlotKeyCount; }

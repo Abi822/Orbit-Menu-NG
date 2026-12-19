@@ -29,6 +29,10 @@ namespace Orbit::Config::SettingsMenu
 			return gamepad ? &a_settings.gamepadRemoveKey : &a_settings.removeKey;
 		case Input::kBindingAddPage:
 			return gamepad ? &a_settings.gamepadAddPageKey : &a_settings.addPageKey;
+		case Input::kBindingNextItem:
+			return gamepad ? &a_settings.gamepadNextItemKey : &a_settings.nextItemKey;
+		case Input::kBindingPreviousItem:
+			return gamepad ? &a_settings.gamepadPreviousItemKey : &a_settings.previousItemKey;
 		case Input::kBindingActivationModifier:
 			return gamepad ? &a_settings.gamepadActivationModifierKey : nullptr;
 		default:

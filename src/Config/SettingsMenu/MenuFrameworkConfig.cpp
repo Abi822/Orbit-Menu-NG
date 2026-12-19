@@ -8,6 +8,7 @@
 #include "Integration/ImGuiIcons/KeyIcons.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
+#include "Items/QuickSlotCycle.h"
 #include "Items/SlotStore.h"
 #include "Translation/Translation.h"
 #include "UI/OrbitMenu/OrbitRenderer.h"
@@ -160,6 +161,7 @@ namespace Orbit::Config::SettingsMenu
 				Settings defaults = SettingsStore::Get().Defaults();
 				defaults.CopyDisplay(_settings);
 				defaults.CopyPages(_settings);
+				defaults.CopyQuickSlotCycle(_settings);
 				defaults.CopySlowMotion(_settings);
 				_settings = defaults;
 				RequestSave();
@@ -375,6 +377,7 @@ namespace Orbit::Config::SettingsMenu
 			if (Button(Label("Clear All Pages##orbit")))
 			{
 				Items::Pages::Get().ClearExtraPages();
+				Items::QuickSlotCycle::Get().ClearExtraPages();
 			}
 			Tooltip("Only clears from page 2 and beyond. Page 1 is kept.");
 			Spacing();
@@ -389,6 +392,25 @@ namespace Orbit::Config::SettingsMenu
 			if (_settings.enablePages != enabled || _settings.numberOfPages != count)
 			{
 				Items::Pages::Get().LeaveHiddenPage(_settings);
+			}
+		}
+
+		void DrawQuickSlotCycle()
+		{
+			using namespace ImGuiMCP;
+			SeparatorText(Translation::Translate("Quick Slot Cycle"));
+			Check("Enable Quick Slot Cycle##orbit", _settings.enableQuickSlotCycle, "A max of 20 items can be put into each slot.");
+			TextDisabled("%s", Translation::Translate("In the Inventory or Magic menu, Next Item adds an item to the highlighted slot and Previous Item removes it. In game they switch between the slot's items."));
+			KeyRow("Next Item:", Input::kBindingNextItem);
+			KeyRow("Previous Item:", Input::kBindingPreviousItem);
+
+			Spacing();
+			SeparatorText("");
+			if (Button(Label("Reset Quick Slot Cycle To Defaults##orbit")))
+			{
+				_input.CancelKeyCapture();
+				_settings.CopyQuickSlotCycle(SettingsStore::Get().Defaults());
+				RequestSave();
 			}
 		}
 
@@ -503,6 +525,11 @@ namespace Orbit::Config::SettingsMenu
 	void __stdcall MenuFrameworkConfig::RenderPages()
 	{
 		Get().Render(&Page::DrawPages);
+	}
+
+	void __stdcall MenuFrameworkConfig::RenderQuickSlotCycle()
+	{
+		Get().Render(&Page::DrawQuickSlotCycle);
 	}
 
 	void __stdcall MenuFrameworkConfig::RenderSlowMotion()

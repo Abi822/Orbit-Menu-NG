@@ -1,5 +1,6 @@
 #include "Items/PagesAddAndRemove.h"
 #include "Items/Pages.h"
+#include "Items/QuickSlotCycle.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items
@@ -69,6 +70,7 @@ namespace Orbit::Items
 		std::shift_left(slots.begin() + a_slot, slots.begin() + slotCount, 1);
 		slots[static_cast<std::size_t>(slotCount - 1)] = AssignedItem{};
 		SlotStore::Get().ReplaceAll(std::move(slots));
+		QuickSlotCycle::Get().RemoveSlot(page, a_slot, slotCount);
 		_counts.slots[static_cast<std::size_t>(page)] = slotCount - 1;
 		++_changes;
 		logger::info("Pages Add And Remove: Page {} slot {} removed, {} slot(s) left", page + 1, a_slot + 1, slotCount - 1);
@@ -166,6 +168,7 @@ namespace Orbit::Items
 			SlotStore::Get().ReplaceAll(pages[0]);
 		}
 		Pages::Get().Restore(std::move(pages));
+		QuickSlotCycle::Get().RemovePage(a_page);
 		std::shift_left(_counts.slots.begin() + a_page, _counts.slots.end(), 1);
 		--_counts.pages;
 		++_changes;

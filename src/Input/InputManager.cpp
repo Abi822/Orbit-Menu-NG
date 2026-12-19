@@ -4,6 +4,7 @@
 #include "Items/Assignment.h"
 #include "Items/EquipController.h"
 #include "Items/PagesAddAndRemove.h"
+#include "Items/QuickSlotCycle.h"
 
 namespace Orbit::Input
 {
@@ -210,7 +211,8 @@ namespace Orbit::Input
 		}
 
 		if (HandleActivationCombo(press, a_settings, a_result) || HandleActivationKey(press, a_settings, a_result) ||
-			HandleAddAndRemoveKey(press, a_settings, a_result) || HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
+			HandleAddAndRemoveKey(press, a_settings, a_result) || HandleQuickSlotCycleKey(press, a_settings, a_result) ||
+			HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
 		{
 			return;
 		}
@@ -289,6 +291,39 @@ namespace Orbit::Input
 			return false;
 		}
 		_state.ChangeSlots(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+		BlockPressLocked(a_press, a_result);
+		return true;
+	}
+
+	bool InputManager::HandleQuickSlotCycleKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		const int slot = _state.HoveredSlot();
+		if (!a_press.down || !_state.IsOpen() || !a_settings.enableQuickSlotCycle || slot < 0)
+		{
+			return false;
+		}
+		const bool next = a_press.code == a_settings.nextItemKey || a_press.code == a_settings.gamepadNextItemKey;
+		const bool previous = a_press.code == a_settings.previousItemKey || a_press.code == a_settings.gamepadPreviousItemKey;
+		if (next && _assignMode)
+		{
+			Items::QuickSlotCycle::Get().AddItem(slot);
+		}
+		else if (previous && _assignMode)
+		{
+			Items::QuickSlotCycle::Get().RemoveItem(slot);
+		}
+		else if (next)
+		{
+			Items::QuickSlotCycle::Get().NextItem(slot);
+		}
+		else if (previous)
+		{
+			Items::QuickSlotCycle::Get().PreviousItem(slot);
+		}
+		else
+		{
+			return false;
+		}
 		BlockPressLocked(a_press, a_result);
 		return true;
 	}

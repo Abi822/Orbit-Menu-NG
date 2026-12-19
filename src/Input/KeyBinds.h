@@ -17,6 +17,8 @@ namespace Orbit::Input
 	inline constexpr int kBindingAdd = -8;
 	inline constexpr int kBindingRemove = -9;
 	inline constexpr int kBindingAddPage = -10;
+	inline constexpr int kBindingNextItem = -11;
+	inline constexpr int kBindingPreviousItem = -12;
 
 	constexpr bool IsKeyboardBind(std::uint32_t a_keybind)
 	{

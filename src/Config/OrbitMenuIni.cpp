@@ -8,6 +8,7 @@ namespace Orbit::Config
 	constexpr auto kControls = "Controls";
 	constexpr auto kAssignment = "Assignment";
 	constexpr auto kPages = "Pages";
+	constexpr auto kQuickSlotCycle = "QuickSlotCycle";
 	constexpr auto kSlowMotion = "SlowMotion";
 	constexpr auto kDisplay = "Display";
 	constexpr auto kIntegration = "Integration";
@@ -65,6 +66,11 @@ namespace Orbit::Config
 		a_visit(kPages, "iPageIndicatorSize", a_settings.pageIndicatorSize);
 		a_visit(kPages, "sPageIndicatorActiveColor", Color{a_settings.pageIndicatorActiveColor});
 		a_visit(kPages, "sPageIndicatorInactiveColor", Color{a_settings.pageIndicatorInactiveColor});
+		a_visit(kQuickSlotCycle, "bEnableQuickSlotCycle", a_settings.enableQuickSlotCycle);
+		a_visit(kQuickSlotCycle, "iNextItemKey", a_settings.nextItemKey);
+		a_visit(kQuickSlotCycle, "iPreviousItemKey", a_settings.previousItemKey);
+		a_visit(kQuickSlotCycle, "iGamepadNextItemKey", a_settings.gamepadNextItemKey);
+		a_visit(kQuickSlotCycle, "iGamepadPreviousItemKey", a_settings.gamepadPreviousItemKey);
 		a_visit(kSlowMotion, "bEnableSlowMotion", a_settings.enableSlowMotion);
 		a_visit(kSlowMotion, "fSlowMotionTimeSpeed", a_settings.slowMotionTimeSpeed);
 		a_visit(kSlowMotion, "fSlowMotionFadeIn", a_settings.slowMotionFadeIn);

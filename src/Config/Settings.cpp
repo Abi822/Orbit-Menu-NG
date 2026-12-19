@@ -47,6 +47,10 @@ namespace Orbit::Config
 		pageIndicatorColumns = std::clamp(pageIndicatorColumns, 1, kMaxNumberOfPages);
 		pageIndicatorSpacing = std::clamp(pageIndicatorSpacing, 0, kMaxPageIndicatorSpacing);
 		pageIndicatorSize = std::clamp(pageIndicatorSize, kMinPageIndicatorSize, kMaxPageIndicatorSize);
+		CheckKey(nextItemKey, a_valueDefault.nextItemKey, false);
+		CheckKey(previousItemKey, a_valueDefault.previousItemKey, false);
+		CheckKey(gamepadNextItemKey, a_valueDefault.gamepadNextItemKey, true);
+		CheckKey(gamepadPreviousItemKey, a_valueDefault.gamepadPreviousItemKey, true);
 		slowMotionTimeSpeed = std::clamp(slowMotionTimeSpeed, kMinSlowMotionTimeSpeed, kMaxSlowMotionTimeSpeed);
 		slowMotionFadeIn = std::clamp(slowMotionFadeIn, 0.0f, kMaxSlowMotionFade);
 		slowMotionFadeOut = std::clamp(slowMotionFadeOut, 0.0f, kMaxSlowMotionFade);
@@ -215,6 +219,15 @@ namespace Orbit::Config
 		pageIndicatorSize = a_from.pageIndicatorSize;
 		pageIndicatorActiveColor = a_from.pageIndicatorActiveColor;
 		pageIndicatorInactiveColor = a_from.pageIndicatorInactiveColor;
+	}
+
+	void Settings::CopyQuickSlotCycle(const Settings &a_from)
+	{
+		enableQuickSlotCycle = a_from.enableQuickSlotCycle;
+		nextItemKey = a_from.nextItemKey;
+		previousItemKey = a_from.previousItemKey;
+		gamepadNextItemKey = a_from.gamepadNextItemKey;
+		gamepadPreviousItemKey = a_from.gamepadPreviousItemKey;
 	}
 
 	void Settings::CopySlowMotion(const Settings &a_from)

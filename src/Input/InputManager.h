@@ -88,6 +88,7 @@ namespace Orbit::Input
 		bool HandleActivationCombo(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleActivationKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleAddAndRemoveKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
+		bool HandleQuickSlotCycleKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleHandKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleBlockedPress(const Press &a_press, Result &a_result);
 		void HandleMenuKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);

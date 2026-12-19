@@ -250,6 +250,8 @@ namespace Orbit::UI::OrbitMenu
 		const auto addPage = _gamepad ? a_settings.gamepadAddPageKey : a_settings.addPageKey;
 		const auto previousPage = _gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;
 		const auto nextPage = _gamepad ? a_settings.gamepadNextPageKey : a_settings.nextPageKey;
+		const auto nextItem = _gamepad ? a_settings.gamepadNextItemKey : a_settings.nextItemKey;
+		const auto previousItem = _gamepad ? a_settings.gamepadPreviousItemKey : a_settings.previousItemKey;
 		const bool addAndRemove = _assign && a_settings.enableSlotAndPageRemoval;
 		if (addAndRemove && left == remove)
 		{
@@ -275,6 +277,15 @@ namespace Orbit::UI::OrbitMenu
 			{
 				AddHintAction(a_text, {addPage}, Measure(a_text, Translation::Translate("Add Page")), true);
 			}
+		}
+		if (a_settings.enableQuickSlotCycle && _assign)
+		{
+			AddHintAction(a_text, {nextItem}, Measure(a_text, Translation::Translate("Add Item")), true);
+			AddHintAction(a_text, {previousItem}, Measure(a_text, Translation::Translate("Remove Item")), true);
+		}
+		else if (a_settings.enableQuickSlotCycle)
+		{
+			AddHintAction(a_text, {previousItem, nextItem}, Measure(a_text, Translation::Translate("Cycle Item")), true);
 		}
 		if (a_settings.enablePages)
 		{
