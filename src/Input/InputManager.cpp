@@ -545,7 +545,7 @@ namespace Orbit::Input
 		_pressBlocked[*code] = true;
 		_capture.active = false;
 		_capture.result = CapturedKey{_capture.binding.id, *code};
-		logger::info("InputManager: Key captured: {} ({})", *code, KeyName(*code));
+		logger::info("Input Manager: Key captured: {} ({})", *code, KeyName(*code));
 		return true;
 	}
 

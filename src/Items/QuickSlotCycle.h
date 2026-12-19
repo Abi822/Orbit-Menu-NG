@@ -8,7 +8,13 @@ namespace Orbit::Items
 	class QuickSlotCycle
 	{
 	public:
-		using Cycle = std::vector<AssignedItem>;
+		struct Cycle
+		{
+			std::vector<AssignedItem> others;
+			int position = 0;
+			int ItemCount() const { return static_cast<int>(others.size()) + 1; }
+		};
+
 		using CycleArray = std::array<Core::PerSlot<Cycle>, Config::Settings::kMaxNumberOfPages>;
 		static QuickSlotCycle &Get();
 		void AddItem(int a_slot);
@@ -18,6 +24,7 @@ namespace Orbit::Items
 		void RemoveSlot(int a_page, int a_slot, int a_slotCount);
 		void RemovePage(int a_page);
 		void ClearExtraPages();
+		Core::PerSlot<Cycle> CurrentPage() const;
 		CycleArray Snapshot() const;
 		void Restore(CycleArray a_cycles);
 		void Revert();

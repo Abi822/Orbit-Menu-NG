@@ -217,8 +217,9 @@ namespace Orbit::Items::Serialization
 			{
 				const auto &cycle = cycles[static_cast<std::size_t>(page)][static_cast<std::size_t>(slot)];
 				SlotArray items{};
-				std::ranges::copy(cycle, items.begin());
-				written = written && WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.size()));
+				std::ranges::copy(cycle.others, items.begin());
+				written = written && a_serialization.WriteRecordData(static_cast<std::uint32_t>(cycle.position)) &&
+						  WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.others.size()));
 			}
 		}
 		if (!written)
@@ -237,11 +238,14 @@ namespace Orbit::Items::Serialization
 		{
 			for (std::uint32_t slot = 0; read && slot < slotCount; ++slot)
 			{
+				std::uint32_t position = 0;
 				SlotArray items{};
-				read = ReadSlots(a_serialization, items);
+				read = a_serialization.ReadRecordData(position) == sizeof(position) && ReadSlots(a_serialization, items);
 				if (read && page < cycles.size() && slot < cycles[page].size())
 				{
-					std::ranges::copy_if(items, std::back_inserter(cycles[page][slot]), std::not_fn(&AssignedItem::IsEmpty));
+					auto &cycle = cycles[page][slot];
+					std::ranges::copy_if(items, std::back_inserter(cycle.others), std::not_fn(&AssignedItem::IsEmpty));
+					cycle.position = std::min(static_cast<int>(position), cycle.ItemCount() - 1);
 				}
 			}
 		}

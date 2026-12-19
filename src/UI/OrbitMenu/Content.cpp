@@ -2,6 +2,7 @@
 #include "Items/EquipController.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
+#include "Items/QuickSlotCycle.h"
 #include "Items/SlotStore.h"
 #include "Items/SlotViewBuilder.h"
 #include "Translation/Translation.h"
@@ -72,6 +73,21 @@ namespace Orbit::UI::OrbitMenu
 		}
 		const auto &shortName = initials.size() > 1 ? initials : name;
 		return SKSE::stl::utf16_to_utf8(shortName.substr(0, kKeyLength)).value_or(std::string{});
+	}
+
+	static void AddQuickSlotCycleStats(Core::PerSlot<Core::SlotView> &a_views)
+	{
+		const auto cycles = Items::QuickSlotCycle::Get().CurrentPage();
+		for (std::size_t slot = 0; slot < a_views.size(); ++slot)
+		{
+			const auto &cycle = cycles[slot];
+			auto &view = a_views[slot];
+			if (view.state == Core::SlotState::kEmpty || cycle.others.empty())
+			{
+				continue;
+			}
+			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Quick Slot"), std::to_string(cycle.position + 1), Translation::Translate("of {}", cycle.ItemCount())});
+		}
 	}
 
 	static ItemDescriptionLayout DescriptionFor(const Core::ItemDescription &a_description, bool a_hasIcon, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
@@ -173,6 +189,10 @@ namespace Orbit::UI::OrbitMenu
 		_lastEquippedSlot = Items::EquipController::Get().LastEquippedSlot();
 
 		auto views = Items::SlotViewBuilder::DescribeAll(Items::SlotStore::Get().Snapshot(), a_settings);
+		if (a_settings.enableQuickSlotCycle)
+		{
+			AddQuickSlotCycleStats(views);
+		}
 		if (views == _views)
 		{
 			return false;
