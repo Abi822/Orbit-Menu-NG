@@ -13,10 +13,10 @@ namespace Orbit::Config::SettingsMenu
 		static void OnMenuClosed();
 
 	private:
-		class Page;
 		MenuFrameworkConfig() = default;
 		static MenuFrameworkConfig &Get();
-		void Render(void (Page::*a_draw)());
+		template <class Page>
+		void Render();
 		void SaveNow();
 		void SetStatus(std::string a_text);
 		std::string Status() const;

@@ -1,10 +1,17 @@
 #include "Config/SettingsMenu/MenuFrameworkBase.h"
 #include <SKSEMenuFramework.h>
+#include "Input/InputManager.h"
 #include "Translation/Translation.h"
 #include <map>
 
 namespace Orbit::Config::SettingsMenu
 {
+	constexpr std::array kSlotTextPositions{"Top left", "Top middle", "Top right", "Bottom left", "Bottom middle", "Bottom right", "Next to name"};
+
+	MenuFrameworkBase::MenuFrameworkBase(Settings &a_settings) : _settings(a_settings), _capturing(Input::InputManager::Get().CapturingBinding())
+	{
+	}
+
 	// Returns where a binding key is stored in settings
 	std::uint32_t *MenuFrameworkBase::BoundKey(Settings &a_settings, Input::KeyBinding a_binding)
 	{
@@ -43,8 +50,7 @@ namespace Orbit::Config::SettingsMenu
 	const char *MenuFrameworkBase::Label(const char *a_label)
 	{
 		const std::string_view label{a_label};
-		const auto id = label.find("##");
-		const auto english = label.substr(0, id);
+		const auto english = label.substr(0, label.find("##"));
 		const auto text = Translation::Translate(english);
 		if (text == english)
 		{
@@ -54,7 +60,7 @@ namespace Orbit::Config::SettingsMenu
 		auto found = labels.find(label);
 		if (found == labels.end())
 		{
-			found = labels.emplace(label, std::string{text} + std::string{id == std::string_view::npos ? std::string_view{} : label.substr(id)}).first;
+			found = labels.emplace(label, std::string{text} + std::string{label.substr(english.size())}).first;
 		}
 		return found->second.c_str();
 	}
@@ -124,5 +130,72 @@ namespace Orbit::Config::SettingsMenu
 		ImGuiMCP::PopID();
 		ImGuiMCP::SameLine();
 		Color(a_label, a_argb);
+	}
+
+	void MenuFrameworkBase::Choice(const char *a_label, std::int32_t &a_value, std::int32_t a_last)
+	{
+		std::array<const char *, kSlotTextPositions.size()> items{};
+		std::ranges::transform(kSlotTextPositions, items.begin(), [](const char *a_item)
+							   { return Translation::Translate(a_item); });
+		_save |= ImGuiMCP::Combo(Label(a_label), &a_value, items.data(), a_last + 1);
+	}
+
+	void MenuFrameworkBase::KeyRow(const char *a_label, int a_binding)
+	{
+		ImGuiMCP::Text("%s", Translation::Translate(a_label));
+		ImGuiMCP::SameLine();
+		KeyButtons(a_binding);
+	}
+
+	void MenuFrameworkBase::KeyButtons(int a_binding)
+	{
+		bool first = true;
+		for (const bool gamepad : {false, true})
+		{
+			if (auto *key = BoundKey(_settings, {a_binding, gamepad}))
+			{
+				if (!first)
+				{
+					ImGuiMCP::SameLine();
+				}
+				KeyButton({a_binding, gamepad}, *key);
+				first = false;
+			}
+		}
+	}
+
+	void MenuFrameworkBase::KeyButton(Input::KeyBinding a_binding, std::uint32_t &a_key)
+	{
+		using namespace ImGuiMCP;
+		if (_capturing == a_binding)
+		{
+			Text("%s", Translation::Translate(a_binding.gamepad ? "Press a controller button..." : "Press a keyboard or mouse button..."));
+			return;
+		}
+
+		const int gamepad = a_binding.gamepad ? 1 : 0;
+		const auto name = Input::KeyName(a_key);
+		const auto label = a_binding.gamepad ? Translation::Translate("Controller: {}", name) : name;
+		if (Button(std::format("{}##orbit_bind_{}_{}", label, a_binding.id, gamepad).c_str()))
+		{
+			Input::InputManager::Get().BeginKeyCapture(a_binding);
+		}
+		if (a_binding.id == Input::kBindingActivationModifier)
+		{
+			Tooltip("Click, then press the new controller activation button.");
+		}
+		else
+		{
+			Tooltip(a_binding.gamepad ? "Click, then press the new controller button." : "Click, then press the new keyboard or mouse button.");
+		}
+		if (a_key != Input::kKeyBindNone)
+		{
+			SameLine();
+			if (Button(std::format("{}##orbit_unbind_{}_{}", Translation::Translate("Unbind"), a_binding.id, gamepad).c_str()))
+			{
+				a_key = Input::kKeyBindNone;
+				_save = true;
+			}
+		}
 	}
 }
