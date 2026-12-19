@@ -269,7 +269,7 @@ namespace Orbit::Config
 		OrbitMenuIni file;
 		if (const SI_Error result = file.Load(OrbitMenuIni::kDefaultsPath); result < 0)
 		{
-			logger::error("Settings: {} could not be read!{}", OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
+			logger::error("Settings: {} could not be read, Ini error {}!", OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
 			return false;
 		}
 		file.Read(a_settings);
@@ -281,7 +281,7 @@ namespace Orbit::Config
 		OrbitMenuIni file;
 		if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result < 0)
 		{
-			logger::warn("Settings: {} could not be read! {}, using the default settings!", OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
+			logger::warn("Settings: {} could not be read, Ini error {}, using the default settings!", OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
 			return;
 		}
 		file.Read(a_settings);

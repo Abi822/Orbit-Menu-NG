@@ -322,7 +322,7 @@ namespace Orbit::Config
 		const SI_Error result = _ini.SaveFile(a_path.c_str(), false);
 		if (result < 0)
 		{
-			logger::error("Orbit Menu Ini: Could not write {} Ini error!{}", a_path.string(), static_cast<int>(result));
+			logger::error("Orbit Menu Ini: Could not write {}, Ini error {}!", a_path.string(), static_cast<int>(result));
 			return false;
 		}
 		return true;

@@ -44,7 +44,7 @@ namespace Orbit::UI::OrbitMenu
 		const int drawn = DrawMissing(a_requests);
 		if (drawn > 0 && !sizesChanged)
 		{
-			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} cached", drawn, _icons.size(), _maxIcons);
+			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} slots cached", drawn, _icons.size(), _maxIcons);
 		}
 	}
 
@@ -128,7 +128,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			Store(index, request);
 		}
-		logger::info("Icon Cache: Loading finished {} of {} cached", _icons.size(), _maxIcons);
+		logger::info("Icon Cache: Loading finished {} of {} slots cached", _icons.size(), _maxIcons);
 	}
 
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const

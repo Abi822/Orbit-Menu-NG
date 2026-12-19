@@ -31,7 +31,7 @@ namespace Orbit::Translation
 				++count;
 			}
 		}
-		logger::info("Translation: {} loaded from {}", count, name);
+		logger::info("Translation: {} translated text(s) loaded from {}", count, name);
 	}
 
 	void LoadTranslation(std::string_view a_path)
