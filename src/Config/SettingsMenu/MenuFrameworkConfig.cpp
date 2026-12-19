@@ -45,7 +45,12 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Slots"));
+			const bool enabled = _settings.enableSlotAndPageRemoval;
 			Check("Enable Slot and Page Removal##orbit", _settings.enableSlotAndPageRemoval);
+			if (_settings.enableSlotAndPageRemoval && !enabled)
+			{
+				Items::PagesAddAndRemove::Get().Reset(_settings);
+			}
 			if (_settings.enableSlotAndPageRemoval)
 			{
 				KeyRow("Add:", Input::kBindingAdd);
@@ -342,7 +347,7 @@ namespace Orbit::Config::SettingsMenu
 			{
 				int pages = Items::PagesAddAndRemove::Get().PageCount(_settings);
 				Number("Number of Pages##orbit", pages, 1, Settings::kMaxNumberOfPages);
-				Items::PagesAddAndRemove::Get().SetPageCount(pages);
+				Items::PagesAddAndRemove::Get().SetPageCount(pages, _settings);
 			}
 			else
 			{

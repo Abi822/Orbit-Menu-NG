@@ -153,8 +153,7 @@ namespace Orbit::Items::Serialization
 
 	static void SaveCounts(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
 	{
-		const auto counts = PagesAddAndRemove::Get().Snapshot();
-		if (!a_settings.enableSlotAndPageRemoval || counts == PagesAddAndRemove::Counts{})
+		if (!a_settings.enableSlotAndPageRemoval)
 		{
 			return;
 		}
@@ -163,10 +162,11 @@ namespace Orbit::Items::Serialization
 			logger::error("Serialization: SKSE co-save could not open the slot and page count record!");
 			return;
 		}
+		const auto counts = PagesAddAndRemove::Get().Snapshot();
 		bool written = a_serialization.WriteRecordData(counts.pages);
-		for (const auto removed : counts.removedSlots)
+		for (const auto slots : counts.slots)
 		{
-			written = written && a_serialization.WriteRecordData(removed);
+			written = written && a_serialization.WriteRecordData(slots);
 		}
 		if (!written)
 		{
@@ -178,10 +178,10 @@ namespace Orbit::Items::Serialization
 	{
 		PagesAddAndRemove::Counts counts;
 		bool read = a_serialization.ReadRecordData(counts.pages) == sizeof(counts.pages);
-		for (auto &removed : counts.removedSlots)
+		for (auto &slots : counts.slots)
 		{
-			read = read && a_serialization.ReadRecordData(removed) == sizeof(removed);
-			removed = std::max(removed, 0);
+			read = read && a_serialization.ReadRecordData(slots) == sizeof(slots);
+			slots = std::max(slots, 0);
 		}
 		if (!read)
 		{
@@ -241,7 +241,7 @@ namespace Orbit::Items::Serialization
 	{
 		SlotStore::Get().ReplaceAll({});
 		Pages::Get().Revert();
-		PagesAddAndRemove::Get().Restore({});
+		PagesAddAndRemove::Get().Reset(Config::SettingsStore::Get().Snapshot());
 		EquipController::Get().Revert();
 	}
 
