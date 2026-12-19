@@ -39,10 +39,13 @@ namespace Orbit::Config
 		a_visit(kControls, "iGamepadSwapHandsKey", a_settings.gamepadSwapHandsKey);
 		a_visit(kAssignment, "bEnableMoreSlots", a_settings.enableMoreSlots);
 		a_visit(kAssignment, "iNumberOfSlots", a_settings.numberOfSlots);
-		a_visit(kAssignment, "iAddSlotKey", a_settings.addSlotKey);
-		a_visit(kAssignment, "iRemoveSlotKey", a_settings.removeSlotKey);
-		a_visit(kAssignment, "iGamepadAddSlotKey", a_settings.gamepadAddSlotKey);
-		a_visit(kAssignment, "iGamepadRemoveSlotKey", a_settings.gamepadRemoveSlotKey);
+		a_visit(kAssignment, "bEnableSlotAndPageRemoval", a_settings.enableSlotAndPageRemoval);
+		a_visit(kAssignment, "iAddKey", a_settings.addKey);
+		a_visit(kAssignment, "iRemoveKey", a_settings.removeKey);
+		a_visit(kAssignment, "iAddPageKey", a_settings.addPageKey);
+		a_visit(kAssignment, "iGamepadAddKey", a_settings.gamepadAddKey);
+		a_visit(kAssignment, "iGamepadRemoveKey", a_settings.gamepadRemoveKey);
+		a_visit(kAssignment, "iGamepadAddPageKey", a_settings.gamepadAddPageKey);
 		for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
 		{
 			a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);
@@ -109,6 +112,8 @@ namespace Orbit::Config
 		a_visit(kDisplay, "bShowSlotEmpty", a_settings.showSlotEmpty);
 		a_visit(kDisplay, "sSlotEmptyColor", Color{a_settings.slotEmptyColor});
 		a_visit(kDisplay, "iSlotEmptyTextSize", a_settings.slotEmptyTextSize);
+		a_visit(kDisplay, "sNoSlotsColor", Color{a_settings.noSlotsColor});
+		a_visit(kDisplay, "iNoSlotsTextSize", a_settings.noSlotsTextSize);
 		a_visit(kDisplay, "bShowSlotKeys", a_settings.showSlotKeys);
 		a_visit(kDisplay, "bShowSlotKeysOnController", a_settings.showSlotKeysOnController);
 		a_visit(kDisplay, "sSlotKeyColor", Color{a_settings.slotKeyColor});

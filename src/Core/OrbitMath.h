@@ -11,9 +11,9 @@ namespace Orbit::Core
 	inline constexpr float kPi = std::numbers::pi_v<float>;
 	inline constexpr float kTwoPi = 2.0f * kPi;
 
-	inline float AngleFromUp(ImVec2 a_v)
+	inline float AngleFromUp(ImVec2 a_direction)
 	{
-		float angle = std::atan2(a_v.x, -a_v.y);
+		float angle = std::atan2(a_direction.x, -a_direction.y);
 		if (angle < 0.0f)
 		{
 			angle += kTwoPi;

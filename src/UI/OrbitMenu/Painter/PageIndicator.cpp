@@ -7,7 +7,7 @@ namespace Orbit::UI::OrbitMenu
 	std::vector<ImVec2> Painter::PageIndicatorSpots(ImVec2 a_across, ImVec2 a_down, float a_distance) const
 	{
 		const auto &settings = _scene.settings;
-		const int count = settings.numberOfPages;
+		const int count = _scene.content.PageCount();
 		const int columns = std::min(settings.pageIndicatorColumns, count);
 		const int rows = (count + columns - 1) / columns;
 		const ImVec2 middle = _layout.center + ImVec2{Px(static_cast<float>(settings.pageIndicatorX)), Px(static_cast<float>(settings.pageIndicatorY))};

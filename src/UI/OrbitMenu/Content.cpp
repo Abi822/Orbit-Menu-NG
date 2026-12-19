@@ -1,6 +1,7 @@
 #include "UI/OrbitMenu/Content.h"
 #include "Items/EquipController.h"
 #include "Items/Pages.h"
+#include "Items/PagesAddAndRemove.h"
 #include "Items/SlotStore.h"
 #include "Items/SlotViewBuilder.h"
 #include "Translation/Translation.h"
@@ -112,9 +113,13 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		const int page = a_settings.enablePages ? Items::Pages::Get().Current() : 0;
-		if (redoAll || modeChanged || page != _page)
+		const auto pageChanges = Items::PagesAddAndRemove::Get().ChangeCount();
+		if (redoAll || modeChanged || page != _page || pageChanges != _seenPageChanges)
 		{
 			_page = page;
+			_seenPageChanges = pageChanges;
+			_slots = Items::PagesAddAndRemove::Get().SlotCount(a_settings);
+			_pages = Items::PagesAddAndRemove::Get().PageCount(a_settings);
 			LayoutControlsHint(text, a_settings);
 		}
 	}
@@ -129,7 +134,8 @@ namespace Orbit::UI::OrbitMenu
 		auto settings = a_settings;
 		settings.showItemDescription = false;
 		const auto pages = Items::Pages::Get().Snapshot();
-		for (std::size_t page = 0; page < static_cast<std::size_t>(a_settings.numberOfPages); ++page)
+		const auto count = static_cast<std::size_t>(Items::PagesAddAndRemove::Get().PageCount(a_settings));
+		for (std::size_t page = 0; page < count; ++page)
 		{
 			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))
 			{
@@ -178,6 +184,7 @@ namespace Orbit::UI::OrbitMenu
 	void Content::LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin)
 	{
 		_empty = Measure(a_text, Translation::Translate("Empty"));
+		_noSlots = Measure(a_text, Translation::Translate("No Slots"));
 		Core::PerSlot<IconRequest> icons;
 		for (std::size_t i = 0; i < _views.size(); ++i)
 		{
@@ -235,13 +242,23 @@ namespace Orbit::UI::OrbitMenu
 	void Content::LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
 		const auto open = _gamepad ? a_settings.gamepadActivationKey : a_settings.activationKey;
-		const auto left = _gamepad ? a_settings.gamepadLeftHandKey : a_settings.leftHandKey;
-		const auto right = _gamepad ? a_settings.gamepadRightHandKey : a_settings.rightHandKey;
+		auto left = _gamepad ? a_settings.gamepadLeftHandKey : a_settings.leftHandKey;
+		auto right = _gamepad ? a_settings.gamepadRightHandKey : a_settings.rightHandKey;
 		const auto swap = _gamepad ? a_settings.gamepadSwapHandsKey : a_settings.swapHandsKey;
-		const auto addSlot = _gamepad ? a_settings.gamepadAddSlotKey : a_settings.addSlotKey;
-		const auto removeSlot = _gamepad ? a_settings.gamepadRemoveSlotKey : a_settings.removeSlotKey;
+		const auto add = _gamepad ? a_settings.gamepadAddKey : a_settings.addKey;
+		const auto remove = _gamepad ? a_settings.gamepadRemoveKey : a_settings.removeKey;
+		const auto addPage = _gamepad ? a_settings.gamepadAddPageKey : a_settings.addPageKey;
 		const auto previousPage = _gamepad ? a_settings.gamepadPreviousPageKey : a_settings.previousPageKey;
 		const auto nextPage = _gamepad ? a_settings.gamepadNextPageKey : a_settings.nextPageKey;
+		const bool addAndRemove = _assign && a_settings.enableSlotAndPageRemoval;
+		if (addAndRemove && left == remove)
+		{
+			left = Input::kKeyBindNone;
+		}
+		if (addAndRemove && right == remove)
+		{
+			right = Input::kKeyBindNone;
+		}
 
 		_controlsHint.clear();
 		AddHintAction(a_text, {open}, Measure(a_text, Translation::Translate(a_settings.releaseToEquip && !_assign ? "Equip" : "Close")));
@@ -250,10 +267,14 @@ namespace Orbit::UI::OrbitMenu
 		{
 			AddHintAction(a_text, {swap}, Measure(a_text, Translation::Translate("Swap hands")));
 		}
-		if (a_settings.enableMoreSlots)
+		if (addAndRemove)
 		{
-			AddHintAction(a_text, {addSlot}, Measure(a_text, Translation::Translate("Add Slot")), true);
-			AddHintAction(a_text, {removeSlot}, Measure(a_text, Translation::Translate("Remove Slot")), true);
+			AddHintAction(a_text, {add}, Measure(a_text, Translation::Translate("Add")), true);
+			AddHintAction(a_text, {remove}, Measure(a_text, Translation::Translate("Remove")), true);
+			if (a_settings.enablePages)
+			{
+				AddHintAction(a_text, {addPage}, Measure(a_text, Translation::Translate("Add Page")), true);
+			}
 		}
 		if (a_settings.enablePages)
 		{
@@ -281,10 +302,10 @@ namespace Orbit::UI::OrbitMenu
 
 	TextLine Content::PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const
 	{
-		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page));
-		for (int page = 0; page < a_settings.numberOfPages; ++page)
+		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page, _pages));
+		for (int page = 0; page < _pages; ++page)
 		{
-			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page));
+			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page, _pages));
 			label.widthPerPixel = std::max(label.widthPerPixel, other.widthPerPixel);
 		}
 		return label;

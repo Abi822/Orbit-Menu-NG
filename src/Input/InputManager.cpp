@@ -3,7 +3,7 @@
 #include "Integration/MenuFramework/MenuFrameworkBridge.h"
 #include "Items/Assignment.h"
 #include "Items/EquipController.h"
-#include "Items/Pages.h"
+#include "Items/PagesAddAndRemove.h"
 
 namespace Orbit::Input
 {
@@ -33,23 +33,6 @@ namespace Orbit::Input
 			return 1;
 		}
 		if (a_keybind == a_settings.previousPageKey || a_keybind == a_settings.gamepadPreviousPageKey)
-		{
-			return -1;
-		}
-		return 0;
-	}
-
-	static int SlotStep(const Config::Settings &a_settings, std::uint32_t a_keybind)
-	{
-		if (!a_settings.enableMoreSlots)
-		{
-			return 0;
-		}
-		if (a_keybind == a_settings.addSlotKey || a_keybind == a_settings.gamepadAddSlotKey)
-		{
-			return 1;
-		}
-		if (a_keybind == a_settings.removeSlotKey || a_keybind == a_settings.gamepadRemoveSlotKey)
 		{
 			return -1;
 		}
@@ -115,11 +98,9 @@ namespace Orbit::Input
 		}
 		if (result.pageStep != 0)
 		{
-			Items::Pages::Get().Turn(result.pageStep);
-		}
-		if (result.saveSettings)
-		{
-			Config::SettingsStore::Get().Save();
+			Items::PagesAddAndRemove::Get().TurnPage(result.pageStep);
+			std::scoped_lock lock{_lock};
+			_state.ChangeSlots(Items::PagesAddAndRemove::Get().SlotCount(CurrentSettingsLocked()));
 		}
 		return result.block;
 	}
@@ -166,7 +147,6 @@ namespace Orbit::Input
 		default:
 			break;
 		}
-		result.saveSettings = !_state.IsOpen() && std::exchange(_slotsChanged, false);
 		return result;
 	}
 
@@ -193,21 +173,6 @@ namespace Orbit::Input
 			_settings = store.Snapshot();
 		}
 		return _settings;
-	}
-
-	void InputManager::ChangeSlotsLocked(int a_step)
-	{
-		auto &store = Config::SettingsStore::Get();
-		auto settings = store.Snapshot();
-		const int slots = std::clamp(settings.numberOfSlots + a_step, Config::Settings::kMinNumberOfSlots, Config::Settings::kMaxNumberOfSlots);
-		if (slots == settings.numberOfSlots)
-		{
-			return;
-		}
-		settings.numberOfSlots = slots;
-		store.Set(settings);
-		_state.ChangeSlots(slots);
-		_slotsChanged = true;
 	}
 
 	bool InputManager::RunSlotAction(const SlotAction &a_action) const
@@ -245,7 +210,7 @@ namespace Orbit::Input
 		}
 
 		if (HandleActivationCombo(press, a_settings, a_result) || HandleActivationKey(press, a_settings, a_result) ||
-			HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
+			HandleAddAndRemoveKey(press, a_settings, a_result) || HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
 		{
 			return;
 		}
@@ -298,6 +263,33 @@ namespace Orbit::Input
 			return true;
 		}
 		a_result.block = _pressBlocked[a_press.code] || _state.IsOpen();
+		return true;
+	}
+
+	bool InputManager::HandleAddAndRemoveKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	{
+		if (!a_press.down || !_assignMode || !_state.IsOpen() || !a_settings.enableSlotAndPageRemoval)
+		{
+			return false;
+		}
+		if ((a_press.code == a_settings.addKey || a_press.code == a_settings.gamepadAddKey) && _state.HoveredSlot() < 0)
+		{
+			Items::PagesAddAndRemove::Get().AddSlot(a_settings);
+		}
+		else if (a_press.code == a_settings.removeKey || a_press.code == a_settings.gamepadRemoveKey)
+		{
+			Items::PagesAddAndRemove::Get().Remove(_state.HoveredSlot(), a_settings);
+		}
+		else if (a_press.code == a_settings.addPageKey || a_press.code == a_settings.gamepadAddPageKey)
+		{
+			Items::PagesAddAndRemove::Get().AddPage(a_settings);
+		}
+		else
+		{
+			return false;
+		}
+		_state.ChangeSlots(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+		BlockPressLocked(a_press, a_result);
 		return true;
 	}
 
@@ -364,12 +356,6 @@ namespace Orbit::Input
 			BlockPressLocked(a_press, a_result);
 			return;
 		}
-		if (const int step = SlotStep(a_settings, a_press.code); step != 0)
-		{
-			ChangeSlotsLocked(step);
-			BlockPressLocked(a_press, a_result);
-			return;
-		}
 		// Stop every other button in inventory so that nothing gets equipped or unequipped by accident.
 		if (_assignMode)
 		{
@@ -389,7 +375,7 @@ namespace Orbit::Input
 		{
 			return;
 		}
-		if (const auto slot = SlotOfKey(a_settings, a_press.code))
+		if (const auto slot = SlotOfKey(a_settings, a_press.code); slot && *slot < Items::PagesAddAndRemove::Get().SlotCount(a_settings))
 		{
 			a_result.slotAction = SlotAction{*slot, Hand::kDefault, true};
 		}
@@ -453,7 +439,7 @@ namespace Orbit::Input
 
 	void InputManager::OpenLocked(bool a_gamepad, bool a_assign)
 	{
-		_state.Open(CurrentSettingsLocked().SlotCount());
+		_state.Open(Items::PagesAddAndRemove::Get().SlotCount(CurrentSettingsLocked()));
 		_stickCentered = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;

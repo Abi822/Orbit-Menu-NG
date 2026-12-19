@@ -35,8 +35,9 @@ namespace Orbit::UI::OrbitMenu
 		const auto input = _animation.Track(Input::InputManager::Get().GetSnapshot());
 		UpdateContent(a_font, input);
 		UpdateImages(a_display, input.gamepad);
+		const int slots = _content.SlotCount();
 		const int hovered = input.previewing ? _content.FirstFilledSlot() : input.hoveredSlot;
-		if (!_animation.Animate(hovered, _settings.SlotCount(), _settings.animationSpeed))
+		if (!_animation.Animate(hovered < slots ? hovered : -1, slots, _settings.animationSpeed))
 		{
 			return;
 		}
@@ -72,6 +73,6 @@ namespace Orbit::UI::OrbitMenu
 		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
 		_skinImages.Update(_skin, pixelScale, _settings);
 		_keyIcons.Update(_settings, _seenSettingsChanges.value_or(0), a_gamepad);
-		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), pixelScale, _settings);
+		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), pixelScale, _settings, _content.PageCount());
 	}
 }

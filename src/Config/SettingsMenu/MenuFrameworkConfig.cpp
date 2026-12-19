@@ -7,6 +7,7 @@
 #include "Integration/I4/Icons.h"
 #include "Integration/ImGuiIcons/KeyIcons.h"
 #include "Items/Pages.h"
+#include "Items/PagesAddAndRemove.h"
 #include "Items/SlotStore.h"
 #include "Translation/Translation.h"
 #include "UI/OrbitMenu/OrbitRenderer.h"
@@ -44,11 +45,16 @@ namespace Orbit::Config::SettingsMenu
 
 			NewLine();
 			SeparatorText(Translation::Translate("Slots"));
+			Check("Enable Slot and Page Removal##orbit", _settings.enableSlotAndPageRemoval);
+			if (_settings.enableSlotAndPageRemoval)
+			{
+				KeyRow("Add:", Input::kBindingAdd);
+				KeyRow("Remove:", Input::kBindingRemove);
+				KeyRow("Add Page:", Input::kBindingAddPage);
+			}
 			Check("Enable More Slots##orbit", _settings.enableMoreSlots);
 			if (_settings.enableMoreSlots)
 			{
-				KeyRow("Add Slot:", Input::kBindingAddSlot);
-				KeyRow("Remove Slot:", Input::kBindingRemoveSlot);
 				Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 			}
 			else
@@ -57,7 +63,8 @@ namespace Orbit::Config::SettingsMenu
 			}
 			const float fontSize = GetFontSize();
 			const auto slots = Items::SlotStore::Get().Snapshot();
-			for (int i = 0; i < _settings.SlotCount(); ++i)
+			const int slotCount = Items::PagesAddAndRemove::Get().SlotCount(_settings);
+			for (int i = 0; i < slotCount; ++i)
 			{
 				const auto &slot = slots[static_cast<std::size_t>(i)];
 				Text("%s %d", Translation::Translate("Slot"), i + 1);
@@ -289,6 +296,10 @@ namespace Orbit::Config::SettingsMenu
 			Number("##orbit_slot_empty_size", _settings.slotEmptyTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
 			Color("##orbit_slot_empty_color", _settings.slotEmptyColor);
 			Spacing();
+			Text("%s", Translation::Translate("No Slots"));
+			Number("##orbit_no_slots_size", _settings.noSlotsTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
+			Color("##orbit_no_slots_color", _settings.noSlotsColor);
+			Spacing();
 			Text("%s", Translation::Translate("Slot Key"));
 			Number("##orbit_slot_key_size", _settings.slotKeyTextSize, Settings::kMinTextSize, Settings::kMaxTextSize);
 			Color("##orbit_slot_key_color", _settings.slotKeyColor);
@@ -327,7 +338,16 @@ namespace Orbit::Config::SettingsMenu
 
 			SeparatorText(Translation::Translate("Pages"));
 			Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or decreased.");
-			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
+			if (_settings.enableSlotAndPageRemoval)
+			{
+				int pages = Items::PagesAddAndRemove::Get().PageCount(_settings);
+				Number("Number of Pages##orbit", pages, 1, Settings::kMaxNumberOfPages);
+				Items::PagesAddAndRemove::Get().SetPageCount(pages);
+			}
+			else
+			{
+				Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
+			}
 			KeyRow("Next Page:", Input::kBindingNextPage);
 			KeyRow("Previous Page:", Input::kBindingPreviousPage);
 

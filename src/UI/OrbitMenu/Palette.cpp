@@ -64,6 +64,7 @@ namespace Orbit::UI::OrbitMenu
 		colors.slotNameHovered = Shade(colors.slotName, kBrighter, 1.0f);
 		colors.slotNameDim = Shade(colors.slotName, kDimmer, 1.0f);
 		colors.slotEmpty = FromArgb(a_settings.slotEmptyColor, 1.0f);
+		colors.noSlots = FromArgb(a_settings.noSlotsColor, 1.0f);
 		colors.slotKey = FromArgb(a_settings.slotKeyColor, 1.0f);
 		colors.hand = FromArgb(a_settings.handColor, 1.0f);
 		colors.equipped = FromArgb(a_settings.equippedColor, 1.0f);

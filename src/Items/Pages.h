@@ -12,9 +12,10 @@ namespace Orbit::Items
 		static Pages &Get();
 		int Current() const { return _current; }
 		void Turn(int a_step);
+		void Show(int a_page);
 		void LeaveHiddenPage(const Config::Settings &a_settings);
 		void ClearExtraPages();
-		static std::string PageHint(const Config::Settings &a_settings, int a_page);
+		static std::string PageHint(const Config::Settings &a_settings, int a_page, int a_pages);
 		PageArray Snapshot() const;
 		void Restore(PageArray a_pages);
 		void Revert();

@@ -2,6 +2,7 @@
 #include "Items/EquipController.h"
 #include "Items/ItemKind.h"
 #include "Items/Pages.h"
+#include "Items/PagesAddAndRemove.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items::Serialization
@@ -11,6 +12,8 @@ namespace Orbit::Items::Serialization
 	constexpr std::uint32_t kSlotsVersion = 1;
 	constexpr std::uint32_t kPagesRecord = 'PAGS';
 	constexpr std::uint32_t kPagesVersion = 1;
+	constexpr std::uint32_t kSlotAndPageCountRecord = 'SPCT';
+	constexpr std::uint32_t kSlotAndPageCountVersion = 1;
 	constexpr std::size_t kMaxNameLength = 512;
 
 	static bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_slotCount)
@@ -18,23 +21,23 @@ namespace Orbit::Items::Serialization
 		return std::ranges::all_of(a_slots.begin(), a_slots.begin() + a_slotCount, &AssignedItem::IsEmpty);
 	}
 
-	[[nodiscard]] static bool WriteSlots(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_slotCount)
+	[[nodiscard]] static bool WriteSlots(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
-		bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(a_slotCount));
+		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(a_slotCount));
 		for (std::int32_t i = 0; i < a_slotCount; ++i)
 		{
 			const auto &slot = a_slots[static_cast<std::size_t>(i)];
 			const auto length = static_cast<std::uint16_t>(std::min(slot.name.size(), kMaxNameLength));
-			written = written && a_intfc.WriteRecordData(slot.formID) && a_intfc.WriteRecordData(length) &&
-					  (length == 0 || a_intfc.WriteRecordData(slot.name.data(), length));
+			written = written && a_serialization.WriteRecordData(slot.formID) && a_serialization.WriteRecordData(length) &&
+					  (length == 0 || a_serialization.WriteRecordData(slot.name.data(), length));
 		}
 		return written;
 	}
 
-	[[nodiscard]] static bool ReadSlots(SKSE::SerializationInterface &a_intfc, SlotArray &a_slots)
+	[[nodiscard]] static bool ReadSlots(SKSE::SerializationInterface &a_serialization, SlotArray &a_slots)
 	{
 		std::uint32_t count = 0;
-		if (a_intfc.ReadRecordData(count) != sizeof(count))
+		if (a_serialization.ReadRecordData(count) != sizeof(count))
 		{
 			return false;
 		}
@@ -43,13 +46,13 @@ namespace Orbit::Items::Serialization
 		{
 			RE::FormID savedID = 0;
 			std::uint16_t length = 0;
-			if (a_intfc.ReadRecordData(savedID) != sizeof(savedID) || a_intfc.ReadRecordData(length) != sizeof(length) ||
+			if (a_serialization.ReadRecordData(savedID) != sizeof(savedID) || a_serialization.ReadRecordData(length) != sizeof(length) ||
 				length > kMaxNameLength)
 			{
 				return false;
 			}
 			std::string name(length, '\0');
-			if (length > 0 && a_intfc.ReadRecordData(name.data(), length) != length)
+			if (length > 0 && a_serialization.ReadRecordData(name.data(), length) != length)
 			{
 				return false;
 			}
@@ -60,7 +63,7 @@ namespace Orbit::Items::Serialization
 			}
 
 			RE::FormID formID = 0;
-			const auto *form = a_intfc.ResolveFormID(savedID, formID) ? RE::TESForm::LookupByID(formID) : nullptr;
+			const auto *form = a_serialization.ResolveFormID(savedID, formID) ? RE::TESForm::LookupByID(formID) : nullptr;
 			if (GetItemKind(form) == ItemKind::kNone)
 			{
 				logger::warn("Serialization: slot {} item {:08X} ({}) no longer exists, the slot is cleared!", i + 1, savedID, name);
@@ -71,31 +74,31 @@ namespace Orbit::Items::Serialization
 		return true;
 	}
 
-	static void SaveFirstPage(SKSE::SerializationInterface &a_intfc, const SlotArray &a_slots, std::int32_t a_slotCount)
+	static void SaveFirstPage(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
 		// If no slots assigned, nothing goes in the co-save (.skse).
 		if (IsEmptyPage(a_slots, a_slotCount))
 		{
 			return;
 		}
-		if (!a_intfc.OpenRecord(kSlotsRecord, kSlotsVersion))
+		if (!a_serialization.OpenRecord(kSlotsRecord, kSlotsVersion))
 		{
 			logger::error("Serialization: SKSE co-save could not open the slot record!");
 			return;
 		}
-		if (!WriteSlots(a_intfc, a_slots, a_slotCount))
+		if (!WriteSlots(a_serialization, a_slots, a_slotCount))
 		{
 			logger::error("Serialization: SKSE co-save writing the slots failed and will load with empty slots!");
 		}
 	}
 
-	static void SaveExtraPages(SKSE::SerializationInterface &a_intfc, const Pages::PageArray &a_pages, const Config::Settings &a_settings)
+	static void SaveExtraPages(SKSE::SerializationInterface &a_serialization, const Pages::PageArray &a_pages, const Config::Settings &a_settings)
 	{
 		if (!a_settings.enablePages)
 		{
 			return;
 		}
-		std::vector<SlotArray> pages(a_pages.begin() + 1, a_pages.begin() + a_settings.numberOfPages);
+		std::vector<SlotArray> pages(a_pages.begin() + 1, a_pages.begin() + PagesAddAndRemove::Get().PageCount(a_settings));
 		while (!pages.empty() && IsEmptyPage(pages.back(), a_settings.SlotCount()))
 		{
 			pages.pop_back();
@@ -104,15 +107,15 @@ namespace Orbit::Items::Serialization
 		{
 			return;
 		}
-		if (!a_intfc.OpenRecord(kPagesRecord, kPagesVersion))
+		if (!a_serialization.OpenRecord(kPagesRecord, kPagesVersion))
 		{
 			logger::error("Serialization: SKSE co-save could not open the pages record!");
 			return;
 		}
-		bool written = a_intfc.WriteRecordData(static_cast<std::uint32_t>(pages.size()));
+		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pages.size()));
 		for (const auto &slots : pages)
 		{
-			written = written && WriteSlots(a_intfc, slots, a_settings.SlotCount());
+			written = written && WriteSlots(a_serialization, slots, a_settings.SlotCount());
 		}
 		if (!written)
 		{
@@ -120,7 +123,7 @@ namespace Orbit::Items::Serialization
 		}
 	}
 
-	static void LoadExtraPages(SKSE::SerializationInterface &a_intfc)
+	static void LoadExtraPages(SKSE::SerializationInterface &a_serialization)
 	{
 		if (!Config::SettingsStore::Get().Snapshot().enablePages)
 		{
@@ -129,11 +132,11 @@ namespace Orbit::Items::Serialization
 		}
 		Pages::PageArray pages{};
 		std::uint32_t count = 0;
-		bool read = a_intfc.ReadRecordData(count) == sizeof(count);
+		bool read = a_serialization.ReadRecordData(count) == sizeof(count);
 		for (std::uint32_t i = 0; read && i < count; ++i)
 		{
 			SlotArray slots{};
-			read = ReadSlots(a_intfc, slots);
+			read = ReadSlots(a_serialization, slots);
 			if (read && i + 1 < pages.size())
 			{
 				pages[i + 1] = std::move(slots);
@@ -148,25 +151,68 @@ namespace Orbit::Items::Serialization
 		logger::info("Serialization: SKSE co-save pages 1 to {} loaded", count + 1);
 	}
 
-	static void OnSave(SKSE::SerializationInterface *a_intfc)
+	static void SaveCounts(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
+	{
+		const auto counts = PagesAddAndRemove::Get().Snapshot();
+		if (!a_settings.enableSlotAndPageRemoval || counts == PagesAddAndRemove::Counts{})
+		{
+			return;
+		}
+		if (!a_serialization.OpenRecord(kSlotAndPageCountRecord, kSlotAndPageCountVersion))
+		{
+			logger::error("Serialization: SKSE co-save could not open the slot and page count record!");
+			return;
+		}
+		bool written = a_serialization.WriteRecordData(counts.pages);
+		for (const auto removed : counts.removedSlots)
+		{
+			written = written && a_serialization.WriteRecordData(removed);
+		}
+		if (!written)
+		{
+			logger::error("Serialization: SKSE co-save writing the slot and page counts failed and will load with 1 page and Number of Slots!");
+		}
+	}
+
+	static void LoadCounts(SKSE::SerializationInterface &a_serialization)
+	{
+		PagesAddAndRemove::Counts counts;
+		bool read = a_serialization.ReadRecordData(counts.pages) == sizeof(counts.pages);
+		for (auto &removed : counts.removedSlots)
+		{
+			read = read && a_serialization.ReadRecordData(removed) == sizeof(removed);
+			removed = std::max(removed, 0);
+		}
+		if (!read)
+		{
+			logger::error("Serialization: SKSE co-save slot and page count record is damaged, 1 page with Number of Slots is used!");
+			return;
+		}
+		counts.pages = std::clamp(counts.pages, 1, Config::Settings::kMaxNumberOfPages);
+		PagesAddAndRemove::Get().Restore(counts);
+		logger::info("Serialization: SKSE co-save slot and page counts loaded, {} page(s)", counts.pages);
+	}
+
+	static void OnSave(SKSE::SerializationInterface *a_serialization)
 	{
 		const auto settings = Config::SettingsStore::Get().Snapshot();
 		const auto pages = Pages::Get().Snapshot();
-		SaveFirstPage(*a_intfc, pages[0], settings.SlotCount());
-		SaveExtraPages(*a_intfc, pages, settings);
+		SaveFirstPage(*a_serialization, pages[0], settings.SlotCount());
+		SaveExtraPages(*a_serialization, pages, settings);
+		SaveCounts(*a_serialization, settings);
 	}
 
-	static void OnLoad(SKSE::SerializationInterface *a_intfc)
+	static void OnLoad(SKSE::SerializationInterface *a_serialization)
 	{
 		SlotArray slots{};
 		std::uint32_t type = 0;
 		std::uint32_t version = 0;
 		std::uint32_t length = 0;
-		while (a_intfc->GetNextRecordInfo(type, version, length))
+		while (a_serialization->GetNextRecordInfo(type, version, length))
 		{
 			if (type == kSlotsRecord && version == kSlotsVersion)
 			{
-				if (!ReadSlots(*a_intfc, slots))
+				if (!ReadSlots(*a_serialization, slots))
 				{
 					logger::error("Serialization: SKSE co-save slot record is damaged, the slots are left empty!");
 					slots = {};
@@ -174,7 +220,11 @@ namespace Orbit::Items::Serialization
 			}
 			else if (type == kPagesRecord && version == kPagesVersion)
 			{
-				LoadExtraPages(*a_intfc);
+				LoadExtraPages(*a_serialization);
+			}
+			else if (type == kSlotAndPageCountRecord && version == kSlotAndPageCountVersion)
+			{
+				LoadCounts(*a_serialization);
 			}
 			else
 			{
@@ -191,6 +241,7 @@ namespace Orbit::Items::Serialization
 	{
 		SlotStore::Get().ReplaceAll({});
 		Pages::Get().Revert();
+		PagesAddAndRemove::Get().Restore({});
 		EquipController::Get().Revert();
 	}
 

@@ -35,6 +35,10 @@ namespace Orbit::UI::OrbitMenu
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
 		const float nameSize = TextPx(settings.slotNameTextSize);
+		if (_layout.slots == 0)
+		{
+			TextCentered(TextPx(settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), content.NoSlotsLabel());
+		}
 		for (int slot = 0; slot < _layout.slots; ++slot)
 		{
 			const auto state = content.View(slot).state;

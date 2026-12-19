@@ -59,8 +59,11 @@ namespace Orbit::UI::OrbitMenu
 		const Palette &Colors() const { return _colors; }
 		const std::vector<HintAction> &ControlsHint() const { return _controlsHint; }
 		int Page() const { return _page; }
+		int SlotCount() const { return _slots; }
+		int PageCount() const { return _pages; }
 		int LastEquippedSlot() const { return _lastEquippedSlot; }
 		const TextLine &EmptyLabel() const { return _empty; }
+		const TextLine &NoSlotsLabel() const { return _noSlots; }
 		int FirstFilledSlot() const;
 
 	private:
@@ -75,7 +78,10 @@ namespace Orbit::UI::OrbitMenu
 		bool _gamepad = false;
 		bool _assign = false;
 		int _page = 0;
+		int _slots = Core::kSlotKeyCount;
+		int _pages = 1;
 		int _lastEquippedSlot = -1;
+		std::uint32_t _seenPageChanges = 0;
 		std::uint32_t _seenSlotChanges = 0;
 		std::uint32_t _seenEquipChanges = 0;
 		std::uint32_t _seenSkinChanges = 0;
@@ -88,5 +94,6 @@ namespace Orbit::UI::OrbitMenu
 		Palette _colors{};
 		std::vector<HintAction> _controlsHint;
 		TextLine _empty;
+		TextLine _noSlots;
 	};
 }

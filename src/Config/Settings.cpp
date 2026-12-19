@@ -26,10 +26,12 @@ namespace Orbit::Config
 		CheckKey(gamepadRightHandKey, a_valueDefault.gamepadRightHandKey, true);
 		CheckKey(gamepadSwapHandsKey, a_valueDefault.gamepadSwapHandsKey, true);
 		numberOfSlots = std::clamp(numberOfSlots, kMinNumberOfSlots, kMaxNumberOfSlots);
-		CheckKey(addSlotKey, a_valueDefault.addSlotKey, false);
-		CheckKey(removeSlotKey, a_valueDefault.removeSlotKey, false);
-		CheckKey(gamepadAddSlotKey, a_valueDefault.gamepadAddSlotKey, true);
-		CheckKey(gamepadRemoveSlotKey, a_valueDefault.gamepadRemoveSlotKey, true);
+		CheckKey(addKey, a_valueDefault.addKey, false);
+		CheckKey(removeKey, a_valueDefault.removeKey, false);
+		CheckKey(addPageKey, a_valueDefault.addPageKey, false);
+		CheckKey(gamepadAddKey, a_valueDefault.gamepadAddKey, true);
+		CheckKey(gamepadRemoveKey, a_valueDefault.gamepadRemoveKey, true);
+		CheckKey(gamepadAddPageKey, a_valueDefault.gamepadAddPageKey, true);
 		for (std::size_t i = 0; i < slotKeys.size(); ++i)
 		{
 			CheckKey(slotKeys[i], a_valueDefault.slotKeys[i], false);
@@ -62,6 +64,7 @@ namespace Orbit::Config
 		}
 		slotNameTextSize = std::clamp(slotNameTextSize, kMinTextSize, kMaxTextSize);
 		slotEmptyTextSize = std::clamp(slotEmptyTextSize, kMinTextSize, kMaxTextSize);
+		noSlotsTextSize = std::clamp(noSlotsTextSize, kMinTextSize, kMaxTextSize);
 		slotKeyTextSize = std::clamp(slotKeyTextSize, kMinTextSize, kMaxTextSize);
 		slotKeyPosition = std::clamp(slotKeyPosition, 0, kLastSlotKeyPosition);
 		handTextSize = std::clamp(handTextSize, kMinTextSize, kMaxTextSize);
@@ -132,6 +135,8 @@ namespace Orbit::Config
 		showSlotEmpty = a_from.showSlotEmpty;
 		slotEmptyColor = a_from.slotEmptyColor;
 		slotEmptyTextSize = a_from.slotEmptyTextSize;
+		noSlotsColor = a_from.noSlotsColor;
+		noSlotsTextSize = a_from.noSlotsTextSize;
 		showSlotKeys = a_from.showSlotKeys;
 		showSlotKeysOnController = a_from.showSlotKeysOnController;
 		slotKeyColor = a_from.slotKeyColor;

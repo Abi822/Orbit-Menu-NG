@@ -7,7 +7,7 @@ namespace Orbit::UI::OrbitMenu
 																									   _display(a_display),
 																									   _scene(a_scene),
 																									   _colors(a_scene.content.Colors()),
-																									   _layout(Layout::Make(a_scene.settings, a_display, a_scene.motion.scale)),
+																									   _layout(Layout::Make(a_scene.settings, a_scene.content.SlotCount(), a_display, a_scene.motion.scale)),
 																									   _curve(Curve::Make(a_scene.settings, _layout, a_display)),
 																									   _alpha(a_scene.motion.alpha),
 																									   _mostHoveredSlot(a_scene.motion.MostHoveredSlot()),

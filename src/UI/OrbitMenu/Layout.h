@@ -34,7 +34,7 @@ namespace Orbit::UI::OrbitMenu
 			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
-		static Layout Make(const Config::Settings &a_settings, ImVec2 a_display, float a_animationScale)
+		static Layout Make(const Config::Settings &a_settings, int a_slots, ImVec2 a_display, float a_animationScale)
 		{
 			Layout layout;
 			const float screenScale = ScreenScale(a_display);
@@ -44,8 +44,11 @@ namespace Orbit::UI::OrbitMenu
 			layout.ringRadius = static_cast<float>(a_settings.slotDistance) * layout.scale;
 			layout.slotRadius = static_cast<float>(a_settings.slotSize) * 0.5f * layout.scale;
 			layout.itemDescriptionBackgroundRadius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f * layout.scale;
-			layout.slots = a_settings.SlotCount();
-			layout.itemDescriptionSides = (kItemDescriptionSides + layout.slots - 1) / layout.slots * layout.slots;
+			layout.slots = a_slots;
+			if (layout.slots > 0)
+			{
+				layout.itemDescriptionSides = (kItemDescriptionSides + layout.slots - 1) / layout.slots * layout.slots;
+			}
 			return layout;
 		}
 

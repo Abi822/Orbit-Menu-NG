@@ -34,10 +34,13 @@ namespace Orbit::Config
 		std::uint32_t gamepadSwapHandsKey{};
 		bool enableMoreSlots{};
 		std::int32_t numberOfSlots{};
-		std::uint32_t addSlotKey{};
-		std::uint32_t removeSlotKey{};
-		std::uint32_t gamepadAddSlotKey{};
-		std::uint32_t gamepadRemoveSlotKey{};
+		bool enableSlotAndPageRemoval{};
+		std::uint32_t addKey{};
+		std::uint32_t removeKey{};
+		std::uint32_t addPageKey{};
+		std::uint32_t gamepadAddKey{};
+		std::uint32_t gamepadRemoveKey{};
+		std::uint32_t gamepadAddPageKey{};
 		std::array<std::uint32_t, Core::kSlotKeyCount> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};
@@ -101,6 +104,8 @@ namespace Orbit::Config
 		bool showSlotEmpty{};
 		std::uint32_t slotEmptyColor{};
 		std::int32_t slotEmptyTextSize{};
+		std::uint32_t noSlotsColor{};
+		std::int32_t noSlotsTextSize{};
 		bool showSlotKeys{};
 		bool showSlotKeysOnController{};
 		std::uint32_t slotKeyColor{};

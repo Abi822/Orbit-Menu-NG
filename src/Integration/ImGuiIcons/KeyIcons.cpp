@@ -110,9 +110,9 @@ namespace Orbit::Integration::ImGuiIcons
 	void KeyIcons::LoadIcons(const Config::Settings &a_settings, bool a_gamepad)
 	{
 		const std::array keyboardKeys{a_settings.activationKey, a_settings.leftHandKey, a_settings.rightHandKey, a_settings.swapHandsKey,
-									  a_settings.addSlotKey, a_settings.removeSlotKey, a_settings.previousPageKey, a_settings.nextPageKey};
+									  a_settings.addKey, a_settings.removeKey, a_settings.addPageKey, a_settings.previousPageKey, a_settings.nextPageKey};
 		const std::array gamepadKeys{a_settings.gamepadActivationKey, a_settings.gamepadLeftHandKey, a_settings.gamepadRightHandKey, a_settings.gamepadSwapHandsKey,
-									 a_settings.gamepadAddSlotKey, a_settings.gamepadRemoveSlotKey, a_settings.gamepadPreviousPageKey, a_settings.gamepadNextPageKey};
+									 a_settings.gamepadAddKey, a_settings.gamepadRemoveKey, a_settings.gamepadAddPageKey, a_settings.gamepadPreviousPageKey, a_settings.gamepadNextPageKey};
 		const auto iconsBefore = _icons.size();
 		for (const auto key : a_gamepad ? gamepadKeys : keyboardKeys)
 		{

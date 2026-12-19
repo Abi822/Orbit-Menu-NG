@@ -14,6 +14,10 @@ namespace Orbit::Core
 
 	void OrbitState::ChangeSlots(int a_slots)
 	{
+		if (a_slots == _slots)
+		{
+			return;
+		}
 		_slots = a_slots;
 		_pointer = {};
 		if (_hovered >= _slots)
@@ -59,7 +63,7 @@ namespace Orbit::Core
 
 	void OrbitState::UpdateHover(const PointerLimits &a_limits)
 	{
-		if (std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
+		if (_slots == 0 || std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
 		{
 			return;
 		}
