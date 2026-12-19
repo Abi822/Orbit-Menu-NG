@@ -53,6 +53,7 @@ namespace Orbit::Config::SettingsMenu
 			}
 			if (_settings.enableSlotAndPageRemoval)
 			{
+				TextDisabled("%s", Translation::Translate("To add a slot, make sure nothing is highlighted. Remove takes away a slot, and Add Page adds a new page."));
 				KeyRow("Add:", Input::kBindingAdd);
 				KeyRow("Remove:", Input::kBindingRemove);
 				KeyRow("Add Page:", Input::kBindingAddPage);
