@@ -5,7 +5,16 @@
 
 namespace Orbit::Items
 {
-	constexpr int kMaxItems = 20;
+	constexpr std::size_t kMaxItems = 20;
+
+	static void ShowItem(QuickSlotCycle::Cycle &a_cycle, int a_slot)
+	{
+		SlotStore::Get().Assign(a_slot, a_cycle.items[static_cast<std::size_t>(a_cycle.position)]);
+		if (a_cycle.items.size() == 1)
+		{
+			a_cycle = {};
+		}
+	}
 
 	QuickSlotCycle &QuickSlotCycle::Get()
 	{
@@ -13,67 +22,78 @@ namespace Orbit::Items
 		return instance;
 	}
 
-	void QuickSlotCycle::AddItem(int a_slot)
+	bool QuickSlotCycle::AddItem(int a_slot, const AssignedItem &a_item)
 	{
 		std::scoped_lock lock{_lock};
 		auto &cycle = CycleLocked(a_slot);
-		if (cycle.ItemCount() >= kMaxItems)
+		if (cycle.items.empty())
+		{
+			cycle.items.push_back(SlotStore::Get().Slot(a_slot));
+		}
+		if (cycle.items.size() >= kMaxItems)
 		{
 			logger::info("Quick Slot Cycle: Slot {} already has {} items", a_slot + 1, kMaxItems);
 			Game::ShowHudMessage(Translation::Translate("No more Quick Slots can be added"));
-			return;
+			return false;
 		}
-		cycle.others.push_back(SlotStore::Get().Slot(a_slot));
 		++cycle.position;
-		SlotStore::Get().Clear(a_slot);
-		logger::info("Quick Slot Cycle: Slot {} item added, {} item(s)", a_slot + 1, cycle.ItemCount());
+		cycle.items.insert(cycle.items.begin() + cycle.position, a_item);
+		logger::info("Quick Slot Cycle: Slot {} item {} of {} added: {}", a_slot + 1, cycle.position + 1, cycle.items.size(), a_item.name);
+		ShowItem(cycle, a_slot);
+		return true;
 	}
 
-	void QuickSlotCycle::RemoveItem(int a_slot)
+	void QuickSlotCycle::RemoveItem(int a_slot, const Config::Settings &a_settings)
 	{
 		std::scoped_lock lock{_lock};
 		auto &cycle = CycleLocked(a_slot);
-		if (cycle.others.empty())
+		if (!a_settings.enableQuickSlotCycle || cycle.items.empty())
 		{
-			logger::info("Quick Slot Cycle: Slot {} has no more items to remove", a_slot + 1);
-			Game::ShowHudMessage(Translation::Translate("No more Quick Slots can be removed"));
+			cycle = {};
+			SlotStore::Get().Clear(a_slot);
 			return;
 		}
-		if (cycle.position == cycle.ItemCount() - 1)
-		{
-			cycle.position = 0;
-		}
-		SlotStore::Get().Assign(a_slot, cycle.others.front());
-		cycle.others.erase(cycle.others.begin());
-		logger::info("Quick Slot Cycle: Slot {} item removed, {} item(s) left", a_slot + 1, cycle.ItemCount());
+		cycle.items.erase(cycle.items.begin() + cycle.position);
+		cycle.position %= static_cast<int>(cycle.items.size());
+		logger::info("Quick Slot Cycle: Slot {} item removed, {} item(s) left", a_slot + 1, cycle.items.size());
+		ShowItem(cycle, a_slot);
 	}
 
 	void QuickSlotCycle::NextItem(int a_slot)
 	{
 		std::scoped_lock lock{_lock};
 		auto &cycle = CycleLocked(a_slot);
-		if (cycle.others.empty())
+		if (cycle.items.empty())
 		{
 			return;
 		}
-		cycle.position = (cycle.position + 1) % cycle.ItemCount();
-		cycle.others.push_back(SlotStore::Get().Slot(a_slot));
-		SlotStore::Get().Assign(a_slot, cycle.others.front());
-		cycle.others.erase(cycle.others.begin());
+		if (cycle.items[static_cast<std::size_t>(cycle.position)].IsEmpty())
+		{
+			cycle.items.erase(cycle.items.begin() + cycle.position);
+		}
+		else
+		{
+			++cycle.position;
+		}
+		cycle.position %= static_cast<int>(cycle.items.size());
+		ShowItem(cycle, a_slot);
 	}
 
 	void QuickSlotCycle::PreviousItem(int a_slot)
 	{
 		std::scoped_lock lock{_lock};
 		auto &cycle = CycleLocked(a_slot);
-		if (cycle.others.empty())
+		if (cycle.items.empty())
 		{
 			return;
 		}
-		cycle.position = (cycle.position + cycle.ItemCount() - 1) % cycle.ItemCount();
-		cycle.others.insert(cycle.others.begin(), SlotStore::Get().Slot(a_slot));
-		SlotStore::Get().Assign(a_slot, cycle.others.back());
-		cycle.others.pop_back();
+		if (cycle.items[static_cast<std::size_t>(cycle.position)].IsEmpty())
+		{
+			cycle.items.erase(cycle.items.begin() + cycle.position);
+		}
+		const int itemCount = static_cast<int>(cycle.items.size());
+		cycle.position = (cycle.position + itemCount - 1) % itemCount;
+		ShowItem(cycle, a_slot);
 	}
 
 	void QuickSlotCycle::RemoveSlot(int a_page, int a_slot, int a_slotCount)
@@ -123,6 +143,11 @@ namespace Orbit::Items
 
 	QuickSlotCycle::Cycle &QuickSlotCycle::CycleLocked(int a_slot)
 	{
-		return _cycles[static_cast<std::size_t>(Pages::Get().Current())][static_cast<std::size_t>(a_slot)];
+		auto &cycle = _cycles[static_cast<std::size_t>(Pages::Get().Current())][static_cast<std::size_t>(a_slot)];
+		if (!cycle.items.empty())
+		{
+			cycle.items[static_cast<std::size_t>(cycle.position)] = SlotStore::Get().Slot(a_slot);
+		}
+		return cycle;
 	}
 }

@@ -217,9 +217,9 @@ namespace Orbit::Items::Serialization
 			{
 				const auto &cycle = cycles[static_cast<std::size_t>(page)][static_cast<std::size_t>(slot)];
 				SlotArray items{};
-				std::ranges::copy(cycle.others, items.begin());
+				std::ranges::copy(cycle.items, items.begin());
 				written = written && a_serialization.WriteRecordData(static_cast<std::uint32_t>(cycle.position)) &&
-						  WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.others.size()));
+						  WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.items.size()));
 			}
 		}
 		if (!written)
@@ -244,8 +244,15 @@ namespace Orbit::Items::Serialization
 				if (read && page < cycles.size() && slot < cycles[page].size())
 				{
 					auto &cycle = cycles[page][slot];
-					std::ranges::copy_if(items, std::back_inserter(cycle.others), std::not_fn(&AssignedItem::IsEmpty));
-					cycle.position = std::min(static_cast<int>(position), cycle.ItemCount() - 1);
+					std::ranges::copy_if(items, std::back_inserter(cycle.items), std::not_fn(&AssignedItem::IsEmpty));
+					if (cycle.items.size() < 2)
+					{
+						cycle = {};
+					}
+					else
+					{
+						cycle.position = position < cycle.items.size() ? static_cast<int>(position) : 0;
+					}
 				}
 			}
 		}

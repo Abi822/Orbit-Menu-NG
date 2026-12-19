@@ -2,6 +2,7 @@
 #include "Game/GameState.h"
 #include "Input/InputManager.h"
 #include "Items/ItemKind.h"
+#include "Items/QuickSlotCycle.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -69,10 +70,11 @@ namespace Orbit::Items
 
 		const AssignedItem chosen{form->GetFormID(), row->name.empty() ? form->GetName() : row->name};
 		const bool fromSlotKey = !Input::InputManager::Get().IsOrbitMenuOpen();
+		const auto settings = Config::SettingsStore::Get().Snapshot();
 		auto &store = SlotStore::Get();
 		if (store.Slot(a_slot) == chosen)
 		{
-			store.Clear(a_slot);
+			QuickSlotCycle::Get().RemoveItem(a_slot, settings);
 			logger::info("Assignment: Slot {} cleared: ({})", number, chosen.name);
 			if (fromSlotKey)
 			{
@@ -83,9 +85,16 @@ namespace Orbit::Items
 
 		if (const auto previous = store.Find(chosen); previous && *previous != a_slot)
 		{
-			store.Clear(*previous);
+			QuickSlotCycle::Get().RemoveItem(*previous, settings);
 		}
-		store.Assign(a_slot, chosen);
+		if (!settings.enableQuickSlotCycle || store.Slot(a_slot).IsEmpty())
+		{
+			store.Assign(a_slot, chosen);
+		}
+		else if (!QuickSlotCycle::Get().AddItem(a_slot, chosen))
+		{
+			return true;
+		}
 		logger::info("Assignment: Slot {} assigned: {} ({:08X})", number, chosen.name, chosen.formID);
 		if (fromSlotKey)
 		{

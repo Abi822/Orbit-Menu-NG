@@ -47,6 +47,7 @@ namespace Orbit::Config
 		a_visit(kAssignment, "iGamepadAddKey", a_settings.gamepadAddKey);
 		a_visit(kAssignment, "iGamepadRemoveKey", a_settings.gamepadRemoveKey);
 		a_visit(kAssignment, "iGamepadAddPageKey", a_settings.gamepadAddPageKey);
+		a_visit(kAssignment, "bEmptyPagesByDefault", a_settings.emptyPagesByDefault);
 		for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
 		{
 			a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);

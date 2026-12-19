@@ -302,21 +302,11 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		const bool next = a_press.code == a_settings.nextItemKey || a_press.code == a_settings.gamepadNextItemKey;
-		const bool previous = a_press.code == a_settings.previousItemKey || a_press.code == a_settings.gamepadPreviousItemKey;
-		if (next && _assignMode)
-		{
-			Items::QuickSlotCycle::Get().AddItem(slot);
-		}
-		else if (previous && _assignMode)
-		{
-			Items::QuickSlotCycle::Get().RemoveItem(slot);
-		}
-		else if (next)
+		if (a_press.code == a_settings.nextItemKey || a_press.code == a_settings.gamepadNextItemKey)
 		{
 			Items::QuickSlotCycle::Get().NextItem(slot);
 		}
-		else if (previous)
+		else if (a_press.code == a_settings.previousItemKey || a_press.code == a_settings.gamepadPreviousItemKey)
 		{
 			Items::QuickSlotCycle::Get().PreviousItem(slot);
 		}
@@ -348,10 +338,15 @@ namespace Orbit::Input
 			return false;
 		}
 		const Hand hand = _clicks == (kClickLeft | kClickRight) ? Hand::kBoth : (button == kClickLeft ? Hand::kRight : Hand::kLeft);
+		const bool removeItem = _assignMode && a_settings.enableQuickSlotCycle && _clicks == kClickRight;
 		_clicks = 0;
 		_pressBlocked[a_press.code] = false;
 		a_result.block = true;
-		if (const auto slot = _state.Choose())
+		if (const auto slot = _state.Choose(); slot && removeItem)
+		{
+			Items::QuickSlotCycle::Get().RemoveItem(*slot, a_settings);
+		}
+		else if (slot)
 		{
 			a_result.slotAction = SlotAction{*slot, hand, _assignMode};
 		}

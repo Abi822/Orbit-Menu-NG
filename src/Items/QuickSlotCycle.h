@@ -10,15 +10,14 @@ namespace Orbit::Items
 	public:
 		struct Cycle
 		{
-			std::vector<AssignedItem> others;
+			std::vector<AssignedItem> items;
 			int position = 0;
-			int ItemCount() const { return static_cast<int>(others.size()) + 1; }
 		};
 
 		using CycleArray = std::array<Core::PerSlot<Cycle>, Config::Settings::kMaxNumberOfPages>;
 		static QuickSlotCycle &Get();
-		void AddItem(int a_slot);
-		void RemoveItem(int a_slot);
+		bool AddItem(int a_slot, const AssignedItem &a_item);
+		void RemoveItem(int a_slot, const Config::Settings &a_settings);
 		void NextItem(int a_slot);
 		void PreviousItem(int a_slot);
 		void RemoveSlot(int a_page, int a_slot, int a_slotCount);

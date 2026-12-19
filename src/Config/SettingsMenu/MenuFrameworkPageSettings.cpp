@@ -43,6 +43,7 @@ namespace Orbit::Config::SettingsMenu
 			KeyRow("Add:", Input::kBindingAdd);
 			KeyRow("Remove:", Input::kBindingRemove);
 			KeyRow("Add Page:", Input::kBindingAddPage);
+			Check("Empty Pages by Default##orbit", _settings.emptyPagesByDefault);
 		}
 		Check("Enable More Slots##orbit", _settings.enableMoreSlots);
 		if (_settings.enableMoreSlots)

@@ -41,6 +41,7 @@ namespace Orbit::Config
 		std::uint32_t gamepadAddKey{};
 		std::uint32_t gamepadRemoveKey{};
 		std::uint32_t gamepadAddPageKey{};
+		bool emptyPagesByDefault{};
 		std::array<std::uint32_t, Core::kSlotKeyCount> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};

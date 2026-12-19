@@ -5,6 +5,11 @@
 
 namespace Orbit::Items
 {
+	static int NewPageSlotCount(const Config::Settings &a_settings)
+	{
+		return a_settings.emptyPagesByDefault ? 0 : a_settings.SlotCount();
+	}
+
 	PagesAddAndRemove &PagesAddAndRemove::Get()
 	{
 		static PagesAddAndRemove instance;
@@ -64,7 +69,7 @@ namespace Orbit::Items
 		if (!item.IsEmpty())
 		{
 			logger::info("Pages Add And Remove: Page {} slot {} cleared: {}", page + 1, a_slot + 1, item.name);
-			SlotStore::Get().Clear(a_slot);
+			QuickSlotCycle::Get().RemoveItem(a_slot, a_settings);
 			return;
 		}
 		std::shift_left(slots.begin() + a_slot, slots.begin() + slotCount, 1);
@@ -83,7 +88,7 @@ namespace Orbit::Items
 		{
 			return;
 		}
-		_counts.slotCounts[static_cast<std::size_t>(_counts.pageCount)] = a_settings.SlotCount();
+		_counts.slotCounts[static_cast<std::size_t>(_counts.pageCount)] = NewPageSlotCount(a_settings);
 		++_counts.pageCount;
 		++_changes;
 		Pages::Get().Show(_counts.pageCount - 1);
@@ -116,7 +121,7 @@ namespace Orbit::Items
 		}
 		for (int page = _counts.pageCount; page < a_pageCount; ++page)
 		{
-			_counts.slotCounts[static_cast<std::size_t>(page)] = a_settings.SlotCount();
+			_counts.slotCounts[static_cast<std::size_t>(page)] = NewPageSlotCount(a_settings);
 		}
 		_counts.pageCount = a_pageCount;
 		++_changes;

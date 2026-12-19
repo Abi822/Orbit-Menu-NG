@@ -82,11 +82,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			const auto &cycle = cycles[slot];
 			auto &view = a_views[slot];
-			if (view.state == Core::SlotState::kEmpty || cycle.others.empty())
+			if (view.state == Core::SlotState::kEmpty || cycle.items.empty())
 			{
 				continue;
 			}
-			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Quick Slot"), std::to_string(cycle.position + 1), Translation::Translate("of {}", cycle.ItemCount())});
+			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Quick Slot"), std::to_string(cycle.position + 1), Translation::Translate("of {}", cycle.items.size())});
 		}
 	}
 
@@ -284,7 +284,15 @@ namespace Orbit::UI::OrbitMenu
 
 		_controlsHint.clear();
 		AddHintAction(a_text, {open}, Measure(a_text, Translation::Translate(a_settings.releaseToEquip && !_assign ? "Equip" : "Close")));
-		AddHintAction(a_text, {left, right}, Measure(a_text, Translation::Translate(_assign ? "Assign" : "Equip in hand")));
+		if (_assign && a_settings.enableQuickSlotCycle)
+		{
+			AddHintAction(a_text, {left}, Measure(a_text, Translation::Translate("Assign")));
+			AddHintAction(a_text, {right}, Measure(a_text, Translation::Translate("Remove")));
+		}
+		else
+		{
+			AddHintAction(a_text, {left, right}, Measure(a_text, Translation::Translate(_assign ? "Assign" : "Equip in hand")));
+		}
 		if (!_assign && swap != open)
 		{
 			AddHintAction(a_text, {swap}, Measure(a_text, Translation::Translate("Swap hands")));
@@ -298,12 +306,7 @@ namespace Orbit::UI::OrbitMenu
 				AddHintAction(a_text, {addPage}, Measure(a_text, Translation::Translate("Add Page")), true);
 			}
 		}
-		if (a_settings.enableQuickSlotCycle && _assign)
-		{
-			AddHintAction(a_text, {nextItem}, Measure(a_text, Translation::Translate("Add Item")), true);
-			AddHintAction(a_text, {previousItem}, Measure(a_text, Translation::Translate("Remove Item")), true);
-		}
-		else if (a_settings.enableQuickSlotCycle)
+		if (a_settings.enableQuickSlotCycle)
 		{
 			AddHintAction(a_text, {previousItem, nextItem}, Measure(a_text, Translation::Translate("Cycle Item")), true);
 		}
