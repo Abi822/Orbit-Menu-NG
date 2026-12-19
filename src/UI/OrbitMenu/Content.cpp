@@ -118,8 +118,8 @@ namespace Orbit::UI::OrbitMenu
 		{
 			_page = page;
 			_seenPageChanges = pageChanges;
-			_slots = Items::PagesAddAndRemove::Get().SlotCount(a_settings);
-			_pages = Items::PagesAddAndRemove::Get().PageCount(a_settings);
+			_slotCount = Items::PagesAddAndRemove::Get().SlotCount(a_settings);
+			_pageCount = Items::PagesAddAndRemove::Get().PageCount(a_settings);
 			LayoutControlsHint(text, a_settings);
 		}
 	}
@@ -134,8 +134,8 @@ namespace Orbit::UI::OrbitMenu
 		auto settings = a_settings;
 		settings.showItemDescription = false;
 		const auto pages = Items::Pages::Get().Snapshot();
-		const auto count = static_cast<std::size_t>(Items::PagesAddAndRemove::Get().PageCount(a_settings));
-		for (std::size_t page = 0; page < count; ++page)
+		const auto pageCount = static_cast<std::size_t>(Items::PagesAddAndRemove::Get().PageCount(a_settings));
+		for (std::size_t page = 0; page < pageCount; ++page)
 		{
 			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))
 			{
@@ -183,8 +183,8 @@ namespace Orbit::UI::OrbitMenu
 
 	void Content::LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin)
 	{
-		_empty = Measure(a_text, Translation::Translate("Empty"));
-		_noSlots = Measure(a_text, Translation::Translate("No Slots"));
+		_emptyLabel = Measure(a_text, Translation::Translate("Empty"));
+		_noSlotsLabel = Measure(a_text, Translation::Translate("No Slots"));
 		Core::PerSlot<IconRequest> icons;
 		for (std::size_t i = 0; i < _views.size(); ++i)
 		{
@@ -192,9 +192,9 @@ namespace Orbit::UI::OrbitMenu
 			_descriptions[i] = DescriptionFor(_views[i].description, !icons[i].Empty(), a_text, a_settings);
 			LayoutSlotText(i, a_text, a_settings);
 		}
-		if (icons != _icons)
+		if (icons != _iconRequests)
 		{
-			_icons = std::move(icons);
+			_iconRequests = std::move(icons);
 			++_iconChanges;
 		}
 	}
@@ -302,10 +302,10 @@ namespace Orbit::UI::OrbitMenu
 
 	TextLine Content::PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const
 	{
-		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page, _pages));
-		for (int page = 0; page < _pages; ++page)
+		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page, _pageCount));
+		for (int page = 0; page < _pageCount; ++page)
 		{
-			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page, _pages));
+			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page, _pageCount));
 			label.widthPerPixel = std::max(label.widthPerPixel, other.widthPerPixel);
 		}
 		return label;

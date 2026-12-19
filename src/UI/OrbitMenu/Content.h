@@ -53,18 +53,18 @@ namespace Orbit::UI::OrbitMenu
 		const Core::SlotView &View(int a_slot) const { return _views[static_cast<std::size_t>(a_slot)]; }
 		const SlotText &Text(int a_slot) const { return _text[static_cast<std::size_t>(a_slot)]; }
 		const ItemDescriptionLayout &Description(int a_slot) const { return _descriptions[static_cast<std::size_t>(a_slot)]; }
-		const Core::PerSlot<IconRequest> &IconRequests() const { return _icons; }
+		int SlotCount() const { return _slotCount; }
+		int FirstFilledSlot() const;
+		int LastEquippedSlot() const { return _lastEquippedSlot; }
+		const TextLine &EmptyLabel() const { return _emptyLabel; }
+		const TextLine &NoSlotsLabel() const { return _noSlotsLabel; }
+		const Core::PerSlot<IconRequest> &IconRequests() const { return _iconRequests; }
 		std::uint32_t IconChangeCount() const { return _iconChanges; }
 		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
+		int Page() const { return _page; }
+		int PageCount() const { return _pageCount; }
 		const Palette &Colors() const { return _colors; }
 		const std::vector<HintAction> &ControlsHint() const { return _controlsHint; }
-		int Page() const { return _page; }
-		int SlotCount() const { return _slots; }
-		int PageCount() const { return _pages; }
-		int LastEquippedSlot() const { return _lastEquippedSlot; }
-		const TextLine &EmptyLabel() const { return _empty; }
-		const TextLine &NoSlotsLabel() const { return _noSlots; }
-		int FirstFilledSlot() const;
 
 	private:
 		bool DescribeSlots(const Config::Settings &a_settings, bool a_force);
@@ -78,8 +78,8 @@ namespace Orbit::UI::OrbitMenu
 		bool _gamepad = false;
 		bool _assign = false;
 		int _page = 0;
-		int _slots = Core::kSlotKeyCount;
-		int _pages = 1;
+		int _slotCount = Core::kSlotKeyCount;
+		int _pageCount = 1;
 		int _lastEquippedSlot = -1;
 		std::uint32_t _seenPageChanges = 0;
 		std::uint32_t _seenSlotChanges = 0;
@@ -87,13 +87,13 @@ namespace Orbit::UI::OrbitMenu
 		std::uint32_t _seenSkinChanges = 0;
 		std::uint32_t _iconChanges = 1;
 		Core::PerSlot<Core::SlotView> _views{};
-		Core::PerSlot<IconRequest> _icons{};
+		Core::PerSlot<IconRequest> _iconRequests{};
 		std::vector<IconRequest> _pageIcons;
 		Core::PerSlot<SlotText> _text{};
 		Core::PerSlot<ItemDescriptionLayout> _descriptions{};
 		Palette _colors{};
 		std::vector<HintAction> _controlsHint;
-		TextLine _empty;
-		TextLine _noSlots;
+		TextLine _emptyLabel;
+		TextLine _noSlotsLabel;
 	};
 }
