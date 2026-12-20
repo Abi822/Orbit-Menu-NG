@@ -75,6 +75,19 @@ namespace Orbit::UI::OrbitMenu
 		return SKSE::stl::utf16_to_utf8(shortName.substr(0, kKeyLength)).value_or(std::string{});
 	}
 
+	static std::string SlotKeyText(const Config::Settings &a_settings, std::size_t a_slot)
+	{
+		if (a_settings.enableMoreSlots)
+		{
+			return std::to_string(a_slot + 1);
+		}
+		if (a_slot >= a_settings.slotKeys.size() || a_settings.slotKeys[a_slot] == Input::kKeyBindNone)
+		{
+			return {};
+		}
+		return ShortKeyName(Input::KeyName(a_settings.slotKeys[a_slot]));
+	}
+
 	static void AddQuickSlotCycleStats(Core::PerSlot<Core::SlotView> &a_views)
 	{
 		const auto cycles = Items::QuickSlotCycle::Get().CurrentPage();
@@ -251,11 +264,10 @@ namespace Orbit::UI::OrbitMenu
 
 	void Content::LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
 	{
-		const bool show = a_settings.showSlotKeys && (!_gamepad || a_settings.showSlotKeysOnController) && !a_settings.enableMoreSlots;
-		for (std::size_t i = 0; i < a_settings.slotKeys.size(); ++i)
+		const bool show = a_settings.showSlotKeys && (!_gamepad || a_settings.showSlotKeysOnController);
+		for (std::size_t i = 0; i < _text.size(); ++i)
 		{
-			const auto key = a_settings.slotKeys[i];
-			_text[i].key = show && key != Input::kKeyBindNone ? Measure(a_text, ShortKeyName(Input::KeyName(key))) : TextLine{};
+			_text[i].key = show ? Measure(a_text, SlotKeyText(a_settings, i)) : TextLine{};
 		}
 	}
 
