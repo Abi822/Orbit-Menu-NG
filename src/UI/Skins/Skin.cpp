@@ -99,7 +99,7 @@ namespace Orbit::UI::Skins
 
 		const auto folderName = SKSE::stl::utf16_to_utf8(folder.native()).value_or(std::string{});
 		const auto imageCount = std::ranges::count_if(_parts, [](const std::filesystem::path &a_file)
-												 { return !a_file.empty(); });
+													  { return !a_file.empty(); });
 		if (imageCount == 0 && _typeIcons.empty() && _keywordIcons.empty() && _itemIcons.empty())
 		{
 			logger::info("Skin: Using the built-in look (no skin files in {})", folderName);
