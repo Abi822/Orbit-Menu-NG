@@ -35,6 +35,10 @@ namespace Orbit::Input
 	std::string ButtonName(std::uint32_t a_keybind)
 	{
 		auto *devices = RE::BSInputDeviceManager::GetSingleton();
+		if (!devices)
+		{
+			return {};
+		}
 		RE::BSFixedString name;
 		if (IsGamepadBind(a_keybind))
 		{

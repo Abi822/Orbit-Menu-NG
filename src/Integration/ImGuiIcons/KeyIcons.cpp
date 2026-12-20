@@ -22,7 +22,8 @@ namespace Orbit::Integration::ImGuiIcons
 
 	static std::filesystem::path FileName(std::uint32_t a_key)
 	{
-		const bool playStation = RE::ControlMap::GetSingleton()->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis;
+		const auto *controls = RE::ControlMap::GetSingleton();
+		const bool playStation = controls && controls->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis;
 		auto name = Input::ButtonName(a_key);
 		if (playStation && name.starts_with(kXboxButton))
 		{
@@ -77,7 +78,8 @@ namespace Orbit::Integration::ImGuiIcons
 
 	void KeyIcons::Update(const Config::Settings &a_settings, std::uint32_t a_settingsChanges, bool a_gamepad)
 	{
-		const auto *gamepad = a_gamepad ? RE::BSInputDeviceManager::GetSingleton()->GetGamepad() : nullptr;
+		auto *devices = RE::BSInputDeviceManager::GetSingleton();
+		const auto *gamepad = a_gamepad && devices ? devices->GetGamepad() : nullptr;
 		if (a_settingsChanges == _seenSettingsChanges && gamepad == _gamepad)
 		{
 			return;

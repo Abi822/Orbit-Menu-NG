@@ -1,4 +1,5 @@
 #include "Items/Pages.h"
+#include "Items/PagesAddAndRemove.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -15,7 +16,7 @@ namespace Orbit::Items
 		{
 			return;
 		}
-		const int pageCount = a_settings.numberOfPages;
+		const int pageCount = PagesAddAndRemove::Get().PageCount(a_settings);
 		std::scoped_lock lock{_lock};
 		ShowLocked(((Current() + a_step) % pageCount + pageCount) % pageCount);
 	}

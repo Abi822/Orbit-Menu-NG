@@ -95,22 +95,6 @@ namespace Orbit::Items
 		logger::info("Pages Add And Remove: Page {} added", _counts.pageCount);
 	}
 
-	void PagesAddAndRemove::TurnPage(int a_step, const Config::Settings &a_settings)
-	{
-		if (!a_settings.enableSlotAndPageRemoval)
-		{
-			Pages::Get().Turn(a_step, a_settings);
-			return;
-		}
-		if (!a_settings.enablePages)
-		{
-			return;
-		}
-		std::scoped_lock lock{_lock};
-		const int pageCount = _counts.pageCount;
-		Pages::Get().Show(((Pages::Get().Current() + a_step) % pageCount + pageCount) % pageCount);
-	}
-
 	void PagesAddAndRemove::SetPageCount(int a_pageCount, const Config::Settings &a_settings)
 	{
 		std::scoped_lock lock{_lock};

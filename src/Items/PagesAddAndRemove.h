@@ -20,7 +20,6 @@ namespace Orbit::Items
 		void AddSlot(const Config::Settings &a_settings);
 		void Remove(int a_slot, const Config::Settings &a_settings);
 		void AddPage(const Config::Settings &a_settings);
-		void TurnPage(int a_step, const Config::Settings &a_settings);
 		void SetPageCount(int a_pageCount, const Config::Settings &a_settings);
 		void Reset(const Config::Settings &a_settings);
 		Counts Snapshot() const;

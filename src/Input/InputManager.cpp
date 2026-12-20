@@ -3,6 +3,7 @@
 #include "Integration/MenuFramework/MenuFrameworkBridge.h"
 #include "Items/Assignment.h"
 #include "Items/EquipController.h"
+#include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
 #include "Items/QuickSlotCycle.h"
 
@@ -381,7 +382,7 @@ namespace Orbit::Input
 		}
 		if (const int step = PageStep(a_settings, a_press.code); step != 0)
 		{
-			Items::PagesAddAndRemove::Get().TurnPage(step, a_settings);
+			Items::Pages::Get().Turn(step, a_settings);
 			_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
 			BlockPressLocked(a_press, a_result);
 			return;

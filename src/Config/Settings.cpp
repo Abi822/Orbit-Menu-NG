@@ -12,45 +12,45 @@ namespace Orbit::Config
 		}
 	}
 
-	void Settings::Clamp(const Settings &a_valueDefault)
+	void Settings::Clamp(const Settings &a_valueDefaults)
 	{
-		CheckKey(activationKey, a_valueDefault.activationKey, false);
-		CheckKey(gamepadActivationKey, a_valueDefault.gamepadActivationKey, true);
-		CheckKey(gamepadActivationModifierKey, a_valueDefault.gamepadActivationModifierKey, true);
+		CheckKey(activationKey, a_valueDefaults.activationKey, false);
+		CheckKey(gamepadActivationKey, a_valueDefaults.gamepadActivationKey, true);
+		CheckKey(gamepadActivationModifierKey, a_valueDefaults.gamepadActivationModifierKey, true);
 		mouseSensitivity = std::clamp(mouseSensitivity, kMinSensitivity, kMaxSensitivity);
 		mouseDPI = std::clamp(mouseDPI, kMinMouseDPI, kMaxMouseDPI);
-		CheckKey(leftHandKey, a_valueDefault.leftHandKey, false);
-		CheckKey(rightHandKey, a_valueDefault.rightHandKey, false);
-		CheckKey(swapHandsKey, a_valueDefault.swapHandsKey, false);
-		CheckKey(gamepadLeftHandKey, a_valueDefault.gamepadLeftHandKey, true);
-		CheckKey(gamepadRightHandKey, a_valueDefault.gamepadRightHandKey, true);
-		CheckKey(gamepadSwapHandsKey, a_valueDefault.gamepadSwapHandsKey, true);
+		CheckKey(leftHandKey, a_valueDefaults.leftHandKey, false);
+		CheckKey(rightHandKey, a_valueDefaults.rightHandKey, false);
+		CheckKey(swapHandsKey, a_valueDefaults.swapHandsKey, false);
+		CheckKey(gamepadLeftHandKey, a_valueDefaults.gamepadLeftHandKey, true);
+		CheckKey(gamepadRightHandKey, a_valueDefaults.gamepadRightHandKey, true);
+		CheckKey(gamepadSwapHandsKey, a_valueDefaults.gamepadSwapHandsKey, true);
 		numberOfSlots = std::clamp(numberOfSlots, kMinNumberOfSlots, kMaxNumberOfSlots);
-		CheckKey(addKey, a_valueDefault.addKey, false);
-		CheckKey(removeKey, a_valueDefault.removeKey, false);
-		CheckKey(addPageKey, a_valueDefault.addPageKey, false);
-		CheckKey(gamepadAddKey, a_valueDefault.gamepadAddKey, true);
-		CheckKey(gamepadRemoveKey, a_valueDefault.gamepadRemoveKey, true);
-		CheckKey(gamepadAddPageKey, a_valueDefault.gamepadAddPageKey, true);
+		CheckKey(addKey, a_valueDefaults.addKey, false);
+		CheckKey(removeKey, a_valueDefaults.removeKey, false);
+		CheckKey(addPageKey, a_valueDefaults.addPageKey, false);
+		CheckKey(gamepadAddKey, a_valueDefaults.gamepadAddKey, true);
+		CheckKey(gamepadRemoveKey, a_valueDefaults.gamepadRemoveKey, true);
+		CheckKey(gamepadAddPageKey, a_valueDefaults.gamepadAddPageKey, true);
 		for (std::size_t i = 0; i < slotKeys.size(); ++i)
 		{
-			CheckKey(slotKeys[i], a_valueDefault.slotKeys[i], false);
+			CheckKey(slotKeys[i], a_valueDefaults.slotKeys[i], false);
 		}
 		numberOfPages = std::clamp(numberOfPages, kMinNumberOfPages, kMaxNumberOfPages);
-		CheckKey(nextPageKey, a_valueDefault.nextPageKey, false);
-		CheckKey(previousPageKey, a_valueDefault.previousPageKey, false);
-		CheckKey(gamepadNextPageKey, a_valueDefault.gamepadNextPageKey, true);
-		CheckKey(gamepadPreviousPageKey, a_valueDefault.gamepadPreviousPageKey, true);
+		CheckKey(nextPageKey, a_valueDefaults.nextPageKey, false);
+		CheckKey(previousPageKey, a_valueDefaults.previousPageKey, false);
+		CheckKey(gamepadNextPageKey, a_valueDefaults.gamepadNextPageKey, true);
+		CheckKey(gamepadPreviousPageKey, a_valueDefaults.gamepadPreviousPageKey, true);
 		pageIndicatorX = std::clamp(pageIndicatorX, kMinPosition, kMaxPosition);
 		pageIndicatorY = std::clamp(pageIndicatorY, kMinPosition, kMaxPosition);
 		pageIndicatorRotation = std::clamp(pageIndicatorRotation, 0, kMaxPageIndicatorRotation);
 		pageIndicatorColumns = std::clamp(pageIndicatorColumns, 1, kMaxNumberOfPages);
 		pageIndicatorSpacing = std::clamp(pageIndicatorSpacing, 0, kMaxPageIndicatorSpacing);
 		pageIndicatorSize = std::clamp(pageIndicatorSize, kMinPageIndicatorSize, kMaxPageIndicatorSize);
-		CheckKey(nextItemKey, a_valueDefault.nextItemKey, false);
-		CheckKey(previousItemKey, a_valueDefault.previousItemKey, false);
-		CheckKey(gamepadNextItemKey, a_valueDefault.gamepadNextItemKey, true);
-		CheckKey(gamepadPreviousItemKey, a_valueDefault.gamepadPreviousItemKey, true);
+		CheckKey(nextItemKey, a_valueDefaults.nextItemKey, false);
+		CheckKey(previousItemKey, a_valueDefaults.previousItemKey, false);
+		CheckKey(gamepadNextItemKey, a_valueDefaults.gamepadNextItemKey, true);
+		CheckKey(gamepadPreviousItemKey, a_valueDefaults.gamepadPreviousItemKey, true);
 		slowMotionTimeSpeed = std::clamp(slowMotionTimeSpeed, kMinSlowMotionTimeSpeed, kMaxSlowMotionTimeSpeed);
 		slowMotionFadeIn = std::clamp(slowMotionFadeIn, 0.0f, kMaxSlowMotionFade);
 		slowMotionFadeOut = std::clamp(slowMotionFadeOut, 0.0f, kMaxSlowMotionFade);

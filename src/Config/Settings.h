@@ -231,7 +231,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinPointerDistance = -600;
 		static constexpr std::int32_t kMaxPointerDistance = 600;
 		static constexpr std::int32_t kMaxPointerRotation = 360;
-		void Clamp(const Settings &a_valueDefault);
+		void Clamp(const Settings &a_valueDefaults);
 		void CopyDisplay(const Settings &a_from);
 		void CopyPages(const Settings &a_from);
 		void CopyQuickSlotCycle(const Settings &a_from);
