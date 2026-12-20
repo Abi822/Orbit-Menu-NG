@@ -49,7 +49,7 @@ namespace Orbit::Integration::I4
 			return;
 		}
 
-		std::size_t files = 0;
+		std::size_t fileCount = 0;
 		for (const auto *file : data->files)
 		{
 			if (!file || file->recordFlags.none(RE::TESFile::RecordFlag::kChecked))
@@ -58,51 +58,10 @@ namespace Orbit::Integration::I4
 			}
 			if (LoadFile(std::filesystem::path{"Data"} / folder.relative_path() / std::filesystem::path{file->fileName}.replace_extension(".json")))
 			{
-				++files;
+				++fileCount;
 			}
 		}
-		logger::info("I4 Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), files);
-	}
-
-	bool Icons::LoadFile(const std::filesystem::path &a_path)
-	{
-		std::ifstream stream{a_path};
-		if (!stream)
-		{
-			return false;
-		}
-		std::string text{std::istreambuf_iterator<char>{stream}, {}};
-		if (text.starts_with("\xEF\xBB\xBF"))
-		{
-			text.erase(0, 3);
-		}
-
-		const auto name = SKSE::stl::utf16_to_utf8(a_path.native()).value_or(std::string{});
-		RuleFile file;
-		bool broken = static_cast<bool>(glz::read<kReadOptions>(file, text));
-		if (broken && file.rules.empty())
-		{
-			logger::warn("I4 Icons: could not read {}", name);
-			return false;
-		}
-		const auto rulesBefore = _rules.size();
-		for (const auto &json : file.rules)
-		{
-			glz::generic_sorted::object_t rule;
-			if (glz::read<kReadOptions>(rule, json.str))
-			{
-				broken = true;
-			}
-			else if (auto parsed = ParseRule(rule))
-			{
-				_rules.push_back(std::move(*parsed));
-			}
-		}
-		if (broken)
-		{
-			logger::warn("I4 Icons: {} has errors, {} rule(s) could be read", name, _rules.size() - rulesBefore);
-		}
-		return true;
+		logger::info("I4 Icons: {} icon mapping(s) from {} rule file(s)", _rules.size(), fileCount);
 	}
 
 	Core::ItemType Icons::ChangeType(Values &a_itemData, const Core::ItemType &a_type) const
@@ -151,5 +110,46 @@ namespace Orbit::Integration::I4
 		const auto *color = std::get_if<double>(&a_itemData["iconColor"]);
 		look.iconColor = color ? std::optional{static_cast<std::uint32_t>(*color)} : std::nullopt;
 		return look;
+	}
+
+	bool Icons::LoadFile(const std::filesystem::path &a_path)
+	{
+		std::ifstream stream{a_path};
+		if (!stream)
+		{
+			return false;
+		}
+		std::string text{std::istreambuf_iterator<char>{stream}, {}};
+		if (text.starts_with("\xEF\xBB\xBF"))
+		{
+			text.erase(0, 3);
+		}
+
+		const auto name = SKSE::stl::utf16_to_utf8(a_path.native()).value_or(std::string{});
+		RuleFile file;
+		bool broken = static_cast<bool>(glz::read<kReadOptions>(file, text));
+		if (broken && file.rules.empty())
+		{
+			logger::warn("I4 Icons: Could not read {}", name);
+			return false;
+		}
+		const auto rulesBefore = _rules.size();
+		for (const auto &json : file.rules)
+		{
+			glz::generic_sorted::object_t rule;
+			if (glz::read<kReadOptions>(rule, json.str))
+			{
+				broken = true;
+			}
+			else if (auto parsed = ParseRule(rule))
+			{
+				_rules.push_back(std::move(*parsed));
+			}
+		}
+		if (broken)
+		{
+			logger::warn("I4 Icons: {} has errors, {} rule(s) could be read", name, _rules.size() - rulesBefore);
+		}
+		return true;
 	}
 }

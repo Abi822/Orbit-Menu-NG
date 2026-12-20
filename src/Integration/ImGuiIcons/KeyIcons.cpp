@@ -128,14 +128,14 @@ namespace Orbit::Integration::ImGuiIcons
 			return;
 		}
 
-		int loaded = 0;
+		int loadedCount = 0;
 		for (const auto &[key, icon] : _icons)
 		{
 			if (icon.texture)
 			{
-				++loaded;
+				++loadedCount;
 			}
 		}
-		logger::info("ImGui Icons: {} key icon(s) loaded from {}", loaded, a_settings.imGuiIconsPath);
+		logger::info("ImGui Icons: {} key icon(s) loaded from {}", loadedCount, a_settings.imGuiIconsPath);
 	}
 }

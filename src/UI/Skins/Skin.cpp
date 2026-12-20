@@ -98,14 +98,14 @@ namespace Orbit::UI::Skins
 		Index(folder);
 
 		const auto folderName = SKSE::stl::utf16_to_utf8(folder.native()).value_or(std::string{});
-		const auto parts = std::ranges::count_if(_parts, [](const std::filesystem::path &a_file)
+		const auto imageCount = std::ranges::count_if(_parts, [](const std::filesystem::path &a_file)
 												 { return !a_file.empty(); });
-		if (parts == 0 && _typeIcons.empty() && _keywordIcons.empty() && _itemIcons.empty())
+		if (imageCount == 0 && _typeIcons.empty() && _keywordIcons.empty() && _itemIcons.empty())
 		{
 			logger::info("Skin: Using the built-in look (no skin files in {})", folderName);
 			return;
 		}
-		logger::info("Skin: Found {}: {} menu image(s), {} type icon(s), {} item icon(s), {} keyword icon(s)", folderName, parts,
+		logger::info("Skin: Found {}: {} menu image(s), {} type icon(s), {} item icon(s), {} keyword icon(s)", folderName, imageCount,
 					 _typeIcons.size(), _itemIcons.size(), _keywordIcons.size());
 	}
 
@@ -129,31 +129,6 @@ namespace Orbit::UI::Skins
 			return type->second;
 		}
 		return {};
-	}
-
-	std::filesystem::path Skin::KeywordIcon(const RE::TESForm &a_form) const
-	{
-		const auto *keywords = a_form.As<RE::BGSKeywordForm>();
-		if (!keywords || _keywordIcons.empty())
-		{
-			return {};
-		}
-		auto best = _keywordIcons.end();
-		for (std::uint32_t i = 0; i < keywords->numKeywords; ++i)
-		{
-			const auto *keyword = keywords->keywords[i];
-			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
-			if (!name)
-			{
-				continue;
-			}
-			const auto found = _keywordIcons.find(std::string_view{name});
-			if (found != _keywordIcons.end() && (best == _keywordIcons.end() || found->first < best->first))
-			{
-				best = found;
-			}
-		}
-		return best != _keywordIcons.end() ? best->second : std::filesystem::path{};
 	}
 
 	void Skin::Index(const std::filesystem::path &a_folder)
@@ -190,5 +165,30 @@ namespace Orbit::UI::Skins
 				_typeIcons.emplace(name, file);
 			}
 		}
+	}
+
+	std::filesystem::path Skin::KeywordIcon(const RE::TESForm &a_form) const
+	{
+		const auto *keywords = a_form.As<RE::BGSKeywordForm>();
+		if (!keywords || _keywordIcons.empty())
+		{
+			return {};
+		}
+		auto best = _keywordIcons.end();
+		for (std::uint32_t i = 0; i < keywords->numKeywords; ++i)
+		{
+			const auto *keyword = keywords->keywords[i];
+			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
+			if (!name)
+			{
+				continue;
+			}
+			const auto found = _keywordIcons.find(std::string_view{name});
+			if (found != _keywordIcons.end() && (best == _keywordIcons.end() || found->first < best->first))
+			{
+				best = found;
+			}
+		}
+		return best != _keywordIcons.end() ? best->second : std::filesystem::path{};
 	}
 }

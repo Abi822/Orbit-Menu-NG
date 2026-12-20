@@ -28,10 +28,10 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		if (const auto skin = _scene.skin.Find(Skins::Part::kItemDescriptionBackground))
+		if (const auto image = _scene.skin.Find(Skins::Part::kItemDescriptionBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*skin, _layout.center, _layout.itemDescriptionBackgroundRadius * 2.0f, Graphics::PremultipliedColor(alpha));
+			Image(*image, _layout.center, _layout.itemDescriptionBackgroundRadius * 2.0f, Graphics::PremultipliedColor(alpha));
 			return;
 		}
 

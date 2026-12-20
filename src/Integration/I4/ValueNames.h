@@ -97,12 +97,8 @@ namespace Orbit::Integration::I4
 	};
 
 	bool SameName(std::string_view a_lhs, std::string_view a_rhs);
-
 	std::optional<double> IndexOf(std::span<const std::string_view> a_names, std::string_view a_name);
-
 	std::optional<double> ValueOf(std::span<const Name> a_names, std::string_view a_name);
-
 	std::span<const std::string_view> SubTypeNames(RE::FormType a_formType);
-
 	std::span<const Name> FlagNames(std::string_view a_key, RE::FormType a_formType);
 }

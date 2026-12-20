@@ -7,7 +7,6 @@
 namespace Orbit::UI::Graphics
 {
 	ID3D11Device *GameDevice();
-
 	ID3D11DeviceContext *GameContext();
 
 	struct CachedImage
@@ -26,10 +25,8 @@ namespace Orbit::UI::Graphics
 		public:
 			explicit RenderTarget(GpuTexture &a_texture);
 			~RenderTarget();
-
 			RenderTarget(const RenderTarget &) = delete;
 			RenderTarget &operator=(const RenderTarget &) = delete;
-
 			bool Bound() const { return _context != nullptr; }
 
 		private:
@@ -44,7 +41,6 @@ namespace Orbit::UI::Graphics
 		void Reset();
 		void Clear();
 		void Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba);
-
 		bool Valid() const { return _view != nullptr; }
 		int Width() const { return _width; }
 		int Height() const { return _height; }
@@ -63,7 +59,6 @@ namespace Orbit::UI::Graphics
 	public:
 		explicit PremultipliedDraw(ImDrawList &a_drawList);
 		~PremultipliedDraw();
-
 		PremultipliedDraw(const PremultipliedDraw &) = delete;
 		PremultipliedDraw &operator=(const PremultipliedDraw &) = delete;
 

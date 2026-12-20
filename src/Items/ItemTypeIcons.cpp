@@ -9,7 +9,7 @@ namespace Orbit::Items::Icons
 
 	struct MiscItem
 	{
-		RE::FormID baseId;
+		RE::FormID baseID;
 		std::string_view subType;
 	};
 
@@ -149,19 +149,19 @@ namespace Orbit::Items::Icons
 									SubTypeIcon{"Lockpick", {"misc_lockpick", std::nullopt}},
 									SubTypeIcon{"Gold", {"misc_gold", 0xCCCC33}}};
 
-	static RE::FormID BaseId(const RE::TESForm &a_form)
+	static RE::FormID BaseID(const RE::TESForm &a_form)
 	{
 		return a_form.GetFormID() & 0x00FFFFFF;
 	}
 
 	static std::string_view WeaponSubType(const RE::TESObjectWEAP &a_weapon)
 	{
-		const auto base = BaseId(a_weapon);
-		if (std::ranges::find(kPickaxes, base) != kPickaxes.end())
+		const auto baseID = BaseID(a_weapon);
+		if (std::ranges::find(kPickaxes, baseID) != kPickaxes.end())
 		{
 			return "Pickaxe";
 		}
-		if (std::ranges::find(kWoodAxes, base) != kWoodAxes.end())
+		if (std::ranges::find(kWoodAxes, baseID) != kWoodAxes.end())
 		{
 			return "WoodAxe";
 		}
@@ -193,7 +193,7 @@ namespace Orbit::Items::Icons
 
 	static Slot ArmorBodyPart(const RE::TESObjectARMO &a_armor)
 	{
-		if (BaseId(a_armor) == kVampireLordArmor)
+		if (BaseID(a_armor) == kVampireLordArmor)
 		{
 			return Slot::kBody;
 		}
@@ -239,7 +239,7 @@ namespace Orbit::Items::Icons
 
 	static Core::WeightClass WeightClassOf(const RE::TESObjectARMO &a_armor, Slot a_part)
 	{
-		if (BaseId(a_armor) == kWeddingWreath)
+		if (BaseID(a_armor) == kWeddingWreath)
 		{
 			return Core::WeightClass::kJewelry;
 		}
@@ -316,7 +316,7 @@ namespace Orbit::Items::Icons
 
 	static std::string_view MiscSubType(const RE::TESObjectMISC &a_misc)
 	{
-		const auto item = std::ranges::find(kMiscItems, BaseId(a_misc), &MiscItem::baseId);
+		const auto item = std::ranges::find(kMiscItems, BaseID(a_misc), &MiscItem::baseID);
 		if (item != kMiscItems.end())
 		{
 			return item->subType;

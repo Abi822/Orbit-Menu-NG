@@ -24,7 +24,7 @@ namespace Orbit::Items::Serialization
 		return std::ranges::all_of(a_slots.begin(), a_slots.begin() + a_slotCount, &AssignedItem::IsEmpty);
 	}
 
-	[[nodiscard]] static bool WriteSlots(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, std::int32_t a_slotCount)
+	static bool WriteSlots(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, std::int32_t a_slotCount)
 	{
 		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(a_slotCount));
 		for (std::int32_t i = 0; i < a_slotCount; ++i)
@@ -37,7 +37,7 @@ namespace Orbit::Items::Serialization
 		return written;
 	}
 
-	[[nodiscard]] static bool ReadSlots(SKSE::SerializationInterface &a_serialization, SlotArray &a_slots)
+	static bool ReadSlots(SKSE::SerializationInterface &a_serialization, SlotArray &a_slots)
 	{
 		std::uint32_t slotCount = 0;
 		if (a_serialization.ReadRecordData(slotCount) != sizeof(slotCount))
@@ -69,7 +69,7 @@ namespace Orbit::Items::Serialization
 			const auto *form = a_serialization.ResolveFormID(savedID, formID) ? RE::TESForm::LookupByID(formID) : nullptr;
 			if (GetItemKind(form) == ItemKind::kNone)
 			{
-				logger::warn("Serialization: slot {} item {:08X} ({}) no longer exists, the slot is cleared!", i + 1, savedID, name);
+				logger::warn("Serialization: Slot {} item {:08X} ({}) no longer exists, the slot is cleared!", i + 1, savedID, name);
 				continue;
 			}
 			a_slots[i] = AssignedItem{formID, std::move(name)};
@@ -77,10 +77,10 @@ namespace Orbit::Items::Serialization
 		return true;
 	}
 
-	static void SaveFirstPage(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, std::int32_t a_slotCount)
+	static void SaveFirstPage(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, const Config::Settings &a_settings)
 	{
 		// If no slots assigned, nothing goes in the co-save (.skse).
-		if (IsEmptyPage(a_slots, a_slotCount))
+		if (IsEmptyPage(a_slots, a_settings.SlotCount()))
 		{
 			return;
 		}
@@ -89,7 +89,7 @@ namespace Orbit::Items::Serialization
 			logger::error("Serialization: SKSE co-save could not open the slot record!");
 			return;
 		}
-		if (!WriteSlots(a_serialization, a_slots, a_slotCount))
+		if (!WriteSlots(a_serialization, a_slots, a_settings.SlotCount()))
 		{
 			logger::error("Serialization: SKSE co-save writing the slots failed and will load with empty slots!");
 		}
@@ -126,9 +126,9 @@ namespace Orbit::Items::Serialization
 		}
 	}
 
-	static void LoadExtraPages(SKSE::SerializationInterface &a_serialization)
+	static void LoadExtraPages(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
 	{
-		if (!Config::SettingsStore::Get().Snapshot().enablePages)
+		if (!a_settings.enablePages)
 		{
 			logger::info("Serialization: SKSE co-save Pages is off, so pages 2 and up in this save are not used");
 			return;
@@ -244,7 +244,13 @@ namespace Orbit::Items::Serialization
 				if (read && page < cycles.size() && slot < cycles[page].size())
 				{
 					auto &cycle = cycles[page][slot];
-					std::ranges::copy_if(items, std::back_inserter(cycle.items), std::not_fn(&AssignedItem::IsEmpty));
+					for (auto &item : items)
+					{
+						if (!item.IsEmpty())
+						{
+							cycle.items.push_back(std::move(item));
+						}
+					}
 					if (cycle.items.size() < 2)
 					{
 						cycle = {};
@@ -269,7 +275,7 @@ namespace Orbit::Items::Serialization
 	{
 		const auto settings = Config::SettingsStore::Get().Snapshot();
 		const auto pages = Pages::Get().Snapshot();
-		SaveFirstPage(*a_serialization, pages[0], settings.SlotCount());
+		SaveFirstPage(*a_serialization, pages[0], settings);
 		SaveExtraPages(*a_serialization, pages, settings);
 		SaveSlotAndPageCounts(*a_serialization, settings);
 		SaveQuickSlotCycle(*a_serialization, settings);
@@ -277,6 +283,7 @@ namespace Orbit::Items::Serialization
 
 	static void OnLoad(SKSE::SerializationInterface *a_serialization)
 	{
+		const auto settings = Config::SettingsStore::Get().Snapshot();
 		SlotArray slots{};
 		std::uint32_t type = 0;
 		std::uint32_t version = 0;
@@ -293,7 +300,7 @@ namespace Orbit::Items::Serialization
 			}
 			else if (type == kPagesRecord && version == kPagesVersion)
 			{
-				LoadExtraPages(*a_serialization);
+				LoadExtraPages(*a_serialization, settings);
 			}
 			else if (type == kSlotAndPageCountRecord && version == kSlotAndPageCountVersion)
 			{

@@ -16,9 +16,8 @@ namespace Orbit::UI::Skins
 
 	static int ControlsHintWidth(const SvgImage &a_image, int a_height)
 	{
-		constexpr int parts = OrbitMenu::Layout::kControlsHintImageParts;
 		const int width = static_cast<int>(static_cast<float>(a_height) * a_image.AspectRatio());
-		return std::max(1, width / parts) * parts;
+		return std::max(1, width / OrbitMenu::Layout::kControlsHintImageParts) * OrbitMenu::Layout::kControlsHintImageParts;
 	}
 
 	void SkinImages::Update(const Skin &a_skin, float a_pixelScale, const Config::Settings &a_settings)

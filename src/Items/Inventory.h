@@ -11,7 +11,7 @@ namespace Orbit::Items
 	struct CarriedCopy
 	{
 		RE::ExtraDataList *extraList = nullptr;
-		std::int32_t usable = 0;
+		std::int32_t usableCount = 0;
 	};
 
 	class Inventory

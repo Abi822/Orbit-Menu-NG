@@ -7,7 +7,7 @@ namespace Orbit::Items
 {
 	constexpr std::size_t kMaxItems = 20;
 
-	static void ShowItem(QuickSlotCycle::Cycle &a_cycle, int a_slot)
+	static void ShowItem(int a_slot, QuickSlotCycle::Cycle &a_cycle)
 	{
 		SlotStore::Get().Assign(a_slot, a_cycle.items[static_cast<std::size_t>(a_cycle.position)]);
 		if (a_cycle.items.size() == 1)
@@ -39,7 +39,7 @@ namespace Orbit::Items
 		++cycle.position;
 		cycle.items.insert(cycle.items.begin() + cycle.position, a_item);
 		logger::info("Quick Slot Cycle: Slot {} item {} of {} added: {}", a_slot + 1, cycle.position + 1, cycle.items.size(), a_item.name);
-		ShowItem(cycle, a_slot);
+		ShowItem(a_slot, cycle);
 		return true;
 	}
 
@@ -56,7 +56,7 @@ namespace Orbit::Items
 		cycle.items.erase(cycle.items.begin() + cycle.position);
 		cycle.position %= static_cast<int>(cycle.items.size());
 		logger::info("Quick Slot Cycle: Slot {} item removed, {} item(s) left", a_slot + 1, cycle.items.size());
-		ShowItem(cycle, a_slot);
+		ShowItem(a_slot, cycle);
 	}
 
 	void QuickSlotCycle::NextItem(int a_slot)
@@ -76,7 +76,7 @@ namespace Orbit::Items
 			++cycle.position;
 		}
 		cycle.position %= static_cast<int>(cycle.items.size());
-		ShowItem(cycle, a_slot);
+		ShowItem(a_slot, cycle);
 	}
 
 	void QuickSlotCycle::PreviousItem(int a_slot)
@@ -93,7 +93,7 @@ namespace Orbit::Items
 		}
 		const int itemCount = static_cast<int>(cycle.items.size());
 		cycle.position = (cycle.position + itemCount - 1) % itemCount;
-		ShowItem(cycle, a_slot);
+		ShowItem(a_slot, cycle);
 	}
 
 	void QuickSlotCycle::RemoveSlot(int a_page, int a_slot, int a_slotCount)

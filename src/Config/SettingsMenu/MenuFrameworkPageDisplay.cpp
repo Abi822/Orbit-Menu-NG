@@ -8,12 +8,10 @@ namespace Orbit::Config::SettingsMenu
 	void MenuFrameworkPageDisplay::Draw()
 	{
 		using namespace ImGuiMCP;
-		auto &renderer = UI::OrbitMenu::OrbitRenderer::Get();
-
-		const bool preview = renderer.IsPreviewing();
+		const bool preview = UI::OrbitMenu::OrbitRenderer::Get().IsPreviewing();
 		if (RadioButton(Label("Show Orbit Menu in Background##orbit"), preview))
 		{
-			renderer.SetPreview(!preview);
+			UI::OrbitMenu::OrbitRenderer::Get().SetPreview(!preview);
 		}
 
 		SeparatorText(Translation::Translate("Display"));

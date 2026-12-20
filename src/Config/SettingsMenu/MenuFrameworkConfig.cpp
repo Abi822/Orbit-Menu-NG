@@ -12,48 +12,6 @@
 
 namespace Orbit::Config::SettingsMenu
 {
-	MenuFrameworkConfig &MenuFrameworkConfig::Get()
-	{
-		static MenuFrameworkConfig instance;
-		return instance;
-	}
-
-	template <class Page>
-	void MenuFrameworkConfig::Render()
-	{
-		auto &store = SettingsStore::Get();
-		auto &input = Input::InputManager::Get();
-		Settings settings = store.Snapshot();
-		const Settings before = settings;
-		Page page{settings};
-
-		if (const auto captured = input.TakeCapturedKey())
-		{
-			if (auto *key = MenuFrameworkBase::BoundKey(settings, {captured->binding, Input::IsGamepadBind(captured->code)}))
-			{
-				*key = captured->code;
-				page.RequestSave();
-			}
-		}
-
-		page.Draw();
-
-		if (const auto status = Status(); !status.empty())
-		{
-			ImGuiMCP::TextDisabled("%s", status.c_str());
-		}
-
-		if (settings != before)
-		{
-			store.Set(settings);
-			_unsavedChanges.store(true);
-		}
-		if (page.SaveRequested() && _unsavedChanges.load())
-		{
-			SaveNow();
-		}
-	}
-
 	void __stdcall MenuFrameworkConfig::RenderSettings()
 	{
 		Get().Render<MenuFrameworkPageSettings>();
@@ -87,6 +45,46 @@ namespace Orbit::Config::SettingsMenu
 		if (self._unsavedChanges.load())
 		{
 			self.SaveNow();
+		}
+	}
+
+	MenuFrameworkConfig &MenuFrameworkConfig::Get()
+	{
+		static MenuFrameworkConfig instance;
+		return instance;
+	}
+
+	template <class Page>
+	void MenuFrameworkConfig::Render()
+	{
+		Settings settings = SettingsStore::Get().Snapshot();
+		const Settings before = settings;
+		Page page{settings};
+
+		if (const auto captured = Input::InputManager::Get().TakeCapturedKey())
+		{
+			if (auto *key = MenuFrameworkBase::BoundKey(settings, {captured->binding, Input::IsGamepadBind(captured->code)}))
+			{
+				*key = captured->code;
+				page.RequestSave();
+			}
+		}
+
+		page.Draw();
+
+		if (const auto status = Status(); !status.empty())
+		{
+			ImGuiMCP::TextDisabled("%s", status.c_str());
+		}
+
+		if (settings != before)
+		{
+			SettingsStore::Get().Set(settings);
+			_unsavedChanges.store(true);
+		}
+		if (page.SaveRequested() && _unsavedChanges.load())
+		{
+			SaveNow();
 		}
 	}
 

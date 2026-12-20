@@ -34,9 +34,14 @@ namespace Orbit::Integration::I4
 	bool Rule::Matches(const Values &a_itemData) const
 	{
 		const Value missing;
-		return std::ranges::all_of(match, [&](const auto &a_entry)
-								   {
-			const auto itemValue = a_itemData.find(a_entry.first);
-			return a_entry.second.Matches(itemValue == a_itemData.end() ? missing : itemValue->second); });
+		for (const auto &[key, condition] : match)
+		{
+			const auto itemValue = a_itemData.find(key);
+			if (!condition.Matches(itemValue == a_itemData.end() ? missing : itemValue->second))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 }

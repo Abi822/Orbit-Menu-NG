@@ -122,7 +122,7 @@ namespace Orbit::Items
 		const bool inRight = HeldItem(kRightHand) == &a_object;
 		const bool inLeft = HeldItem(kLeftHand) == &a_object;
 		std::int32_t countInLists = 0;
-		std::int32_t usable = 0;
+		std::int32_t usableCount = 0;
 		RE::ExtraDataList *anyFree = nullptr;
 		RE::ExtraDataList *namedFree = nullptr;
 		RE::ExtraDataList *anyHeld = nullptr;
@@ -141,7 +141,7 @@ namespace Orbit::Items
 				{
 					continue;
 				}
-				usable += list->GetCount();
+				usableCount += list->GetCount();
 				if (a_otherCopy && list == a_otherCopy->extraList)
 				{
 					continue;
@@ -160,22 +160,22 @@ namespace Orbit::Items
 			}
 		}
 
-		std::int32_t plainCopies = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
-		usable += plainCopies;
-		plainCopies -= a_otherCopy && !a_otherCopy->extraList ? 1 : 0;
+		std::int32_t plainCopyCount = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
+		usableCount += plainCopyCount;
+		plainCopyCount -= a_otherCopy && !a_otherCopy->extraList ? 1 : 0;
 		if (namedFree)
 		{
-			return CarriedCopy{namedFree, usable};
+			return CarriedCopy{namedFree, usableCount};
 		}
-		if (plainCopies > 0)
+		if (plainCopyCount > 0)
 		{
-			return CarriedCopy{nullptr, usable};
+			return CarriedCopy{nullptr, usableCount};
 		}
 		for (auto *list : {anyFree, namedHeld, anyHeld})
 		{
 			if (list)
 			{
-				return CarriedCopy{list, usable};
+				return CarriedCopy{list, usableCount};
 			}
 		}
 		return std::nullopt;

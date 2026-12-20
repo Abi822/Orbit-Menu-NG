@@ -113,6 +113,11 @@ namespace Orbit::UI::OrbitMenu
 		return true;
 	}
 
+	float Animation::Progress(Clock::time_point a_since, float a_seconds, float a_speed) const
+	{
+		return a_speed > 0.0f ? std::chrono::duration<float>(_now - a_since).count() * a_speed / a_seconds : 1.0f;
+	}
+
 	void Animation::MoveHover(int a_slot, int a_slotCount, float a_speed)
 	{
 		const float moveAmount = a_speed > 0.0f ? 1.0f - std::exp(-_frameSeconds * kHoverSpeed * a_speed) : 1.0f;
@@ -127,10 +132,5 @@ namespace Orbit::UI::OrbitMenu
 			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;
 			_motion.pointerValid = true;
 		}
-	}
-
-	float Animation::Progress(Clock::time_point a_since, float a_seconds, float a_speed) const
-	{
-		return a_speed > 0.0f ? std::chrono::duration<float>(_now - a_since).count() * a_speed / a_seconds : 1.0f;
 	}
 }

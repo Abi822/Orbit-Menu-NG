@@ -15,13 +15,13 @@ namespace Orbit::UI::OrbitMenu
 																									   _descriptionSlot(_mostHoveredSlot),
 																									   _descriptionAlpha(_hoverAmount)
 	{
-		const int last = a_scene.content.LastEquippedSlot();
+		const int lastEquippedSlot = a_scene.content.LastEquippedSlot();
 		const bool closingAfterHighlight = !a_scene.input.open && a_scene.motion.pointerValid;
-		_hasLastEquipped = a_scene.settings.showLastEquippedItem && last >= 0 && !closingAfterHighlight &&
-						   a_scene.content.View(last).state == Core::SlotState::kEquipped;
+		_hasLastEquipped = a_scene.settings.showLastEquippedItem && lastEquippedSlot >= 0 && !closingAfterHighlight &&
+						   a_scene.content.View(lastEquippedSlot).state == Core::SlotState::kEquipped;
 		if (_hasLastEquipped && 1.0f - _hoverAmount > _hoverAmount)
 		{
-			_descriptionSlot = last;
+			_descriptionSlot = lastEquippedSlot;
 			_descriptionAlpha = 1.0f - _hoverAmount;
 		}
 	}

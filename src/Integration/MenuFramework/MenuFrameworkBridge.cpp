@@ -33,7 +33,7 @@ namespace Orbit::Integration::MenuFramework
 		SKSEMenuFramework::AddSectionItem(Translation::Translate("Display"), Config::SettingsMenu::MenuFrameworkConfig::RenderDisplay);
 		SKSEMenuFramework::AddSectionItem(Translation::Translate("Pages"), Config::SettingsMenu::MenuFrameworkConfig::RenderPages);
 		SKSEMenuFramework::AddSectionItem(Translation::Translate("Quick Slot Cycle"), Config::SettingsMenu::MenuFrameworkConfig::RenderQuickSlotCycle);
-		SKSEMenuFramework::AddSectionItem(Translation::Translate("Slow Motion"),Config::SettingsMenu::MenuFrameworkConfig::RenderSlowMotion);
+		SKSEMenuFramework::AddSectionItem(Translation::Translate("Slow Motion"), Config::SettingsMenu::MenuFrameworkConfig::RenderSlowMotion);
 		SKSEMenuFramework::AddInputEvent(OnInputEvent);
 		SKSEMenuFramework::AddEvent(OnFrameworkEvent, 0.0f);
 	}

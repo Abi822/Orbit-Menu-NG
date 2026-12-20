@@ -9,14 +9,13 @@ namespace Orbit::Items
 		return instance;
 	}
 
-	void Pages::Turn(int a_step)
+	void Pages::Turn(int a_step, const Config::Settings &a_settings)
 	{
-		const auto settings = Config::SettingsStore::Get().Snapshot();
-		if (!settings.enablePages)
+		if (!a_settings.enablePages)
 		{
 			return;
 		}
-		const int pageCount = settings.numberOfPages;
+		const int pageCount = a_settings.numberOfPages;
 		std::scoped_lock lock{_lock};
 		ShowLocked(((Current() + a_step) % pageCount + pageCount) % pageCount);
 	}

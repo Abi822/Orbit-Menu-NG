@@ -144,8 +144,8 @@ namespace Orbit::UI::Graphics
 	void GpuTexture::Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba)
 	{
 		auto *context = GameContext();
-		const auto bytes = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4;
-		if (!context || !_texture || a_width < 1 || a_height < 1 || a_rgba.size() < bytes || a_x + a_width > _width || a_y + a_height > _height)
+		const auto byteCount = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4;
+		if (!context || !_texture || a_width < 1 || a_height < 1 || a_rgba.size() < byteCount || a_x + a_width > _width || a_y + a_height > _height)
 		{
 			return;
 		}

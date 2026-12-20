@@ -92,14 +92,14 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const float partWidth = HintBarImagePartWidth(a_image, a_size.y);
 		const float middleWidth = a_size.x - partWidth * 2.0f;
-		const int tiles = std::max(1, static_cast<int>(std::lround(middleWidth / partWidth)));
+		const int tileCount = std::max(1, static_cast<int>(std::lround(middleWidth / partWidth)));
 		const ImVec2 endSize{partWidth, a_size.y};
-		const ImVec2 tileSize{middleWidth / static_cast<float>(tiles), a_size.y};
+		const ImVec2 tileSize{middleWidth / static_cast<float>(tileCount), a_size.y};
 		Graphics::PremultipliedDraw premultiplied{_drawList};
 		ImVec2 at = a_topLeft;
 		DrawHintBarImagePart(a_image, 0, at, endSize);
 		at.x += endSize.x;
-		for (int i = 0; i < tiles; ++i)
+		for (int i = 0; i < tileCount; ++i)
 		{
 			DrawHintBarImagePart(a_image, 1, at, tileSize);
 			at.x += tileSize.x;

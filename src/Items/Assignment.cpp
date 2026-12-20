@@ -48,7 +48,7 @@ namespace Orbit::Items
 			return false;
 		}
 
-		const int number = a_slot + 1;
+		const int slotNumber = a_slot + 1;
 		std::optional<AssignedItem> row;
 		{
 			std::scoped_lock lock{_lock};
@@ -56,14 +56,14 @@ namespace Orbit::Items
 		}
 		if (!row)
 		{
-			logger::info("Assignment: Slot {}: no highlighted row", number);
+			logger::info("Assignment: Slot {}: no highlighted row", slotNumber);
 			return true;
 		}
 
 		auto *form = RE::TESForm::LookupByID(row->formID);
 		if (GetItemKind(form) == ItemKind::kNone)
 		{
-			logger::info("Assignment: Slot {}: '{}' ({:08X}) can't go on the Orbit Menu", number, row->name, row->formID);
+			logger::info("Assignment: Slot {}: '{}' ({:08X}) can't go on the Orbit Menu", slotNumber, row->name, row->formID);
 			Game::ShowHudMessage(Translation::Translate("{} can't go on the Orbit Menu", row->name));
 			return true;
 		}
@@ -75,10 +75,10 @@ namespace Orbit::Items
 		if (store.Slot(a_slot) == chosen)
 		{
 			QuickSlotCycle::Get().RemoveItem(a_slot, settings);
-			logger::info("Assignment: Slot {} cleared: ({})", number, chosen.name);
+			logger::info("Assignment: Slot {} cleared: ({})", slotNumber, chosen.name);
 			if (fromSlotKey)
 			{
-				Game::ShowHudMessage(Translation::Translate("{} removed from slot {}", chosen.name, number));
+				Game::ShowHudMessage(Translation::Translate("{} removed from slot {}", chosen.name, slotNumber));
 			}
 			return true;
 		}
@@ -95,10 +95,10 @@ namespace Orbit::Items
 		{
 			return true;
 		}
-		logger::info("Assignment: Slot {} assigned: {} ({:08X})", number, chosen.name, chosen.formID);
+		logger::info("Assignment: Slot {} assigned: {} ({:08X})", slotNumber, chosen.name, chosen.formID);
 		if (fromSlotKey)
 		{
-			Game::ShowHudMessage(Translation::Translate("{} assigned to slot {}", chosen.name, number));
+			Game::ShowHudMessage(Translation::Translate("{} assigned to slot {}", chosen.name, slotNumber));
 		}
 		return true;
 	}

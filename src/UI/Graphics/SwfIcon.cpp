@@ -100,7 +100,6 @@ namespace Orbit::UI::Graphics
 
 	private:
 		SwfFiles() = default;
-
 		std::map<std::string, RE::GPtr<RE::GFxMovieDef>, std::less<>> _files;
 		std::set<std::string, std::less<>> _missing;
 	};
@@ -111,9 +110,8 @@ namespace Orbit::UI::Graphics
 		{
 			return;
 		}
-		auto &files = SwfFiles::Get();
 		const std::string source{a_source.empty() ? kSkyUIItemIcons : a_source};
-		auto *file = files.Find(source);
+		auto *file = SwfFiles::Get().Find(source);
 		if (!file)
 		{
 			return;
@@ -140,7 +138,7 @@ namespace Orbit::UI::Graphics
 		}
 		if (_content.right <= _content.left || _content.bottom <= _content.top || _stage.right <= _stage.left || _stage.bottom <= _stage.top)
 		{
-			files.ReportMissing(source, a_label);
+			SwfFiles::Get().ReportMissing(source, a_label);
 			return;
 		}
 		if (a_tint)

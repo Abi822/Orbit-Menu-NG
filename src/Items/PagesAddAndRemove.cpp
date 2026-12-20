@@ -95,15 +95,14 @@ namespace Orbit::Items
 		logger::info("Pages Add And Remove: Page {} added", _counts.pageCount);
 	}
 
-	void PagesAddAndRemove::TurnPage(int a_step)
+	void PagesAddAndRemove::TurnPage(int a_step, const Config::Settings &a_settings)
 	{
-		const auto settings = Config::SettingsStore::Get().Snapshot();
-		if (!settings.enableSlotAndPageRemoval)
+		if (!a_settings.enableSlotAndPageRemoval)
 		{
-			Pages::Get().Turn(a_step);
+			Pages::Get().Turn(a_step, a_settings);
 			return;
 		}
-		if (!settings.enablePages)
+		if (!a_settings.enablePages)
 		{
 			return;
 		}

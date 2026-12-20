@@ -45,7 +45,7 @@ namespace Orbit::Core
 
 	inline float AngularDistance(float a_lhs, float a_rhs)
 	{
-		const float diff = std::fmod(std::fabs(a_lhs - a_rhs), kTwoPi);
-		return diff > kPi ? kTwoPi - diff : diff;
+		const float difference = std::fmod(std::fabs(a_lhs - a_rhs), kTwoPi);
+		return difference > kPi ? kTwoPi - difference : difference;
 	}
 }

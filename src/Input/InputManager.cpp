@@ -13,6 +13,16 @@ namespace Orbit::Input
 	constexpr std::uint8_t kClickRight = 1 << 1;
 	constexpr float kPointerRange = 130.0f;
 
+	static bool CanOpen(bool a_assign)
+	{
+		return (a_assign ? Game::IsInItemMenu() : Game::IsInGameplay()) && !Integration::MenuFramework::IsBlockingWindowOpen();
+	}
+
+	static bool UsesCombo(const Config::Settings &a_settings)
+	{
+		return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
+	}
+
 	static std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 	{
 		const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
@@ -40,18 +50,13 @@ namespace Orbit::Input
 		return 0;
 	}
 
-	static bool UsesCombo(const Config::Settings &a_settings)
-	{
-		return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
-	}
-
-	static Core::PointerLimits MouseLimits(float a_deadzone, float a_sensitivity)
+	static Core::PointerLimits MouseLimits(const Config::Settings &a_settings)
 	{
 		Core::PointerLimits limits;
-		limits.deadzone = a_deadzone;
-		if (a_sensitivity > 0.0f)
+		limits.deadzone = a_settings.SelectionDeadzone();
+		if (a_settings.mouseSensitivity > 0.0f)
 		{
-			limits.maxDistance = a_deadzone + kPointerRange / a_sensitivity;
+			limits.maxDistance = limits.deadzone + kPointerRange / a_settings.mouseSensitivity;
 		}
 		return limits;
 	}
@@ -68,7 +73,7 @@ namespace Orbit::Input
 		_enabled = true;
 	}
 
-	OrbitSnapshot InputManager::GetSnapshot() const
+	OrbitSnapshot InputManager::Snapshot() const
 	{
 		std::scoped_lock lock{_lock};
 		return {.open = _state.IsOpen(),
@@ -97,12 +102,6 @@ namespace Orbit::Input
 		{
 			Items::EquipController::Get().SwapHands();
 		}
-		if (result.pageStep != 0)
-		{
-			Items::PagesAddAndRemove::Get().TurnPage(result.pageStep);
-			std::scoped_lock lock{_lock};
-			_state.ChangeSlots(Items::PagesAddAndRemove::Get().SlotCount(CurrentSettingsLocked()));
-		}
 		return result.block;
 	}
 
@@ -120,7 +119,7 @@ namespace Orbit::Input
 		}
 		const auto &settings = CurrentSettingsLocked();
 
-		if (_state.IsOpen() && IsBlockedLocked(_assignMode))
+		if (_state.IsOpen() && !CanOpen(_assignMode))
 		{
 			CloseLocked(false);
 		}
@@ -136,19 +135,39 @@ namespace Orbit::Input
 		case RE::INPUT_EVENT_TYPE::kMouseMove:
 			if (const auto *move = a_event.AsMouseMoveEvent())
 			{
-				result.block = HandleMouseMove(*move, settings.mouseSensitivity, settings.SelectionDeadzone());
+				HandleMouseMove(*move, settings, result);
 			}
 			break;
 		case RE::INPUT_EVENT_TYPE::kThumbstick:
 			if (auto *stick = a_event.AsThumbstickEvent())
 			{
-				HandleThumbstick(*stick, settings.useRightStick, Config::Settings::kControllerDeadzone);
+				HandleThumbstick(*stick, settings);
 			}
 			break;
 		default:
 			break;
 		}
 		return result;
+	}
+
+	const Config::Settings &InputManager::CurrentSettingsLocked()
+	{
+		if (const auto changes = Config::SettingsStore::Get().ChangeCount(); changes != _seenSettingsChanges)
+		{
+			_seenSettingsChanges = changes;
+			_settings = Config::SettingsStore::Get().Snapshot();
+		}
+		return _settings;
+	}
+
+	bool InputManager::RunSlotAction(const SlotAction &a_action)
+	{
+		if (a_action.assign)
+		{
+			return Items::Assignment::AssignHighlighted(a_action.slot);
+		}
+		Items::EquipController::Get().EquipSlot(a_action.slot, a_action.hand);
+		return true;
 	}
 
 	void InputManager::BlockPress(const RE::InputEvent &a_event)
@@ -163,27 +182,6 @@ namespace Orbit::Input
 			std::scoped_lock lock{_lock};
 			_pressBlocked[*code] = true;
 		}
-	}
-
-	const Config::Settings &InputManager::CurrentSettingsLocked()
-	{
-		auto &store = Config::SettingsStore::Get();
-		if (const auto changes = store.ChangeCount(); changes != _seenSettingsChanges)
-		{
-			_seenSettingsChanges = changes;
-			_settings = store.Snapshot();
-		}
-		return _settings;
-	}
-
-	bool InputManager::RunSlotAction(const SlotAction &a_action) const
-	{
-		if (a_action.assign)
-		{
-			return Items::Assignment::AssignHighlighted(a_action.slot);
-		}
-		Items::EquipController::Get().EquipSlot(a_action.slot, a_action.hand);
-		return true;
 	}
 
 	void InputManager::HandleButton(RE::ButtonEvent &a_button, const Config::Settings &a_settings, Result &a_result)
@@ -232,7 +230,7 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		return TryOpenLocked(a_press, true, a_result);
+		return OpenLocked(a_press, a_settings, true, a_result);
 	}
 
 	bool InputManager::HandleActivationKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
@@ -244,7 +242,7 @@ namespace Orbit::Input
 		if (a_press.down && !_state.IsOpen())
 		{
 			const bool gamepad = IsGamepadBind(a_press.code);
-			return !(gamepad && UsesCombo(a_settings)) && TryOpenLocked(a_press, gamepad, a_result);
+			return !(gamepad && UsesCombo(a_settings)) && OpenLocked(a_press, a_settings, gamepad, a_result);
 		}
 		if (a_press.down)
 		{
@@ -290,7 +288,7 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		_state.ChangeSlots(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+		_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
 		BlockPressLocked(a_press, a_result);
 		return true;
 	}
@@ -342,7 +340,8 @@ namespace Orbit::Input
 		_clicks = 0;
 		_pressBlocked[a_press.code] = false;
 		a_result.block = true;
-		if (const auto slot = _state.Choose(); slot && removeItem)
+		const auto slot = _state.Choose();
+		if (slot && removeItem)
 		{
 			Items::QuickSlotCycle::Get().RemoveItem(*slot, a_settings);
 		}
@@ -382,7 +381,8 @@ namespace Orbit::Input
 		}
 		if (const int step = PageStep(a_settings, a_press.code); step != 0)
 		{
-			a_result.pageStep = step;
+			Items::PagesAddAndRemove::Get().TurnPage(step, a_settings);
+			_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
 			BlockPressLocked(a_press, a_result);
 			return;
 		}
@@ -417,21 +417,20 @@ namespace Orbit::Input
 		a_result.block = true;
 	}
 
-	bool InputManager::HandleMouseMove(const RE::MouseMoveEvent &a_move, float a_sensitivity, float a_deadzone)
+	void InputManager::HandleMouseMove(const RE::MouseMoveEvent &a_move, const Config::Settings &a_settings, Result &a_result)
 	{
 		if (!_state.IsOpen())
 		{
-			return false;
+			return;
 		}
-
 		const ImVec2 delta{static_cast<float>(a_move.mouseInputX), static_cast<float>(a_move.mouseInputY)};
-		_state.AddPointerDelta(delta, MouseLimits(a_deadzone, a_sensitivity));
-		return true;
+		_state.AddPointerDelta(delta, MouseLimits(a_settings));
+		a_result.block = true;
 	}
 
-	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_stick, bool a_rightStick, float a_deadzone)
+	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_stick, const Config::Settings &a_settings)
 	{
-		const bool selects = a_rightStick ? a_stick.IsRight() : a_stick.IsLeft();
+		const bool selects = a_settings.useRightStick ? a_stick.IsRight() : a_stick.IsLeft();
 		if (!selects)
 		{
 			return;
@@ -441,40 +440,30 @@ namespace Orbit::Input
 		{
 			return;
 		}
-		_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= a_deadzone;
+		_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
 		if (_stickCentered)
 		{
-			_state.SetPointer(_stick, {.deadzone = a_deadzone});
+			_state.SetPointer(_stick, {.deadzone = Config::Settings::kControllerDeadzone});
 		}
 		a_stick.xValue = 0.0f;
 		a_stick.yValue = 0.0f;
 	}
 
-	bool InputManager::IsBlockedLocked(bool a_assign) const
-	{
-		return !(a_assign ? Game::IsInItemMenu() : Game::IsInGameplay()) || Integration::MenuFramework::IsBlockingWindowOpen();
-	}
-
-	bool InputManager::TryOpenLocked(const Press &a_press, bool a_gamepad, Result &a_result)
+	bool InputManager::OpenLocked(const Press &a_press, const Config::Settings &a_settings, bool a_gamepad, Result &a_result)
 	{
 		const bool assign = Game::IsInItemMenu();
-		if (IsBlockedLocked(assign))
+		if (!CanOpen(assign))
 		{
 			return false;
 		}
-		OpenLocked(a_gamepad, assign);
-		BlockPressLocked(a_press, a_result);
-		return true;
-	}
-
-	void InputManager::OpenLocked(bool a_gamepad, bool a_assign)
-	{
-		_state.Open(Items::PagesAddAndRemove::Get().SlotCount(CurrentSettingsLocked()));
+		_state.Open(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
 		_stickCentered = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;
-		_assignMode = a_assign;
+		_assignMode = assign;
 		_orbitMenuOpen = true;
+		BlockPressLocked(a_press, a_result);
+		return true;
 	}
 
 	std::optional<int> InputManager::CloseLocked(bool a_chooseHovered)
@@ -514,28 +503,16 @@ namespace Orbit::Input
 			return false;
 		}
 		std::scoped_lock lock{_lock};
-		return _capture.active && HandleCapture(*a_event);
-	}
-
-	bool InputManager::HandleCapture(RE::InputEvent &a_event)
-	{
-		auto *button = a_event.AsButtonEvent();
-		if (!button || !button->IsDown())
+		const auto *button = a_event->AsButtonEvent();
+		if (!_capture.active || !button || !button->IsDown())
 		{
 			return false;
 		}
-
 		const auto code = ToKeyBind(*button);
-		if (!code)
+		if (!code || IsGamepadBind(*code) != _capture.binding.gamepad)
 		{
 			return false;
 		}
-
-		if (IsGamepadBind(*code) != _capture.binding.gamepad)
-		{
-			return false;
-		}
-
 		_capturedPress = CapturedPress{*code, Clock::now()};
 		_pressBlocked[*code] = true;
 		_capture.active = false;
@@ -552,15 +529,6 @@ namespace Orbit::Input
 		_capture.binding = a_binding;
 	}
 
-	void InputManager::CancelKeyCapture()
-	{
-		std::scoped_lock lock{_lock};
-		if (_capture.active)
-		{
-			_capture = {};
-		}
-	}
-
 	std::optional<KeyBinding> InputManager::CapturingBinding() const
 	{
 		std::scoped_lock lock{_lock};
@@ -571,5 +539,14 @@ namespace Orbit::Input
 	{
 		std::scoped_lock lock{_lock};
 		return std::exchange(_capture.result, std::nullopt);
+	}
+
+	void InputManager::CancelKeyCapture()
+	{
+		std::scoped_lock lock{_lock};
+		if (_capture.active)
+		{
+			_capture = {};
+		}
 	}
 }

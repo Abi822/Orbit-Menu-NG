@@ -41,60 +41,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			_slotIcons[slot] = IndexOf(a_requests[slot]);
 		}
-		const int drawn = DrawMissing(a_requests);
-		if (drawn > 0 && !sizesChanged)
+		const int drawnCount = DrawMissing(a_requests);
+		if (drawnCount > 0 && !sizesChanged)
 		{
-			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} slots cached", drawn, _icons.size(), _maxIcons);
+			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} slots cached", drawnCount, _icons.size(), _maxIcons);
 		}
-	}
-
-	void IconCache::Resize(const Sizes &a_sizes)
-	{
-		const bool roomChanged = a_sizes.slotCount != _sizes.slotCount || a_sizes.pageCount != _sizes.pageCount;
-		_sizes = a_sizes;
-		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + kGap;
-		const int rows = std::min(_sizes.pageCount, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
-		_maxIcons = _sizes.slotCount * rows;
-		_icons.clear();
-		if (!_texture.Create(_cellSize * _sizes.slotCount, _cellSize * kIconSizes * rows))
-		{
-			return;
-		}
-		_texture.Clear();
-		if (roomChanged)
-		{
-			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pageCount);
-		}
-	}
-
-	int IconCache::DrawMissing(const Core::PerSlot<IconRequest> &a_requests)
-	{
-		const Graphics::GpuTexture::RenderTarget target{_texture};
-		if (!target.Bound())
-		{
-			return 0;
-		}
-		int drawn = 0;
-		for (std::size_t slot = 0; slot < a_requests.size(); ++slot)
-		{
-			const auto &request = a_requests[slot];
-			int &index = _slotIcons[slot];
-			if (request.Empty() || index >= 0)
-			{
-				continue;
-			}
-			index = IndexOf(request);
-			if (index < 0)
-			{
-				index = FreeIndex();
-				if (index >= 0)
-				{
-					Store(index, request);
-					++drawn;
-				}
-			}
-		}
-		return drawn;
 	}
 
 	void IconCache::Preload(const std::vector<IconRequest> &a_requests)
@@ -144,6 +95,55 @@ namespace Orbit::UI::OrbitMenu
 		}
 		const int pixels = Pixels(a_size);
 		return _texture.Image(CellX(index), CellY(index, a_size), pixels, pixels);
+	}
+
+	void IconCache::Resize(const Sizes &a_sizes)
+	{
+		const bool roomChanged = a_sizes.slotCount != _sizes.slotCount || a_sizes.pageCount != _sizes.pageCount;
+		_sizes = a_sizes;
+		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + kGap;
+		const int rows = std::min(_sizes.pageCount, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
+		_maxIcons = _sizes.slotCount * rows;
+		_icons.clear();
+		if (!_texture.Create(_cellSize * _sizes.slotCount, _cellSize * kIconSizes * rows))
+		{
+			return;
+		}
+		_texture.Clear();
+		if (roomChanged)
+		{
+			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pageCount);
+		}
+	}
+
+	int IconCache::DrawMissing(const Core::PerSlot<IconRequest> &a_requests)
+	{
+		const Graphics::GpuTexture::RenderTarget target{_texture};
+		if (!target.Bound())
+		{
+			return 0;
+		}
+		int drawnCount = 0;
+		for (std::size_t slot = 0; slot < a_requests.size(); ++slot)
+		{
+			const auto &request = a_requests[slot];
+			int &index = _slotIcons[slot];
+			if (request.Empty() || index >= 0)
+			{
+				continue;
+			}
+			index = IndexOf(request);
+			if (index < 0)
+			{
+				index = FreeIndex();
+				if (index >= 0)
+				{
+					Store(index, request);
+					++drawnCount;
+				}
+			}
+		}
+		return drawnCount;
 	}
 
 	int IconCache::IndexOf(const IconRequest &a_request) const

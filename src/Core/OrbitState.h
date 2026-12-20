@@ -18,12 +18,12 @@ namespace Orbit::Core
 	{
 	public:
 		void Open(int a_slotCount);
-		void ChangeSlots(int a_slotCount);
+		void ChangeSlotCount(int a_slotCount);
 		void AddPointerDelta(ImVec2 a_delta, const PointerLimits &a_limits);
 		void SetPointer(ImVec2 a_position, const PointerLimits &a_limits);
 		void Select(int a_slot);
-		[[nodiscard]] std::optional<int> Choose();
-		[[nodiscard]] std::optional<int> Close(bool a_chooseHovered);
+		std::optional<int> Choose();
+		std::optional<int> Close(bool a_chooseHovered);
 		bool IsOpen() const { return _open; }
 		int HoveredSlot() const { return _hovered; }
 		std::uint32_t OpenCount() const { return _openCount; }

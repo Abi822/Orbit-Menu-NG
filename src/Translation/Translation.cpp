@@ -5,7 +5,7 @@
 
 namespace Orbit::Translation
 {
-	static std::map<std::string, std::string, std::less<>> g_texts;
+	static std::map<std::string, std::string, std::less<>> translations;
 
 	static void LoadFile(const std::filesystem::path &a_file)
 	{
@@ -22,16 +22,16 @@ namespace Orbit::Translation
 			logger::warn("Translation: Could not read {}", name);
 			return;
 		}
-		std::size_t count = 0;
+		std::size_t textCount = 0;
 		for (const auto &[english, value] : root)
 		{
 			const auto *translated = value.get_if<std::string>();
-			if (translated && !translated->empty() && *translated != english && g_texts.emplace(english, *translated).second)
+			if (translated && !translated->empty() && *translated != english && translations.emplace(english, *translated).second)
 			{
-				++count;
+				++textCount;
 			}
 		}
-		logger::info("Translation: {} translated text(s) loaded from {}", count, name);
+		logger::info("Translation: {} translated text(s) loaded from {}", textCount, name);
 	}
 
 	void LoadTranslation(std::string_view a_path)
@@ -54,21 +54,21 @@ namespace Orbit::Translation
 
 	std::string_view Translate(std::string_view a_english)
 	{
-		if (g_texts.empty())
+		if (translations.empty())
 		{
 			return a_english;
 		}
-		const auto found = g_texts.find(a_english);
-		return found == g_texts.end() ? a_english : std::string_view{found->second};
+		const auto found = translations.find(a_english);
+		return found == translations.end() ? a_english : std::string_view{found->second};
 	}
 
 	const char *Translate(const char *a_english)
 	{
-		if (g_texts.empty())
+		if (translations.empty())
 		{
 			return a_english;
 		}
-		const auto found = g_texts.find(std::string_view{a_english});
-		return found == g_texts.end() ? a_english : found->second.c_str();
+		const auto found = translations.find(std::string_view{a_english});
+		return found == translations.end() ? a_english : found->second.c_str();
 	}
 }

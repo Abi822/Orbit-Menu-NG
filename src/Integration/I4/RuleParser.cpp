@@ -19,7 +19,7 @@ namespace Orbit::Integration::I4
 		const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
 		if (error != std::errc{} || end != digits.data() + digits.size())
 		{
-			logger::warn("I4 RuleParser: '{}' is not a hex number", a_text);
+			logger::warn("I4 Rule Parser: '{}' is not a hex number", a_text);
 			return std::nullopt;
 		}
 		return value;
@@ -151,29 +151,29 @@ namespace Orbit::Integration::I4
 		return entry != a_object.end() ? entry->second.get_if<T>() : nullptr;
 	}
 
-	static void ParseSpec(const glz::generic_sorted &a_spec, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_out)
+	static void ParseSpec(const glz::generic_sorted &a_spec, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_conditions)
 	{
 		if (const auto *text = a_spec.get_if<std::string>())
 		{
-			a_out.push_back(TextCondition(a_key, a_formType, *text));
+			a_conditions.push_back(TextCondition(a_key, a_formType, *text));
 		}
 		else if (const auto *number = a_spec.get_if<double>())
 		{
-			a_out.push_back(NumberCondition(a_key, *number));
+			a_conditions.push_back(NumberCondition(a_key, *number));
 		}
 		else if (const auto *boolean = a_spec.get_if<bool>())
 		{
-			a_out.push_back({Condition::Type::kEquals, *boolean});
+			a_conditions.push_back({Condition::Type::kEquals, *boolean});
 		}
 		else if (a_spec.is_null())
 		{
-			a_out.push_back({});
+			a_conditions.push_back({});
 		}
 		else if (const auto *list = a_spec.get_if<glz::generic_sorted::array_t>())
 		{
 			for (const auto &item : *list)
 			{
-				ParseSpec(item, a_key, a_formType, a_out);
+				ParseSpec(item, a_key, a_formType, a_conditions);
 			}
 		}
 		else if (const auto *object = a_spec.get_if<glz::generic_sorted::object_t>())
@@ -185,7 +185,7 @@ namespace Orbit::Integration::I4
 				{
 					ParseSpec(item, a_key, a_formType, any.parts);
 				}
-				a_out.push_back(std::move(any));
+				a_conditions.push_back(std::move(any));
 			}
 			const auto *min = Find<double>(*object, "min");
 			const auto *max = Find<double>(*object, "max");
@@ -200,7 +200,7 @@ namespace Orbit::Integration::I4
 				{
 					range.max = *max;
 				}
-				a_out.push_back(std::move(range));
+				a_conditions.push_back(std::move(range));
 			}
 		}
 	}

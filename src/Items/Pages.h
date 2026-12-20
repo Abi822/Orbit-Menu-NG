@@ -11,7 +11,7 @@ namespace Orbit::Items
 		using PageArray = std::array<SlotArray, Config::Settings::kMaxNumberOfPages>;
 		static Pages &Get();
 		int Current() const { return _current; }
-		void Turn(int a_step);
+		void Turn(int a_step, const Config::Settings &a_settings);
 		void Show(int a_page);
 		void LeaveHiddenPage(const Config::Settings &a_settings);
 		void ClearExtraPages();

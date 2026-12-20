@@ -43,7 +43,6 @@ namespace Orbit::Input
 	{
 		int id = kBindingActivation;
 		bool gamepad = false;
-
 		bool operator==(const KeyBinding &) const = default;
 	};
 

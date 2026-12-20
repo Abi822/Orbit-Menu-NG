@@ -51,7 +51,6 @@ namespace Orbit::UI::OrbitMenu
 		float bottom = 0.0f;
 		bool even = false;
 		bool fits = true;
-
 		float Height() const { return y - top; }
 
 		void Gap(float a_gap)
@@ -302,12 +301,12 @@ namespace Orbit::UI::OrbitMenu
 		std::span<const Core::ItemStat> NextRow(std::span<const Core::ItemStat> a_stats, float a_size, float a_width) const
 		{
 			const float rowScale = _fixedWidth > 0.0f ? 1.0f : kMinRowScale;
-			std::size_t count = 1;
-			while (count < a_stats.size() && RowWidth(a_stats.first(count + 1), a_size) * rowScale <= a_width)
+			std::size_t statCount = 1;
+			while (statCount < a_stats.size() && RowWidth(a_stats.first(statCount + 1), a_size) * rowScale <= a_width)
 			{
-				++count;
+				++statCount;
 			}
-			return a_stats.first(count);
+			return a_stats.first(statCount);
 		}
 
 		void AddStats(Block &a_block, std::span<const Core::ItemStat> a_stats, float a_size) const

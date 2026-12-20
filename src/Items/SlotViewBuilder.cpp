@@ -48,7 +48,7 @@ namespace Orbit::Items
 
 	Core::SlotView SlotViewBuilder::DescribeForm(RE::TESForm &a_form, const std::string &a_name, ItemKind a_kind, RE::ExtraDataList *&a_extraList) const
 	{
-		std::int32_t count = 0;
+		std::int32_t itemCount = 0;
 		RE::TESBoundObject *object = nullptr;
 		if (a_kind == ItemKind::kSpell || a_kind == ItemKind::kPower || a_kind == ItemKind::kShout)
 		{
@@ -69,11 +69,11 @@ namespace Orbit::Items
 			a_extraList = copy->extraList;
 			if (counted)
 			{
-				count = copy->usable;
+				itemCount = copy->usableCount;
 			}
 		}
 		const auto state = _inventory.IsEquipped(a_form, a_name) ? Core::SlotState::kEquipped : Core::SlotState::kReady;
-		Core::SlotView view{count > 1 ? std::format("{} ({})", a_name, count) : a_name, {}, state};
+		Core::SlotView view{itemCount > 1 ? std::format("{} ({})", a_name, itemCount) : a_name, {}, state};
 		if (state == Core::SlotState::kEquipped)
 		{
 			view.heldIn = _inventory.HandsHolding(a_form, a_name);

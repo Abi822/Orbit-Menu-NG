@@ -162,45 +162,45 @@ namespace Orbit::Items
 
 	Core::ItemDescription DescribeItem(RE::PlayerCharacter &a_player, RE::TESForm &a_form, std::string_view a_title, ItemKind a_kind, RE::ExtraDataList *a_extraList)
 	{
-		Core::ItemDescription item{Upper(a_title)};
+		Core::ItemDescription description{Upper(a_title)};
 		if (a_kind == ItemKind::kSpell || a_kind == ItemKind::kPower)
 		{
 			auto *spell = a_form.As<RE::MagicItem>();
-			item.text = MagicDescription(spell);
+			description.text = MagicDescription(spell);
 			if (a_kind == ItemKind::kSpell && spell)
 			{
 				const bool perSecond = spell->GetCastingType() == RE::MagicSystem::CastingType::kConcentration;
-				item.footer.push_back({Translation::Translate("lvl"), SpellLevel(*spell)});
-				item.footer.push_back({Translation::Translate("COST"), WithoutDecimals(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
+				description.footer.push_back({Translation::Translate("lvl"), SpellLevel(*spell)});
+				description.footer.push_back({Translation::Translate("COST"), WithoutDecimals(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
 			}
-			return item;
+			return description;
 		}
 		if (a_kind == ItemKind::kShout)
 		{
-			item.text = FormDescription(a_form);
-			return item;
+			description.text = FormDescription(a_form);
+			return description;
 		}
 
 		auto *object = a_form.As<RE::TESBoundObject>();
 		if (!object)
 		{
-			return item;
+			return description;
 		}
 		RE::InventoryEntryData entry{object, 1};
 		entry.AddExtraList(a_extraList);
 		const auto damageOrArmor = DamageOrArmor(a_player, a_form, a_kind, entry);
-		item.text = ItemText(a_form, entry);
+		description.text = ItemText(a_form, entry);
 		if (!damageOrArmor.empty())
 		{
-			item.text = item.text.empty() ? damageOrArmor : damageOrArmor + '\n' + item.text;
+			description.text = description.text.empty() ? damageOrArmor : damageOrArmor + '\n' + description.text;
 		}
-		return item;
+		return description;
 	}
 
 	Core::ItemDescription DescribeMissingItem(std::string_view a_title, std::string_view a_status)
 	{
-		Core::ItemDescription item{Upper(a_title)};
-		item.text = a_status;
-		return item;
+		Core::ItemDescription description{Upper(a_title)};
+		description.text = a_status;
+		return description;
 	}
 }

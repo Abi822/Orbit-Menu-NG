@@ -206,7 +206,7 @@ namespace Orbit::Items
 			}
 
 			std::optional<CarriedCopy> other;
-			if (!a_inLeft && a_copy.usable > 1)
+			if (!a_inLeft && a_copy.usableCount > 1)
 			{
 				other = a_inRight ? a_copy : _inventory.FindCarriedCopy(a_object, a_assigned.name, &a_copy);
 			}
@@ -344,13 +344,13 @@ namespace Orbit::Items
 				if (a_hand != Input::Hand::kDefault)
 				{
 					auto *worn = _inventory.WornExtraList(a_ammo);
-					const auto count = worn ? worn->GetCount() : copy->usable;
-					_equipManager.UnequipObject(&_player, &a_ammo, worn, static_cast<std::uint32_t>(count), nullptr, false);
+					const auto ammoCount = worn ? worn->GetCount() : copy->usableCount;
+					_equipManager.UnequipObject(&_player, &a_ammo, worn, static_cast<std::uint32_t>(ammoCount), nullptr, false);
 				}
 				return;
 			}
-			const auto count = copy->extraList ? copy->extraList->GetCount() : copy->usable;
-			_equipManager.EquipObject(&_player, &a_ammo, copy->extraList, static_cast<std::uint32_t>(count), nullptr, false);
+			const auto ammoCount = copy->extraList ? copy->extraList->GetCount() : copy->usableCount;
+			_equipManager.EquipObject(&_player, &a_ammo, copy->extraList, static_cast<std::uint32_t>(ammoCount), nullptr, false);
 		}
 
 		void UseItem(RE::TESBoundObject &a_item, const AssignedItem &a_assigned)
@@ -384,7 +384,7 @@ namespace Orbit::Items
 			return copy ? copy->extraList : nullptr;
 		}
 
-		void EquipItemInHand(RE::TESForm &a_item, RE::ExtraDataList *a_extra, bool a_leftHand, bool a_playSound)
+		void EquipItemInHand(RE::TESForm &a_item, RE::ExtraDataList *a_extraList, bool a_leftHand, bool a_playSound)
 		{
 			if (a_item.Is(RE::FormType::Spell))
 			{
@@ -392,7 +392,7 @@ namespace Orbit::Items
 			}
 			else
 			{
-				_equipManager.EquipObject(&_player, a_item.As<RE::TESBoundObject>(), a_extra, 1, HandSlot(a_leftHand), false, false, a_playSound);
+				_equipManager.EquipObject(&_player, a_item.As<RE::TESBoundObject>(), a_extraList, 1, HandSlot(a_leftHand), false, false, a_playSound);
 			}
 		}
 

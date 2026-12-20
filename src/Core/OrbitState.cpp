@@ -12,7 +12,7 @@ namespace Orbit::Core
 		++_openCount;
 	}
 
-	void OrbitState::ChangeSlots(int a_slotCount)
+	void OrbitState::ChangeSlotCount(int a_slotCount)
 	{
 		if (a_slotCount == _slotCount)
 		{
@@ -61,6 +61,28 @@ namespace Orbit::Core
 		_pointer = {};
 	}
 
+	std::optional<int> OrbitState::Choose()
+	{
+		if (!_open || _hovered < 0)
+		{
+			return std::nullopt;
+		}
+		_chosen = true;
+		return _hovered;
+	}
+
+	std::optional<int> OrbitState::Close(bool a_chooseHovered)
+	{
+		if (!_open)
+		{
+			return std::nullopt;
+		}
+		const auto slot = a_chooseHovered && !_chosen ? Choose() : std::nullopt;
+		_open = false;
+		_pointer = {};
+		return slot;
+	}
+
 	void OrbitState::UpdateHover(const PointerLimits &a_limits)
 	{
 		if (_slotCount == 0 || std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
@@ -85,27 +107,5 @@ namespace Orbit::Core
 		}
 
 		_hovered = newSlot;
-	}
-
-	std::optional<int> OrbitState::Choose()
-	{
-		if (!_open || _hovered < 0)
-		{
-			return std::nullopt;
-		}
-		_chosen = true;
-		return _hovered;
-	}
-
-	std::optional<int> OrbitState::Close(bool a_chooseHovered)
-	{
-		if (!_open)
-		{
-			return std::nullopt;
-		}
-		const auto slot = a_chooseHovered && !_chosen ? Choose() : std::nullopt;
-		_open = false;
-		_pointer = {};
-		return slot;
 	}
 }

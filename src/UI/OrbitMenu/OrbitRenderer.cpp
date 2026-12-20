@@ -32,7 +32,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void OrbitRenderer::Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display)
 	{
-		const auto input = _animation.Track(Input::InputManager::Get().GetSnapshot());
+		const auto input = _animation.Track(Input::InputManager::Get().Snapshot());
 		UpdateContent(a_font, input);
 		UpdateImages(a_display, input.gamepad);
 		const int slotCount = _content.SlotCount();
@@ -47,14 +47,13 @@ namespace Orbit::UI::OrbitMenu
 
 	bool OrbitRenderer::SyncSettings()
 	{
-		auto &store = Config::SettingsStore::Get();
-		const auto changes = store.ChangeCount();
+		const auto changes = Config::SettingsStore::Get().ChangeCount();
 		if (changes == _seenSettingsChanges)
 		{
 			return false;
 		}
 		_seenSettingsChanges = changes;
-		_settings = store.Snapshot();
+		_settings = Config::SettingsStore::Get().Snapshot();
 		return true;
 	}
 
