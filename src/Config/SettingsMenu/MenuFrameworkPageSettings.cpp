@@ -50,10 +50,7 @@ namespace Orbit::Config::SettingsMenu
 		{
 			Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 		}
-		else
-		{
-			TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press a slot key to assign it."));
-		}
+		TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press on a Slot to assign it."));
 		const float fontSize = GetFontSize();
 		const auto slots = Items::SlotStore::Get().Snapshot();
 		const int slotCount = Items::PagesAddAndRemove::Get().SlotCount(_settings);
