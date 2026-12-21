@@ -169,7 +169,7 @@ namespace Orbit::Config::SettingsMenu
 		using namespace ImGuiMCP;
 		if (_capturing == a_binding)
 		{
-			Text("%s", Translation::Translate(a_binding.gamepad ? "Press a controller button..." : "Press a keyboard or mouse button..."));
+			Text("%s", Translation::Translate(a_binding.gamepad ? "Press a Controller Button..." : "Press a Keyboard or Mouse Button..."));
 			return;
 		}
 
@@ -182,11 +182,11 @@ namespace Orbit::Config::SettingsMenu
 		}
 		if (a_binding.id == Input::kBindingActivationModifier)
 		{
-			Tooltip("Click, then press the new controller activation button.");
+			Tooltip("Click to bind a new Controller Activation Button.");
 		}
 		else
 		{
-			Tooltip(a_binding.gamepad ? "Click, then press the new controller button." : "Click, then press the new keyboard or mouse button.");
+			Tooltip(a_binding.gamepad ? "Click to bind a new Controller Button." : "Click to bind a new Keyboard or mouse button.");
 		}
 		if (a_key != Input::kKeyBindNone)
 		{

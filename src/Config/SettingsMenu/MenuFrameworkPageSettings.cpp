@@ -23,11 +23,10 @@ namespace Orbit::Config::SettingsMenu
 		Check("Toggle Orbit Menu##orbit", _settings.toggleOrbitMenu);
 		Check("Use Right Stick on Controller##orbit", _settings.useRightStick);
 		Slider("Mouse Sensitivity##orbit", _settings.mouseSensitivity, Settings::kMinSensitivity, Settings::kMaxSensitivity, "%.2f",
-			   "The lower it is, the more you have to move the mouse sideways to swing over to the next slot.");
+			   "Lower values require more movement to switch slots.");
 		Slider("Mouse DPI##orbit", _settings.mouseDPI, Settings::kMinMouseDPI, Settings::kMaxMouseDPI,
-			   "Mouse DPI, also known as deadzone, is how far the mouse has to move from the middle before the first slot is highlighted.\n"
-			   "Makes sure a small bump when you press the key doesn't highlight anything.\n"
-			   "The lower it is, the more you have to move the mouse, so slots are less likely to be highlighted by accident.");
+			   "Mouse DPI controls how far you have to move your mouse from the centre before a slot gets highlighted. \n"
+			   "Lower values mean you need to move your mouse further.");
 
 		NewLine();
 		SeparatorText(Translation::Translate("Slots"));
@@ -39,7 +38,7 @@ namespace Orbit::Config::SettingsMenu
 		}
 		if (_settings.enableSlotAndPageRemoval)
 		{
-			TextDisabled("%s", Translation::Translate("To add a slot, make sure nothing is highlighted. Remove takes away a slot, and Add Page adds a new page."));
+			TextDisabled("%s", Translation::Translate("To add a slot, open the Inventory or Magic menu with nothing highlighted. Remove removes a slot, Add Page adds a new page."));
 			KeyRow("Add:", Input::kBindingAdd);
 			KeyRow("Remove:", Input::kBindingRemove);
 			KeyRow("Add Page:", Input::kBindingAddPage);
@@ -50,7 +49,7 @@ namespace Orbit::Config::SettingsMenu
 		{
 			Number("Number of Slots##orbit", _settings.numberOfSlots, Settings::kMinNumberOfSlots, Settings::kMaxNumberOfSlots);
 		}
-		TextDisabled("%s", Translation::Translate("Hover over an item in the Inventory menu or a spell in the Magic menu, then press on a Slot to assign it."));
+		TextDisabled("%s", Translation::Translate("Hover over an item in Inventory menu or in Magic menu, then press on a Slot to assign it."));
 		const float fontSize = GetFontSize();
 		const auto slots = Items::SlotStore::Get().Snapshot();
 		const int slotCount = Items::PagesAddAndRemove::Get().SlotCount(_settings);
@@ -92,8 +91,8 @@ namespace Orbit::Config::SettingsMenu
 
 		NewLine();
 		SeparatorText(Translation::Translate("Slot Controls"));
-		Check("Release to equip##orbit", _settings.releaseToEquip, "Letting go of the Orbit Menu key will equip the last highlighted slot.\n"
-																   "It's off by default because just opening the menu to look could accidentally equip or use something.");
+		Check("Release to equip##orbit", _settings.releaseToEquip, "Closing Orbit Menu key will equip the last highlighted Slot.\n"
+																   "Off by default because opening Orbit to look could accidentally equip or use an item.");
 		KeyRow("Equip in left hand:", Input::kBindingLeftHand);
 		KeyRow("Equip in right hand:", Input::kBindingRightHand);
 		KeyRow("Swap hands:", Input::kBindingSwapHands);
@@ -112,7 +111,7 @@ namespace Orbit::Config::SettingsMenu
 			EndDisabled();
 			if (IsItemHovered(ImGuiMCP::ImGuiHoveredFlags_AllowWhenDisabled))
 			{
-				SetTooltip("%s", Translation::Translate("Inventory Interface Information Injector not installed!"));
+				SetTooltip("%s", Translation::Translate("Inventory Interface Information Injector not installed."));
 			}
 		}
 
@@ -129,7 +128,7 @@ namespace Orbit::Config::SettingsMenu
 			EndDisabled();
 			if (IsItemHovered(ImGuiMCP::ImGuiHoveredFlags_AllowWhenDisabled))
 			{
-				SetTooltip("%s", Translation::Translate("ImGui Icons not installed!"));
+				SetTooltip("%s", Translation::Translate("ImGui Icons not installed."));
 			}
 		}
 
