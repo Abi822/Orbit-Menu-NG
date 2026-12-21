@@ -2,7 +2,7 @@
 #include "Items/EquipController.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 #include "Items/SlotStore.h"
 #include "Items/SlotViewBuilder.h"
 #include "Translation/Translation.h"
@@ -88,18 +88,18 @@ namespace Orbit::UI::OrbitMenu
 		return ShortKeyName(Input::KeyName(a_settings.slotKeys[a_slot]));
 	}
 
-	static void AddQuickSlotCycleStats(Core::PerSlot<Core::SlotView> &a_views)
+	static void AddItemSlotStackingStats(Core::PerSlot<Core::SlotView> &a_views)
 	{
-		const auto cycles = Items::QuickSlotCycle::Get().CurrentPage();
+		const auto stacks = Items::ItemSlotStacking::Get().CurrentPage();
 		for (std::size_t slot = 0; slot < a_views.size(); ++slot)
 		{
-			const auto &cycle = cycles[slot];
+			const auto &stack = stacks[slot];
 			auto &view = a_views[slot];
-			if (view.state == Core::SlotState::kEmpty || cycle.items.empty())
+			if (view.state == Core::SlotState::kEmpty || stack.items.empty())
 			{
 				continue;
 			}
-			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Quick Slot"), std::to_string(cycle.position + 1), Translation::Translate("of {}", cycle.items.size())});
+			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Stacked Item"), std::to_string(stack.position + 1), Translation::Translate("of {}", stack.items.size())});
 		}
 	}
 
@@ -202,9 +202,9 @@ namespace Orbit::UI::OrbitMenu
 		_lastEquippedSlot = Items::EquipController::Get().LastEquippedSlot();
 
 		auto views = Items::SlotViewBuilder::DescribeAll(Items::SlotStore::Get().Snapshot(), a_settings);
-		if (a_settings.enableQuickSlotCycle)
+		if (a_settings.enableItemSlotStacking)
 		{
-			AddQuickSlotCycleStats(views);
+			AddItemSlotStackingStats(views);
 		}
 		if (views == _views)
 		{
@@ -296,7 +296,7 @@ namespace Orbit::UI::OrbitMenu
 
 		_controlsHint.clear();
 		AddHintAction(a_text, {open}, Measure(a_text, Translation::Translate(a_settings.releaseToEquip && !_assign ? "Equip" : "Close")));
-		if (_assign && a_settings.enableQuickSlotCycle)
+		if (_assign && a_settings.enableItemSlotStacking)
 		{
 			AddHintAction(a_text, {left}, Measure(a_text, Translation::Translate("Assign")));
 			AddHintAction(a_text, {right}, Measure(a_text, Translation::Translate("Remove")));
@@ -318,9 +318,9 @@ namespace Orbit::UI::OrbitMenu
 				AddHintAction(a_text, {addPage}, Measure(a_text, Translation::Translate("Add Page")), true);
 			}
 		}
-		if (a_settings.enableQuickSlotCycle)
+		if (a_settings.enableItemSlotStacking)
 		{
-			AddHintAction(a_text, {previousItem, nextItem}, Measure(a_text, Translation::Translate("Cycle Item")), true);
+			AddHintAction(a_text, {previousItem, nextItem}, Measure(a_text, Translation::Translate("Switch Item")), true);
 		}
 		if (a_settings.enablePages)
 		{

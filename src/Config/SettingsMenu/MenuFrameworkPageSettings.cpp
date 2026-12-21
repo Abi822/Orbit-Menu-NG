@@ -22,11 +22,11 @@ namespace Orbit::Config::SettingsMenu
 		}
 		Check("Toggle Orbit Menu##orbit", _settings.toggleOrbitMenu);
 		Check("Use Right Stick on Controller##orbit", _settings.useRightStick);
-		Slider("Mouse Sensitivity##orbit", _settings.mouseSensitivity, Settings::kMinSensitivity, Settings::kMaxSensitivity, "%.2f",
-			   "Lower values require more movement to switch slots.");
-		Slider("Mouse DPI##orbit", _settings.mouseDPI, Settings::kMinMouseDPI, Settings::kMaxMouseDPI,
-			   "Mouse DPI controls how far you have to move your mouse from the centre before a slot gets highlighted. \n"
-			   "Lower values mean you need to move your mouse further.");
+		Slider("Mouse Sensitivity##orbit", _settings.mouseSensitivity, Settings::kMinMouseSensitivity, Settings::kMaxMouseSensitivity, "%.2f");
+		Slider("Item Description to Slot Distance##orbit", _settings.itemDescriptionToSlotDistance, Settings::kMinItemDescriptionToSlotDistance, Settings::kMaxItemDescriptionToSlotDistance,
+			   "How far you have to move your mouse from the center of the Item Description before a Slot gets highlighted.\n");
+		Slider("Slot to Slot Distance##orbit", _settings.slotToSlotDistance, Settings::kMinSlotToSlotDistance, Settings::kMaxSlotToSlotDistance,
+			   "How far you have to move your mouse sideways to go from one Slot to the next Slot.\n");
 
 		NewLine();
 		SeparatorText(Translation::Translate("Slots"));
@@ -38,7 +38,7 @@ namespace Orbit::Config::SettingsMenu
 		}
 		if (_settings.enableSlotAndPageRemoval)
 		{
-			TextDisabled("%s", Translation::Translate("To add a slot, open the Inventory or Magic menu with nothing highlighted. Remove removes a slot, Add Page adds a new page."));
+			TextDisabled("%s", Translation::Translate("To add a Slot, open the Inventory or Magic menu with nothing highlighted. Remove removes a Slot, Add Page adds a new page."));
 			KeyRow("Add:", Input::kBindingAdd);
 			KeyRow("Remove:", Input::kBindingRemove);
 			KeyRow("Add Page:", Input::kBindingAddPage);
@@ -143,7 +143,7 @@ namespace Orbit::Config::SettingsMenu
 			Settings defaults = SettingsStore::Get().Defaults();
 			defaults.CopyDisplay(_settings);
 			defaults.CopyPages(_settings);
-			defaults.CopyQuickSlotCycle(_settings);
+			defaults.CopyItemSlotStacking(_settings);
 			defaults.CopySlowMotion(_settings);
 			_settings = defaults;
 			RequestSave();

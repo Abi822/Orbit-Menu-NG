@@ -8,7 +8,7 @@ namespace Orbit::Config
 	constexpr auto kControls = "Controls";
 	constexpr auto kAssignment = "Assignment";
 	constexpr auto kPages = "Pages";
-	constexpr auto kQuickSlotCycle = "QuickSlotCycle";
+	constexpr auto kItemSlotStacking = "ItemSlotStacking";
 	constexpr auto kSlowMotion = "SlowMotion";
 	constexpr auto kDisplay = "Display";
 	constexpr auto kIntegration = "Integration";
@@ -30,7 +30,8 @@ namespace Orbit::Config
 		a_visit(kControls, "bToggleOrbitMenu", a_settings.toggleOrbitMenu);
 		a_visit(kControls, "bUseRightStick", a_settings.useRightStick);
 		a_visit(kControls, "fMouseSensitivity", a_settings.mouseSensitivity);
-		a_visit(kControls, "iMouseDPI", a_settings.mouseDPI);
+		a_visit(kControls, "iItemDescriptionToSlotDistance", a_settings.itemDescriptionToSlotDistance);
+		a_visit(kControls, "iSlotToSlotDistance", a_settings.slotToSlotDistance);
 		a_visit(kControls, "bReleaseToEquip", a_settings.releaseToEquip);
 		a_visit(kControls, "iLeftHandKey", a_settings.leftHandKey);
 		a_visit(kControls, "iRightHandKey", a_settings.rightHandKey);
@@ -67,11 +68,11 @@ namespace Orbit::Config
 		a_visit(kPages, "iPageIndicatorSize", a_settings.pageIndicatorSize);
 		a_visit(kPages, "sPageIndicatorActiveColor", Color{a_settings.pageIndicatorActiveColor});
 		a_visit(kPages, "sPageIndicatorInactiveColor", Color{a_settings.pageIndicatorInactiveColor});
-		a_visit(kQuickSlotCycle, "bEnableQuickSlotCycle", a_settings.enableQuickSlotCycle);
-		a_visit(kQuickSlotCycle, "iNextItemKey", a_settings.nextItemKey);
-		a_visit(kQuickSlotCycle, "iPreviousItemKey", a_settings.previousItemKey);
-		a_visit(kQuickSlotCycle, "iGamepadNextItemKey", a_settings.gamepadNextItemKey);
-		a_visit(kQuickSlotCycle, "iGamepadPreviousItemKey", a_settings.gamepadPreviousItemKey);
+		a_visit(kItemSlotStacking, "bEnableItemSlotStacking", a_settings.enableItemSlotStacking);
+		a_visit(kItemSlotStacking, "iNextItemKey", a_settings.nextItemKey);
+		a_visit(kItemSlotStacking, "iPreviousItemKey", a_settings.previousItemKey);
+		a_visit(kItemSlotStacking, "iGamepadNextItemKey", a_settings.gamepadNextItemKey);
+		a_visit(kItemSlotStacking, "iGamepadPreviousItemKey", a_settings.gamepadPreviousItemKey);
 		a_visit(kSlowMotion, "bEnableSlowMotion", a_settings.enableSlowMotion);
 		a_visit(kSlowMotion, "fSlowMotionTimeSpeed", a_settings.slowMotionTimeSpeed);
 		a_visit(kSlowMotion, "fSlowMotionFadeIn", a_settings.slowMotionFadeIn);

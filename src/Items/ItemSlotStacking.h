@@ -5,17 +5,17 @@
 
 namespace Orbit::Items
 {
-	class QuickSlotCycle
+	class ItemSlotStacking
 	{
 	public:
-		struct Cycle
+		struct Stack
 		{
 			std::vector<AssignedItem> items;
 			int position = 0;
 		};
 
-		using CycleArray = std::array<Core::PerSlot<Cycle>, Config::Settings::kMaxNumberOfPages>;
-		static QuickSlotCycle &Get();
+		using StackArray = std::array<Core::PerSlot<Stack>, Config::Settings::kMaxNumberOfPages>;
+		static ItemSlotStacking &Get();
 		bool AddItem(int a_slot, const AssignedItem &a_item);
 		void RemoveItem(int a_slot, const Config::Settings &a_settings);
 		void NextItem(int a_slot);
@@ -23,15 +23,15 @@ namespace Orbit::Items
 		void RemoveSlot(int a_page, int a_slot, int a_slotCount);
 		void RemovePage(int a_page);
 		void ClearExtraPages();
-		Core::PerSlot<Cycle> CurrentPage() const;
-		CycleArray Snapshot() const;
-		void Restore(CycleArray a_cycles);
+		Core::PerSlot<Stack> CurrentPage() const;
+		StackArray Snapshot() const;
+		void Restore(StackArray a_stacks);
 		void Revert();
 
 	private:
-		QuickSlotCycle() = default;
-		Cycle &CycleLocked(int a_slot);
+		ItemSlotStacking() = default;
+		Stack &StackLocked(int a_slot);
 		mutable std::mutex _lock;
-		CycleArray _cycles{};
+		StackArray _stacks{};
 	};
 }

@@ -1,6 +1,6 @@
 #include "Items/PagesAddAndRemove.h"
 #include "Items/Pages.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items
@@ -69,13 +69,13 @@ namespace Orbit::Items
 		if (!item.IsEmpty())
 		{
 			logger::info("Pages Add And Remove: Page {} slot {} cleared: {}", page + 1, a_slot + 1, item.name);
-			QuickSlotCycle::Get().RemoveItem(a_slot, a_settings);
+			ItemSlotStacking::Get().RemoveItem(a_slot, a_settings);
 			return;
 		}
 		std::shift_left(slots.begin() + a_slot, slots.begin() + slotCount, 1);
 		slots[static_cast<std::size_t>(slotCount - 1)] = AssignedItem{};
 		SlotStore::Get().ReplaceAll(std::move(slots));
-		QuickSlotCycle::Get().RemoveSlot(page, a_slot, slotCount);
+		ItemSlotStacking::Get().RemoveSlot(page, a_slot, slotCount);
 		_counts.slotCounts[static_cast<std::size_t>(page)] = slotCount - 1;
 		++_changes;
 		logger::info("Pages Add And Remove: Page {} slot {} removed, {} slot(s) left", page + 1, a_slot + 1, slotCount - 1);
@@ -156,7 +156,7 @@ namespace Orbit::Items
 			SlotStore::Get().ReplaceAll(pages[0]);
 		}
 		Pages::Get().Restore(std::move(pages));
-		QuickSlotCycle::Get().RemovePage(a_page);
+		ItemSlotStacking::Get().RemovePage(a_page);
 		std::shift_left(_counts.slotCounts.begin() + a_page, _counts.slotCounts.end(), 1);
 		--_counts.pageCount;
 		++_changes;

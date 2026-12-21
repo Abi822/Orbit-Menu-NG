@@ -3,7 +3,7 @@
 #include "Items/ItemKind.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items::Serialization
@@ -15,8 +15,8 @@ namespace Orbit::Items::Serialization
 	constexpr std::uint32_t kPagesVersion = 1;
 	constexpr std::uint32_t kSlotAndPageCountRecord = 'SPCT';
 	constexpr std::uint32_t kSlotAndPageCountVersion = 1;
-	constexpr std::uint32_t kQuickSlotCycleRecord = 'QSCY';
-	constexpr std::uint32_t kQuickSlotCycleVersion = 1;
+	constexpr std::uint32_t kItemSlotStackingRecord = 'ISST';
+	constexpr std::uint32_t kItemSlotStackingVersion = 1;
 	constexpr std::size_t kMaxNameLength = 512;
 
 	static bool IsEmptyPage(const SlotArray &a_slots, std::int32_t a_slotCount)
@@ -196,18 +196,18 @@ namespace Orbit::Items::Serialization
 		logger::info("Serialization: SKSE co-save slot and page counts loaded, {} page(s)", counts.pageCount);
 	}
 
-	static void SaveQuickSlotCycle(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
+	static void SaveItemSlotStacking(SKSE::SerializationInterface &a_serialization, const Config::Settings &a_settings)
 	{
-		if (!a_settings.enableQuickSlotCycle)
+		if (!a_settings.enableItemSlotStacking)
 		{
 			return;
 		}
-		if (!a_serialization.OpenRecord(kQuickSlotCycleRecord, kQuickSlotCycleVersion))
+		if (!a_serialization.OpenRecord(kItemSlotStackingRecord, kItemSlotStackingVersion))
 		{
-			logger::error("Serialization: SKSE co-save could not open the Quick Slot Cycle record!");
+			logger::error("Serialization: SKSE co-save could not open the Item Slot Stacking record!");
 			return;
 		}
-		const auto cycles = QuickSlotCycle::Get().Snapshot();
+		const auto stacks = ItemSlotStacking::Get().Snapshot();
 		const int pageCount = a_settings.enablePages ? PagesAddAndRemove::Get().PageCount(a_settings) : 1;
 		const int slotCount = a_settings.SlotCount();
 		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pageCount)) && a_serialization.WriteRecordData(static_cast<std::uint32_t>(slotCount));
@@ -215,22 +215,22 @@ namespace Orbit::Items::Serialization
 		{
 			for (int slot = 0; slot < slotCount; ++slot)
 			{
-				const auto &cycle = cycles[static_cast<std::size_t>(page)][static_cast<std::size_t>(slot)];
+				const auto &stack = stacks[static_cast<std::size_t>(page)][static_cast<std::size_t>(slot)];
 				SlotArray items{};
-				std::ranges::copy(cycle.items, items.begin());
-				written = written && a_serialization.WriteRecordData(static_cast<std::uint32_t>(cycle.position)) &&
-						  WriteSlots(a_serialization, items, static_cast<std::int32_t>(cycle.items.size()));
+				std::ranges::copy(stack.items, items.begin());
+				written = written && a_serialization.WriteRecordData(static_cast<std::uint32_t>(stack.position)) &&
+						  WriteSlots(a_serialization, items, static_cast<std::int32_t>(stack.items.size()));
 			}
 		}
 		if (!written)
 		{
-			logger::error("Serialization: SKSE co-save writing the Quick Slot Cycle items failed and will load without them!");
+			logger::error("Serialization: SKSE co-save writing the Item Slot Stacking items failed and will load without them!");
 		}
 	}
 
-	static void LoadQuickSlotCycle(SKSE::SerializationInterface &a_serialization)
+	static void LoadItemSlotStacking(SKSE::SerializationInterface &a_serialization)
 	{
-		QuickSlotCycle::CycleArray cycles{};
+		ItemSlotStacking::StackArray stacks{};
 		std::uint32_t pageCount = 0;
 		std::uint32_t slotCount = 0;
 		bool read = a_serialization.ReadRecordData(pageCount) == sizeof(pageCount) && a_serialization.ReadRecordData(slotCount) == sizeof(slotCount);
@@ -241,34 +241,34 @@ namespace Orbit::Items::Serialization
 				std::uint32_t position = 0;
 				SlotArray items{};
 				read = a_serialization.ReadRecordData(position) == sizeof(position) && ReadSlots(a_serialization, items);
-				if (read && page < cycles.size() && slot < cycles[page].size())
+				if (read && page < stacks.size() && slot < stacks[page].size())
 				{
-					auto &cycle = cycles[page][slot];
+					auto &stack = stacks[page][slot];
 					for (auto &item : items)
 					{
 						if (!item.IsEmpty())
 						{
-							cycle.items.push_back(std::move(item));
+							stack.items.push_back(std::move(item));
 						}
 					}
-					if (cycle.items.size() < 2)
+					if (stack.items.size() < 2)
 					{
-						cycle = {};
+						stack = {};
 					}
 					else
 					{
-						cycle.position = position < cycle.items.size() ? static_cast<int>(position) : 0;
+						stack.position = position < stack.items.size() ? static_cast<int>(position) : 0;
 					}
 				}
 			}
 		}
 		if (!read)
 		{
-			logger::error("Serialization: SKSE co-save Quick Slot Cycle record is damaged, the slots keep only the item showen!");
+			logger::error("Serialization: SKSE co-save Item Slot Stacking record is damaged, the slots keep only the item showen!");
 			return;
 		}
-		QuickSlotCycle::Get().Restore(std::move(cycles));
-		logger::info("Serialization: SKSE co-save Quick Slot Cycle items loaded");
+		ItemSlotStacking::Get().Restore(std::move(stacks));
+		logger::info("Serialization: SKSE co-save Item Slot Stacking items loaded");
 	}
 
 	static void OnSave(SKSE::SerializationInterface *a_serialization)
@@ -278,7 +278,7 @@ namespace Orbit::Items::Serialization
 		SaveFirstPage(*a_serialization, pages[0], settings);
 		SaveExtraPages(*a_serialization, pages, settings);
 		SaveSlotAndPageCounts(*a_serialization, settings);
-		SaveQuickSlotCycle(*a_serialization, settings);
+		SaveItemSlotStacking(*a_serialization, settings);
 	}
 
 	static void OnLoad(SKSE::SerializationInterface *a_serialization)
@@ -306,9 +306,9 @@ namespace Orbit::Items::Serialization
 			{
 				LoadSlotAndPageCounts(*a_serialization);
 			}
-			else if (type == kQuickSlotCycleRecord && version == kQuickSlotCycleVersion)
+			else if (type == kItemSlotStackingRecord && version == kItemSlotStackingVersion)
 			{
-				LoadQuickSlotCycle(*a_serialization);
+				LoadItemSlotStacking(*a_serialization);
 			}
 			else
 			{
@@ -326,7 +326,7 @@ namespace Orbit::Items::Serialization
 		SlotStore::Get().ReplaceAll({});
 		Pages::Get().Revert();
 		PagesAddAndRemove::Get().Reset(Config::SettingsStore::Get().Snapshot());
-		QuickSlotCycle::Get().Revert();
+		ItemSlotStacking::Get().Revert();
 		EquipController::Get().Revert();
 	}
 

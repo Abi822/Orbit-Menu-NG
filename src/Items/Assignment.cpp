@@ -2,7 +2,7 @@
 #include "Game/GameState.h"
 #include "Input/InputManager.h"
 #include "Items/ItemKind.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -74,7 +74,7 @@ namespace Orbit::Items
 		auto &store = SlotStore::Get();
 		if (store.Slot(a_slot) == chosen)
 		{
-			QuickSlotCycle::Get().RemoveItem(a_slot, settings);
+			ItemSlotStacking::Get().RemoveItem(a_slot, settings);
 			logger::info("Assignment: Slot {} cleared: ({})", slotNumber, chosen.name);
 			if (fromSlotKey)
 			{
@@ -85,13 +85,13 @@ namespace Orbit::Items
 
 		if (const auto previous = store.Find(chosen); previous && *previous != a_slot)
 		{
-			QuickSlotCycle::Get().RemoveItem(*previous, settings);
+			ItemSlotStacking::Get().RemoveItem(*previous, settings);
 		}
-		if (!settings.enableQuickSlotCycle || store.Slot(a_slot).IsEmpty())
+		if (!settings.enableItemSlotStacking || store.Slot(a_slot).IsEmpty())
 		{
 			store.Assign(a_slot, chosen);
 		}
-		else if (!QuickSlotCycle::Get().AddItem(a_slot, chosen))
+		else if (!ItemSlotStacking::Get().AddItem(a_slot, chosen))
 		{
 			return true;
 		}

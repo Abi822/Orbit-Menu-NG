@@ -3,6 +3,7 @@
 #include "Config/Settings.h"
 #include "Core/OrbitState.h"
 #include "Input/KeyBinds.h"
+#include "Input/PointerController.h"
 
 namespace Orbit::Input
 {
@@ -87,14 +88,14 @@ namespace Orbit::Input
 		bool HandleActivationCombo(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleActivationKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleAddAndRemoveKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
-		bool HandleQuickSlotCycleKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
+		bool HandleItemSlotStackingKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleHandKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		bool HandleBlockedPress(const Press &a_press, Result &a_result);
 		void HandleMenuKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result);
 		void HandleAssignKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result) const;
 		void BlockPressLocked(const Press &a_press, Result &a_result);
 		void HandleMouseMove(const RE::MouseMoveEvent &a_move, const Config::Settings &a_settings, Result &a_result);
-		void HandleThumbstick(RE::ThumbstickEvent &a_stick, const Config::Settings &a_settings);
+		void HandleThumbstick(RE::ThumbstickEvent &a_thumbstick, const Config::Settings &a_settings);
 		bool OpenLocked(const Press &a_press, const Config::Settings &a_settings, bool a_gamepad, Result &a_result);
 		std::optional<int> CloseLocked(bool a_chooseHovered);
 		std::optional<SlotAction> ReleaseLocked(const Config::Settings &a_settings);
@@ -103,6 +104,7 @@ namespace Orbit::Input
 		Config::Settings _settings;
 		std::optional<std::uint32_t> _seenSettingsChanges;
 		Core::OrbitState _state;
+		PointerController _pointerController;
 		std::atomic<bool> _orbitMenuOpen{false};
 		std::atomic<bool> _assignMode{false};
 		bool _openedWithGamepad = false;
@@ -111,8 +113,6 @@ namespace Orbit::Input
 		std::array<bool, InputMap::kMaxMacros> _pressBlocked{};
 		bool _activationHeld = false;
 		std::uint8_t _clicks = 0;
-		ImVec2 _stick{};
-		bool _stickCentered = false;
 		Capture _capture;
 		std::optional<CapturedPress> _capturedPress;
 	};

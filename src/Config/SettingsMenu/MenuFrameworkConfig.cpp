@@ -3,7 +3,7 @@
 #include "Config/Settings.h"
 #include "Config/SettingsMenu/MenuFrameworkPageDisplay.h"
 #include "Config/SettingsMenu/MenuFrameworkPagePages.h"
-#include "Config/SettingsMenu/MenuFrameworkPageQuickSlotCycle.h"
+#include "Config/SettingsMenu/MenuFrameworkPageItemSlotStacking.h"
 #include "Config/SettingsMenu/MenuFrameworkPageSettings.h"
 #include "Config/SettingsMenu/MenuFrameworkPageSlowMotion.h"
 #include "Input/InputManager.h"
@@ -27,9 +27,9 @@ namespace Orbit::Config::SettingsMenu
 		Get().Render<MenuFrameworkPagePages>();
 	}
 
-	void __stdcall MenuFrameworkConfig::RenderQuickSlotCycle()
+	void __stdcall MenuFrameworkConfig::RenderItemSlotStacking()
 	{
-		Get().Render<MenuFrameworkPageQuickSlotCycle>();
+		Get().Render<MenuFrameworkPageItemSlotStacking>();
 	}
 
 	void __stdcall MenuFrameworkConfig::RenderSlowMotion()

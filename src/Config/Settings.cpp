@@ -17,8 +17,9 @@ namespace Orbit::Config
 		CheckKey(activationKey, a_valueDefaults.activationKey, false);
 		CheckKey(gamepadActivationKey, a_valueDefaults.gamepadActivationKey, true);
 		CheckKey(gamepadActivationModifierKey, a_valueDefaults.gamepadActivationModifierKey, true);
-		mouseSensitivity = std::clamp(mouseSensitivity, kMinSensitivity, kMaxSensitivity);
-		mouseDPI = std::clamp(mouseDPI, kMinMouseDPI, kMaxMouseDPI);
+		mouseSensitivity = std::clamp(mouseSensitivity, kMinMouseSensitivity, kMaxMouseSensitivity);
+		itemDescriptionToSlotDistance = std::clamp(itemDescriptionToSlotDistance, kMinItemDescriptionToSlotDistance, kMaxItemDescriptionToSlotDistance);
+		slotToSlotDistance = std::clamp(slotToSlotDistance, kMinSlotToSlotDistance, kMaxSlotToSlotDistance);
 		CheckKey(leftHandKey, a_valueDefaults.leftHandKey, false);
 		CheckKey(rightHandKey, a_valueDefaults.rightHandKey, false);
 		CheckKey(swapHandsKey, a_valueDefaults.swapHandsKey, false);
@@ -221,9 +222,9 @@ namespace Orbit::Config
 		pageIndicatorInactiveColor = a_from.pageIndicatorInactiveColor;
 	}
 
-	void Settings::CopyQuickSlotCycle(const Settings &a_from)
+	void Settings::CopyItemSlotStacking(const Settings &a_from)
 	{
-		enableQuickSlotCycle = a_from.enableQuickSlotCycle;
+		enableItemSlotStacking = a_from.enableItemSlotStacking;
 		nextItemKey = a_from.nextItemKey;
 		previousItemKey = a_from.previousItemKey;
 		gamepadNextItemKey = a_from.gamepadNextItemKey;

@@ -24,7 +24,8 @@ namespace Orbit::Config
 		bool toggleOrbitMenu{};
 		bool useRightStick{};
 		float mouseSensitivity{};
-		std::int32_t mouseDPI{};
+		std::int32_t itemDescriptionToSlotDistance{};
+		std::int32_t slotToSlotDistance{};
 		bool releaseToEquip{};
 		std::uint32_t leftHandKey{};
 		std::uint32_t rightHandKey{};
@@ -58,7 +59,7 @@ namespace Orbit::Config
 		std::int32_t pageIndicatorSize{};
 		std::uint32_t pageIndicatorActiveColor{};
 		std::uint32_t pageIndicatorInactiveColor{};
-		bool enableQuickSlotCycle{};
+		bool enableItemSlotStacking{};
 		std::uint32_t nextItemKey{};
 		std::uint32_t previousItemKey{};
 		std::uint32_t gamepadNextItemKey{};
@@ -179,11 +180,12 @@ namespace Orbit::Config
 		bool useImGuiIcons{};
 		std::string imGuiIconsPath;
 		bool showHudMessages{};
-		static constexpr float kMinSensitivity = 0.1f;
-		static constexpr float kMaxSensitivity = 5.0f;
-		static constexpr std::int32_t kMinMouseDPI = 200;
-		static constexpr std::int32_t kMaxMouseDPI = 3200;
-		static constexpr float kControllerDeadzone = 0.5f;
+		static constexpr float kMinMouseSensitivity = 0.1f;
+		static constexpr float kMaxMouseSensitivity = 5.0f;
+		static constexpr std::int32_t kMinItemDescriptionToSlotDistance = 10;
+		static constexpr std::int32_t kMaxItemDescriptionToSlotDistance = 1000;
+		static constexpr std::int32_t kMinSlotToSlotDistance = 10;
+		static constexpr std::int32_t kMaxSlotToSlotDistance = 500;
 		static constexpr std::int32_t kMinNumberOfSlots = 1;
 		static constexpr std::int32_t kMaxNumberOfSlots = Core::kMaxSlots;
 		static constexpr std::int32_t kMinNumberOfPages = 2;
@@ -234,9 +236,8 @@ namespace Orbit::Config
 		void Clamp(const Settings &a_valueDefaults);
 		void CopyDisplay(const Settings &a_from);
 		void CopyPages(const Settings &a_from);
-		void CopyQuickSlotCycle(const Settings &a_from);
+		void CopyItemSlotStacking(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);
-		float SelectionDeadzone() const { return 24000.0f / static_cast<float>(mouseDPI); }
 		std::int32_t SlotCount() const { return enableMoreSlots ? numberOfSlots : Core::kSlotKeyCount; }
 		bool operator==(const Settings &) const = default;
 	};

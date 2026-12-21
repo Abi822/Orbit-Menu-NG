@@ -7,58 +7,32 @@ namespace Orbit::Core
 		_open = true;
 		_slotCount = a_slotCount;
 		_chosen = false;
-		_pointer = {};
 		_hovered = -1;
 		++_openCount;
 	}
 
-	void OrbitState::ChangeSlotCount(int a_slotCount)
+	bool OrbitState::ChangeSlotCount(int a_slotCount)
 	{
 		if (a_slotCount == _slotCount)
 		{
-			return;
+			return false;
 		}
 		_slotCount = a_slotCount;
-		_pointer = {};
 		if (_hovered >= _slotCount)
 		{
 			_hovered = -1;
 		}
+		return true;
 	}
 
-	void OrbitState::AddPointerDelta(ImVec2 a_delta, const PointerLimits &a_limits)
-	{
-		if (!_open)
-		{
-			return;
-		}
-
-		_pointer += a_delta;
-		if (const float length = std::hypot(_pointer.x, _pointer.y); length > a_limits.maxDistance)
-		{
-			_pointer *= a_limits.maxDistance / length;
-		}
-		UpdateHover(a_limits);
-	}
-
-	void OrbitState::SetPointer(ImVec2 a_position, const PointerLimits &a_limits)
-	{
-		if (!_open)
-		{
-			return;
-		}
-		_pointer = a_position;
-		UpdateHover(a_limits);
-	}
-
-	void OrbitState::Select(int a_slot)
+	bool OrbitState::Select(int a_slot)
 	{
 		if (!_open || a_slot < 0 || a_slot >= _slotCount)
 		{
-			return;
+			return false;
 		}
 		_hovered = a_slot;
-		_pointer = {};
+		return true;
 	}
 
 	std::optional<int> OrbitState::Choose()
@@ -79,33 +53,6 @@ namespace Orbit::Core
 		}
 		const auto slot = a_chooseHovered && !_chosen ? Choose() : std::nullopt;
 		_open = false;
-		_pointer = {};
 		return slot;
-	}
-
-	void OrbitState::UpdateHover(const PointerLimits &a_limits)
-	{
-		if (_slotCount == 0 || std::hypot(_pointer.x, _pointer.y) <= a_limits.deadzone)
-		{
-			return;
-		}
-
-		const float angle = AngleFromUp(_pointer);
-		const int newSlot = SlotFromAngle(angle, _slotCount);
-		if (newSlot == _hovered)
-		{
-			return;
-		}
-
-		if (_hovered >= 0)
-		{
-			const float angleFromHovered = AngularDistance(angle, SlotCenterAngle(_hovered, _slotCount));
-			if (angleFromHovered < SliceAngle(_slotCount) * 0.5f + a_limits.stickiness)
-			{
-				return;
-			}
-		}
-
-		_hovered = newSlot;
 	}
 }

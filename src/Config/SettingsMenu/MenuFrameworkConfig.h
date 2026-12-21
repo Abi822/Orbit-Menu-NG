@@ -8,7 +8,7 @@ namespace Orbit::Config::SettingsMenu
 		static void __stdcall RenderSettings();
 		static void __stdcall RenderDisplay();
 		static void __stdcall RenderPages();
-		static void __stdcall RenderQuickSlotCycle();
+		static void __stdcall RenderItemSlotStacking();
 		static void __stdcall RenderSlowMotion();
 		static void OnMenuClosed();
 

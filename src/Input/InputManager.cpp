@@ -5,14 +5,13 @@
 #include "Items/EquipController.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 
 namespace Orbit::Input
 {
 	constexpr auto kIgnoreCapturedPressTime = 250ms;
 	constexpr std::uint8_t kClickLeft = 1 << 0;
 	constexpr std::uint8_t kClickRight = 1 << 1;
-	constexpr float kPointerRange = 130.0f;
 
 	static bool CanOpen(bool a_assign)
 	{
@@ -49,17 +48,6 @@ namespace Orbit::Input
 			return -1;
 		}
 		return 0;
-	}
-
-	static Core::PointerLimits MouseLimits(const Config::Settings &a_settings)
-	{
-		Core::PointerLimits limits;
-		limits.deadzone = a_settings.SelectionDeadzone();
-		if (a_settings.mouseSensitivity > 0.0f)
-		{
-			limits.maxDistance = limits.deadzone + kPointerRange / a_settings.mouseSensitivity;
-		}
-		return limits;
 	}
 
 	InputManager &InputManager::Get()
@@ -140,9 +128,9 @@ namespace Orbit::Input
 			}
 			break;
 		case RE::INPUT_EVENT_TYPE::kThumbstick:
-			if (auto *stick = a_event.AsThumbstickEvent())
+			if (auto *thumbstick = a_event.AsThumbstickEvent())
 			{
-				HandleThumbstick(*stick, settings);
+				HandleThumbstick(*thumbstick, settings);
 			}
 			break;
 		default:
@@ -210,7 +198,7 @@ namespace Orbit::Input
 		}
 
 		if (HandleActivationCombo(press, a_settings, a_result) || HandleActivationKey(press, a_settings, a_result) ||
-			HandleAddAndRemoveKey(press, a_settings, a_result) || HandleQuickSlotCycleKey(press, a_settings, a_result) ||
+			HandleAddAndRemoveKey(press, a_settings, a_result) || HandleItemSlotStackingKey(press, a_settings, a_result) ||
 			HandleHandKey(press, a_settings, a_result) || HandleBlockedPress(press, a_result))
 		{
 			return;
@@ -289,25 +277,28 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+		if (_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings)))
+		{
+			_pointerController.Center();
+		}
 		BlockPressLocked(a_press, a_result);
 		return true;
 	}
 
-	bool InputManager::HandleQuickSlotCycleKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
+	bool InputManager::HandleItemSlotStackingKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
 	{
 		const int slot = _state.HoveredSlot();
-		if (!a_press.down || !_state.IsOpen() || !a_settings.enableQuickSlotCycle || slot < 0)
+		if (!a_press.down || !_state.IsOpen() || !a_settings.enableItemSlotStacking || slot < 0)
 		{
 			return false;
 		}
 		if (a_press.code == a_settings.nextItemKey || a_press.code == a_settings.gamepadNextItemKey)
 		{
-			Items::QuickSlotCycle::Get().NextItem(slot);
+			Items::ItemSlotStacking::Get().NextItem(slot);
 		}
 		else if (a_press.code == a_settings.previousItemKey || a_press.code == a_settings.gamepadPreviousItemKey)
 		{
-			Items::QuickSlotCycle::Get().PreviousItem(slot);
+			Items::ItemSlotStacking::Get().PreviousItem(slot);
 		}
 		else
 		{
@@ -337,14 +328,14 @@ namespace Orbit::Input
 			return false;
 		}
 		const Hand hand = _clicks == (kClickLeft | kClickRight) ? Hand::kBoth : (button == kClickLeft ? Hand::kRight : Hand::kLeft);
-		const bool removeItem = _assignMode && a_settings.enableQuickSlotCycle && _clicks == kClickRight;
+		const bool removeItem = _assignMode && a_settings.enableItemSlotStacking && _clicks == kClickRight;
 		_clicks = 0;
 		_pressBlocked[a_press.code] = false;
 		a_result.block = true;
 		const auto slot = _state.Choose();
 		if (slot && removeItem)
 		{
-			Items::QuickSlotCycle::Get().RemoveItem(*slot, a_settings);
+			Items::ItemSlotStacking::Get().RemoveItem(*slot, a_settings);
 		}
 		else if (slot)
 		{
@@ -368,6 +359,7 @@ namespace Orbit::Input
 		return true;
 	}
 
+	// Stop every other button in inventory so that nothing gets equipped or unequipped by accident.
 	void InputManager::HandleMenuKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
 	{
 		if (!a_press.down)
@@ -376,18 +368,23 @@ namespace Orbit::Input
 		}
 		if (const auto slot = SlotOfKey(a_settings, a_press.code))
 		{
-			_state.Select(*slot);
+			if (_state.Select(*slot))
+			{
+				_pointerController.Center();
+			}
 			BlockPressLocked(a_press, a_result);
 			return;
 		}
 		if (const int step = PageStep(a_settings, a_press.code); step != 0)
 		{
 			Items::Pages::Get().Turn(step, a_settings);
-			_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+			if (_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings)))
+			{
+				_pointerController.Center();
+			}
 			BlockPressLocked(a_press, a_result);
 			return;
 		}
-		// Stop every other button in inventory so that nothing gets equipped or unequipped by accident.
 		if (_assignMode)
 		{
 			BlockPressLocked(a_press, a_result);
@@ -424,30 +421,24 @@ namespace Orbit::Input
 		{
 			return;
 		}
-		const ImVec2 delta{static_cast<float>(a_move.mouseInputX), static_cast<float>(a_move.mouseInputY)};
-		_state.AddPointerDelta(delta, MouseLimits(a_settings));
+		_pointerController.MoveMouse({static_cast<float>(a_move.mouseInputX), static_cast<float>(a_move.mouseInputY)}, a_settings, _state);
 		a_result.block = true;
 	}
 
-	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_stick, const Config::Settings &a_settings)
+	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_thumbstick, const Config::Settings &a_settings)
 	{
-		const bool selects = a_settings.useRightStick ? a_stick.IsRight() : a_stick.IsLeft();
+		const bool selects = a_settings.useRightStick ? a_thumbstick.IsRight() : a_thumbstick.IsLeft();
 		if (!selects)
 		{
 			return;
 		}
-		_stick = {a_stick.xValue, -a_stick.yValue};
+		_pointerController.MoveThumbstick({a_thumbstick.xValue, -a_thumbstick.yValue}, _state);
 		if (!_state.IsOpen())
 		{
 			return;
 		}
-		_stickCentered = _stickCentered || std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
-		if (_stickCentered)
-		{
-			_state.SetPointer(_stick, {.deadzone = Config::Settings::kControllerDeadzone});
-		}
-		a_stick.xValue = 0.0f;
-		a_stick.yValue = 0.0f;
+		a_thumbstick.xValue = 0.0f;
+		a_thumbstick.yValue = 0.0f;
 	}
 
 	bool InputManager::OpenLocked(const Press &a_press, const Config::Settings &a_settings, bool a_gamepad, Result &a_result)
@@ -458,7 +449,7 @@ namespace Orbit::Input
 			return false;
 		}
 		_state.Open(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
-		_stickCentered = std::hypot(_stick.x, _stick.y) <= Config::Settings::kControllerDeadzone;
+		_pointerController.Open();
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;
 		_assignMode = assign;

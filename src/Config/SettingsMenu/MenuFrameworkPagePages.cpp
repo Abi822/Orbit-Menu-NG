@@ -3,7 +3,7 @@
 #include "Input/InputManager.h"
 #include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
-#include "Items/QuickSlotCycle.h"
+#include "Items/ItemSlotStacking.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Config::SettingsMenu
@@ -47,7 +47,7 @@ namespace Orbit::Config::SettingsMenu
 		if (Button(Label("Clear All Pages##orbit")))
 		{
 			Items::Pages::Get().ClearExtraPages();
-			Items::QuickSlotCycle::Get().ClearExtraPages();
+			Items::ItemSlotStacking::Get().ClearExtraPages();
 		}
 		Tooltip("Only clears from page 2 and beyond. Page 1 is kept.");
 		Spacing();
