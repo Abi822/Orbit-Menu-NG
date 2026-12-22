@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Core/Pages.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items
@@ -25,6 +26,6 @@ namespace Orbit::Items
 		void ShowLocked(int a_page);
 		mutable std::mutex _lock;
 		PageArray _pages{};
-		std::atomic<int> _current{0};
+		std::atomic<int> _current{Core::kFirstPage};
 	};
 }

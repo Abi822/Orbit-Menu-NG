@@ -5,6 +5,7 @@
 
 namespace Orbit::Core
 {
+	inline constexpr int kSlotNone = -1;
 	inline constexpr int kNoSlots = 0;
 	inline constexpr int kMaxSlots = 22;
 

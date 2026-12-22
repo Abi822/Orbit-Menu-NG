@@ -107,9 +107,9 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : -1), a_slotCount, a_speed);
-		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : -1;
-		_motion.flash = _motion.flashSlot >= 0 ? 1.0f - closeProgress : 0.0f;
+		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : Core::kSlotNone), a_slotCount, a_speed);
+		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : Core::kSlotNone;
+		_motion.flash = _motion.flashSlot != Core::kSlotNone ? 1.0f - closeProgress : 0.0f;
 		return true;
 	}
 
@@ -126,7 +126,7 @@ namespace Orbit::UI::OrbitMenu
 			const float targetHover = static_cast<int>(i) == a_slot ? 1.0f : 0.0f;
 			_motion.hover[i] += (targetHover - _motion.hover[i]) * moveAmount;
 		}
-		if (a_slot >= 0)
+		if (a_slot != Core::kSlotNone)
 		{
 			const float targetAngle = Core::SlotCenterAngle(a_slot, a_slotCount);
 			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;

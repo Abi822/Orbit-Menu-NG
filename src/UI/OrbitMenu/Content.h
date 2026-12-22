@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Core/Pages.h"
 #include "Core/SlotView.h"
 #include "Core/Slots.h"
 #include "Input/KeyBinds.h"
@@ -77,10 +78,10 @@ namespace Orbit::UI::OrbitMenu
 		const ImFont *_font = nullptr;
 		bool _gamepad = false;
 		bool _assign = false;
-		int _page = 0;
+		int _page = Core::kFirstPage;
 		int _slotCount = Core::kNoSlots;
-		int _pageCount = 1;
-		int _lastEquippedSlot = -1;
+		int _pageCount = Core::kOnePage;
+		int _lastEquippedSlot = Core::kSlotNone;
 		std::uint32_t _seenPageChanges = 0;
 		std::uint32_t _seenSlotChanges = 0;
 		std::uint32_t _seenEquipChanges = 0;

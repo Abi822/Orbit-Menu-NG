@@ -12,7 +12,7 @@ namespace Orbit::UI::OrbitMenu
 		bool previewing = false;
 		bool gamepad = false;
 		bool assign = false;
-		int hoveredSlot = -1;
+		int hoveredSlot = Core::kSlotNone;
 	};
 
 	struct Motion
@@ -22,7 +22,7 @@ namespace Orbit::UI::OrbitMenu
 		Core::PerSlot<float> hover{};
 		float pointerAngle = 0.0f;
 		bool pointerValid = false;
-		int flashSlot = -1;
+		int flashSlot = Core::kSlotNone;
 		float flash = 0.0f;
 		int MostHoveredSlot() const;
 	};
@@ -55,7 +55,7 @@ namespace Orbit::UI::OrbitMenu
 		bool _previewEnded = false;
 		bool _closing = false;
 		bool _choseSlotOnClose = false;
-		int _closingSlot = -1;
+		int _closingSlot = Core::kSlotNone;
 		Motion _motion;
 	};
 }

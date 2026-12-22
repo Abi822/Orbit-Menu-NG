@@ -17,7 +17,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const int lastEquippedSlot = a_scene.content.LastEquippedSlot();
 		const bool closingAfterHighlight = !a_scene.input.open && a_scene.motion.pointerValid;
-		_hasLastEquipped = a_scene.settings.showLastEquippedItem && lastEquippedSlot >= 0 && !closingAfterHighlight &&
+		_hasLastEquipped = a_scene.settings.showLastEquippedItem && lastEquippedSlot != Core::kSlotNone && !closingAfterHighlight &&
 						   a_scene.content.View(lastEquippedSlot).state == Core::SlotState::kEquipped;
 		if (_hasLastEquipped && 1.0f - _hoverAmount > _hoverAmount)
 		{

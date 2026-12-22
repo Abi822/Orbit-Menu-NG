@@ -137,7 +137,7 @@ namespace Orbit::UI::OrbitMenu
 			LayoutKeys(text, a_settings);
 		}
 
-		const int page = a_settings.enablePages ? Items::Pages::Get().Current() : 0;
+		const int page = a_settings.enablePages ? Items::Pages::Get().Current() : Core::kFirstPage;
 		const auto pageChanges = Items::PagesAddAndRemove::Get().ChangeCount();
 		if (redoAll || modeChanged || page != _page || pageChanges != _seenPageChanges)
 		{
@@ -182,7 +182,7 @@ namespace Orbit::UI::OrbitMenu
 				return slot;
 			}
 		}
-		return -1;
+		return Core::kSlotNone;
 	}
 
 	bool Content::DescribeSlots(const Config::Settings &a_settings, bool a_force)

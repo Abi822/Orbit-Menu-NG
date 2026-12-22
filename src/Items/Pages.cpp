@@ -32,14 +32,14 @@ namespace Orbit::Items
 		std::scoped_lock lock{_lock};
 		if (!a_settings.enablePages || Current() >= a_settings.numberOfPages)
 		{
-			ShowLocked(0);
+			ShowLocked(Core::kFirstPage);
 		}
 	}
 
 	void Pages::ClearExtraPages()
 	{
 		std::scoped_lock lock{_lock};
-		ShowLocked(0);
+		ShowLocked(Core::kFirstPage);
 		_pages = {};
 		logger::info("Pages: User cleared pages 2 and up");
 	}
@@ -67,7 +67,7 @@ namespace Orbit::Items
 	{
 		std::scoped_lock lock{_lock};
 		_pages = {};
-		_current = 0;
+		_current = Core::kFirstPage;
 	}
 
 	void Pages::ShowLocked(int a_page)

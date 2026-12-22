@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Core/Pages.h"
 
 namespace Orbit::Items
 {
@@ -9,7 +10,7 @@ namespace Orbit::Items
 	public:
 		struct Counts
 		{
-			std::int32_t pageCount = 1;
+			std::int32_t pageCount = Core::kOnePage;
 			std::array<std::int32_t, Config::Settings::kMaxNumberOfPages> slotCounts{};
 		};
 

@@ -261,7 +261,7 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		if ((a_press.code == a_settings.addKey || a_press.code == a_settings.gamepadAddKey) && _state.HoveredSlot() < 0)
+		if ((a_press.code == a_settings.addKey || a_press.code == a_settings.gamepadAddKey) && _state.HoveredSlot() == Core::kSlotNone)
 		{
 			Items::PagesAddAndRemove::Get().AddSlot(a_settings);
 		}
@@ -288,7 +288,7 @@ namespace Orbit::Input
 	bool InputManager::HandleItemSlotStackingKey(const Press &a_press, const Config::Settings &a_settings, Result &a_result)
 	{
 		const int slot = _state.HoveredSlot();
-		if (!a_press.down || !_state.IsOpen() || !a_settings.enableItemSlotStacking || slot < 0)
+		if (!a_press.down || !_state.IsOpen() || !a_settings.enableItemSlotStacking || slot == Core::kSlotNone)
 		{
 			return false;
 		}

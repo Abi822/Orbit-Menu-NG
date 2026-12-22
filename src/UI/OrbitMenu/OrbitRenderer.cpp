@@ -37,7 +37,7 @@ namespace Orbit::UI::OrbitMenu
 		UpdateImages(a_display, input.gamepad);
 		const int slotCount = _content.SlotCount();
 		const int hovered = input.previewing ? _content.FirstFilledSlot() : input.hoveredSlot;
-		if (!_animation.Animate(hovered < slotCount ? hovered : -1, slotCount, _settings.animationSpeed))
+		if (!_animation.Animate(hovered < slotCount ? hovered : Core::kSlotNone, slotCount, _settings.animationSpeed))
 		{
 			return;
 		}

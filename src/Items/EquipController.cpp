@@ -483,14 +483,14 @@ namespace Orbit::Items
 	int EquipController::LastEquippedSlot() const
 	{
 		std::scoped_lock lock{_lock};
-		return _lastEquippedPage == Pages::Get().Current() ? _lastEquippedSlot : -1;
+		return _lastEquippedPage == Pages::Get().Current() ? _lastEquippedSlot : Core::kSlotNone;
 	}
 
 	void EquipController::Revert() // Forgets the Show Last Equipped Item after next save load, permanently not stuck to the last equipped item
 	{
 		std::scoped_lock lock{_lock};
-		_lastEquippedPage = -1;
-		_lastEquippedSlot = -1;
+		_lastEquippedPage = Core::kPageNone;
+		_lastEquippedSlot = Core::kSlotNone;
 	}
 
 	RE::BSEventNotifyControl EquipController::ProcessEvent(const RE::TESEquipEvent *a_event, RE::BSTEventSource<RE::TESEquipEvent> *)

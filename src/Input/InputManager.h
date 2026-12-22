@@ -18,7 +18,7 @@ namespace Orbit::Input
 	struct OrbitSnapshot
 	{
 		bool open = false;
-		int hoveredSlot = -1;
+		int hoveredSlot = Core::kSlotNone;
 		std::uint32_t openCount = 0;
 		std::uint32_t closeCount = 0;
 		bool choseSlotOnClose = false;

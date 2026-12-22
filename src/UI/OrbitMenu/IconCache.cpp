@@ -1,4 +1,5 @@
 #include "UI/OrbitMenu/IconCache.h"
+#include "Core/Pages.h"
 #include "UI/Graphics/SwfIcon.h"
 #include "UI/OrbitMenu/Layout.h"
 #include "UI/Skins/SvgImage.h"
@@ -7,6 +8,7 @@ namespace Orbit::UI::OrbitMenu
 {
 	constexpr int kGap = 2;
 	constexpr int kIconSizes = 2;
+	constexpr int kIconNone = -1;
 
 	static int PixelSize(float a_size, float a_pixelScale)
 	{
@@ -18,7 +20,7 @@ namespace Orbit::UI::OrbitMenu
 		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
 		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
 		const Sizes sizes{.slotCount = a_settings.numberOfSlots,
-						  .pageCount = a_settings.enablePages ? a_pageCount : 1,
+						  .pageCount = a_settings.enablePages ? a_pageCount : Core::kOnePage,
 						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
 						  .itemDescriptionPixels = PixelSize(itemDescriptionIcon, a_pixelScale)};
 		const bool sizesChanged = sizes != _sizes;
@@ -32,7 +34,7 @@ namespace Orbit::UI::OrbitMenu
 			Resize(sizes);
 		}
 
-		_slotIcons.fill(-1);
+		_slotIcons.fill(kIconNone);
 		if (!_texture.Valid())
 		{
 			return;
@@ -89,7 +91,7 @@ namespace Orbit::UI::OrbitMenu
 			return std::nullopt;
 		}
 		const int index = _slotIcons[static_cast<std::size_t>(a_slot)];
-		if (index < 0)
+		if (index == kIconNone)
 		{
 			return std::nullopt;
 		}
@@ -128,15 +130,15 @@ namespace Orbit::UI::OrbitMenu
 		{
 			const auto &request = a_requests[slot];
 			int &index = _slotIcons[slot];
-			if (request.Empty() || index >= 0)
+			if (request.Empty() || index != kIconNone)
 			{
 				continue;
 			}
 			index = IndexOf(request);
-			if (index < 0)
+			if (index == kIconNone)
 			{
 				index = FreeIndex();
-				if (index >= 0)
+				if (index != kIconNone)
 				{
 					Store(index, request);
 					++drawnCount;
@@ -149,7 +151,7 @@ namespace Orbit::UI::OrbitMenu
 	int IconCache::IndexOf(const IconRequest &a_request) const
 	{
 		const auto icon = std::ranges::find(_icons, a_request);
-		return icon != _icons.end() ? static_cast<int>(icon - _icons.begin()) : -1;
+		return icon != _icons.end() ? static_cast<int>(icon - _icons.begin()) : kIconNone;
 	}
 
 	int IconCache::FreeIndex() const
@@ -165,7 +167,7 @@ namespace Orbit::UI::OrbitMenu
 				return index;
 			}
 		}
-		return -1;
+		return kIconNone;
 	}
 
 	void IconCache::Store(int a_index, const IconRequest &a_request)

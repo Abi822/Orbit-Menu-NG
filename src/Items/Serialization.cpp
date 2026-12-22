@@ -208,7 +208,7 @@ namespace Orbit::Items::Serialization
 			return;
 		}
 		const auto stacks = ItemSlotStacking::Get().Snapshot();
-		const int pageCount = a_settings.enablePages ? PagesAddAndRemove::Get().PageCount(a_settings) : 1;
+		const int pageCount = a_settings.enablePages ? PagesAddAndRemove::Get().PageCount(a_settings) : Core::kOnePage;
 		const int slotCount = a_settings.numberOfSlots;
 		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pageCount)) && a_serialization.WriteRecordData(static_cast<std::uint32_t>(slotCount));
 		for (int page = 0; page < pageCount; ++page)

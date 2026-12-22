@@ -55,7 +55,7 @@ namespace Orbit::Items
 		std::scoped_lock lock{_lock};
 		const int page = Pages::Get().Current();
 		const int slotCount = SlotCountLocked(a_settings, page);
-		if (a_slot < 0 && slotCount == Core::kNoSlots && a_settings.enablePages && _counts.pageCount > 1)
+		if (a_slot == Core::kSlotNone && slotCount == Core::kNoSlots && a_settings.enablePages && _counts.pageCount > Core::kOnePage)
 		{
 			RemovePageLocked(page);
 			return;
@@ -110,7 +110,7 @@ namespace Orbit::Items
 		++_changes;
 		if (Pages::Get().Current() >= a_pageCount)
 		{
-			Pages::Get().Show(0);
+			Pages::Get().Show(Core::kFirstPage);
 		}
 		logger::info("Pages Add And Remove: Number of Pages set to {}", a_pageCount);
 	}
@@ -121,7 +121,7 @@ namespace Orbit::Items
 		_counts = {};
 		_counts.slotCounts.fill(a_settings.numberOfSlots);
 		++_changes;
-		Pages::Get().Show(0);
+		Pages::Get().Show(Core::kFirstPage);
 	}
 
 	PagesAddAndRemove::Counts PagesAddAndRemove::Snapshot() const
@@ -151,7 +151,7 @@ namespace Orbit::Items
 		auto pages = Pages::Get().Snapshot();
 		std::shift_left(pages.begin() + a_page, pages.end(), 1);
 		pages.back() = SlotArray{};
-		if (a_page == 0)
+		if (a_page == Core::kFirstPage)
 		{
 			SlotStore::Get().ReplaceAll(pages[0]);
 		}

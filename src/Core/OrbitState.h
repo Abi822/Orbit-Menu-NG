@@ -22,7 +22,7 @@ namespace Orbit::Core
 	private:
 		bool _open = false;
 		bool _chosen = false;
-		int _hovered = -1;
+		int _hovered = kSlotNone;
 		int _slotCount = kNoSlots;
 		std::uint32_t _openCount = 0;
 	};

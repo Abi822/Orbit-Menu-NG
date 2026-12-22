@@ -15,7 +15,7 @@ namespace Orbit::Input
 			return hoveredSlot;
 		}
 		const float angle = Core::AngleFromUp(a_position);
-		if (hoveredSlot >= 0 && Core::AngularDistance(angle, Core::SlotCenterAngle(hoveredSlot, slotCount)) < Core::SliceAngle(slotCount) * 0.5f + kStickiness)
+		if (hoveredSlot != Core::kSlotNone && Core::AngularDistance(angle, Core::SlotCenterAngle(hoveredSlot, slotCount)) < Core::SliceAngle(slotCount) * 0.5f + kStickiness)
 		{
 			return hoveredSlot;
 		}

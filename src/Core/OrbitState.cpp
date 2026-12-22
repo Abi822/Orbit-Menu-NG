@@ -7,7 +7,7 @@ namespace Orbit::Core
 		_open = true;
 		_slotCount = a_slotCount;
 		_chosen = false;
-		_hovered = -1;
+		_hovered = kSlotNone;
 		++_openCount;
 	}
 
@@ -20,7 +20,7 @@ namespace Orbit::Core
 		_slotCount = a_slotCount;
 		if (_hovered >= _slotCount)
 		{
-			_hovered = -1;
+			_hovered = kSlotNone;
 		}
 		return true;
 	}
@@ -37,7 +37,7 @@ namespace Orbit::Core
 
 	std::optional<int> OrbitState::Choose()
 	{
-		if (!_open || _hovered < 0)
+		if (!_open || _hovered == kSlotNone)
 		{
 			return std::nullopt;
 		}
