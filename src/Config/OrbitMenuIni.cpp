@@ -15,6 +15,7 @@ namespace Orbit::Config
 	constexpr auto kMessages = "Messages";
 	constexpr auto kSkins = "Skins";
 	constexpr auto kTranslation = "Translation";
+	constexpr auto kAnimation = "Animation";
 
 	struct Color
 	{
@@ -192,6 +193,15 @@ namespace Orbit::Config
 		a_visit(kIntegration, "bUseImGuiIcons", a_settings.useImGuiIcons);
 		a_visit(kIntegration, "sImGuiIconsPath", a_settings.imGuiIconsPath);
 		a_visit(kMessages, "bShowHudMessages", a_settings.showHudMessages);
+		a_visit(kAnimation, "fOpeningTime", a_settings.openingTime);
+		a_visit(kAnimation, "fMenuSizeWhenOpening", a_settings.menuSizeWhenOpening);
+		a_visit(kAnimation, "fClosingTime", a_settings.closingTime);
+		a_visit(kAnimation, "fMenuSizeWhenClosing", a_settings.menuSizeWhenClosing);
+		a_visit(kAnimation, "fHighlightSpeed", a_settings.highlightSpeed);
+		a_visit(kAnimation, "fHighlightedSlotSize", a_settings.highlightedSlotSize);
+		a_visit(kAnimation, "iHighlightedSlotBorderWidth", a_settings.highlightedSlotBorderWidth);
+		a_visit(kAnimation, "fSlotIconBrightness", a_settings.slotIconBrightness);
+		a_visit(kAnimation, "iReleaseToEquipHighlight", a_settings.releaseToEquipHighlight);
 	}
 
 	class IniReader

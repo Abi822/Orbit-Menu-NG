@@ -1,5 +1,6 @@
 #include "Config/MenuFramework/MFSettings.h"
 #include <SKSEMenuFramework.h>
+#include "Config/MenuFramework/PageAnimation.h"
 #include "Config/MenuFramework/PageControlsHint.h"
 #include "Config/MenuFramework/PageDisplay.h"
 #include "Config/MenuFramework/PageItemDescription.h"
@@ -60,6 +61,11 @@ namespace Orbit::Config::MenuFramework
 	void __stdcall MFSettings::RenderSlowMotion()
 	{
 		Get().Render<PageSlowMotion>();
+	}
+
+	void __stdcall MFSettings::RenderAnimation()
+	{
+		Get().Render<PageAnimation>();
 	}
 
 	void MFSettings::OnMenuOpened()

@@ -10,7 +10,6 @@ namespace Orbit::UI::OrbitMenu
 	{
 		static constexpr float kBaseScreenHeight = 1080.0f;
 		static constexpr float kBaseRingRadius = 300.0f;
-		static constexpr float kSlotHoverGrowth = 0.08f;
 		static constexpr float kSlotGlowRatio = 1.5f;
 		static constexpr float kSlotKeyInset = 0.72f;
 		static constexpr float kControlsHintHeight = 2.6f;
@@ -27,11 +26,6 @@ namespace Orbit::UI::OrbitMenu
 		static float ScreenScale(ImVec2 a_display)
 		{
 			return std::min(a_display.x, a_display.y) / kBaseScreenHeight;
-		}
-
-		static constexpr float LargestSlotRadius(float a_slotRadius)
-		{
-			return a_slotRadius * (1.0f + kSlotHoverGrowth);
 		}
 
 		static Layout Make(const Config::Settings &a_settings, int a_slotCount, ImVec2 a_display, float a_animationScale)

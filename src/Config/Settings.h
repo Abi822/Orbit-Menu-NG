@@ -183,6 +183,15 @@ namespace Orbit::Config
 		bool useImGuiIcons{};
 		std::string imGuiIconsPath;
 		bool showHudMessages{};
+		float openingTime{};
+		float menuSizeWhenOpening{};
+		float closingTime{};
+		float menuSizeWhenClosing{};
+		float highlightSpeed{};
+		float highlightedSlotSize{};
+		std::int32_t highlightedSlotBorderWidth{};
+		float slotIconBrightness{};
+		std::int32_t releaseToEquipHighlight{};
 		static constexpr float kMinMouseSensitivity = 0.1f;
 		static constexpr float kMaxMouseSensitivity = 5.0f;
 		static constexpr std::int32_t kMinItemDescriptionToSlotDistance = 10;
@@ -212,6 +221,20 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxCurve = 30;
 		static constexpr float kMinAnimationSpeed = 0.0f;
 		static constexpr float kMaxAnimationSpeed = 2.0f;
+		static constexpr float kMinAnimationTime = 0.0f;
+		static constexpr float kMaxAnimationTime = 1.0f;
+		static constexpr float kMinAnimationSize = 0.5f;
+		static constexpr float kMaxAnimationSize = 1.5f;
+		static constexpr float kMinHighlightSpeed = 1.0f;
+		static constexpr float kMaxHighlightSpeed = 50.0f;
+		static constexpr float kMinHighlightedSlotSize = 1.0f;
+		static constexpr float kMaxHighlightedSlotSize = 1.5f;
+		static constexpr std::int32_t kMinHighlightedSlotBorderWidth = 1;
+		static constexpr std::int32_t kMaxHighlightedSlotBorderWidth = 10;
+		static constexpr float kMinSlotIconBrightness = 0.0f;
+		static constexpr float kMaxSlotIconBrightness = 1.0f;
+		static constexpr std::int32_t kMinReleaseToEquipHighlight = 0;
+		static constexpr std::int32_t kMaxReleaseToEquipHighlight = 50;
 		static constexpr std::int32_t kMinTextSize = 8;
 		static constexpr std::int32_t kMaxTextSize = 32;
 		static constexpr std::int32_t kMinSlotSize = 50;
@@ -252,6 +275,7 @@ namespace Orbit::Config
 		void CopyPages(const Settings &a_from);
 		void CopyItemSlotStacking(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);
+		void CopyAnimation(const Settings &a_from);
 		bool operator==(const Settings &) const = default;
 	};
 

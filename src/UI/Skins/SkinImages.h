@@ -19,6 +19,7 @@ namespace Orbit::UI::Skins
 			float slotKey = 0.0f;
 			float pointer = 0.0f;
 			float slot = 0.0f;
+			float highlightedSlotSize = 0.0f;
 			float itemDescriptionBackground = 0.0f;
 			float pageIndicator = 0.0f;
 			float controlsHint = 0.0f;

@@ -29,7 +29,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			else
 			{
-				_drawList.AddCircleFilled(center, radius + Px(14.0f + 10.0f * flash), Color(_colors.slotGlow, 0.06f * glow * _alpha), kCircleSegments);
+				_drawList.AddCircleFilled(center, radius + Px(14.0f + static_cast<float>(_scene.settings.releaseToEquipHighlight) * flash), Color(_colors.slotGlow, 0.06f * glow * _alpha), kCircleSegments);
 				_drawList.AddCircleFilled(center, radius + Px(7.0f), Color(_colors.slotGlow, 0.10f * glow * _alpha), kCircleSegments);
 			}
 		}
@@ -67,7 +67,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			if (const ImVec4 border = Mix(_colors.slotBorder, _colors.slotHighlightBorder, hover); border.w > 0.0f)
 			{
-				_drawList.AddCircle(center, radius, Color(border, SlotAlpha(slot) * _alpha), kCircleSegments, LinePx(2.0f + hover));
+				_drawList.AddCircle(center, radius, Color(border, SlotAlpha(slot) * _alpha), kCircleSegments, LinePx(std::lerp(2.0f, static_cast<float>(_scene.settings.highlightedSlotBorderWidth), hover)));
 			}
 		}
 	}
@@ -113,8 +113,8 @@ namespace Orbit::UI::OrbitMenu
 			if (const auto icon = icons.Find(slot, IconSize::kSlot))
 			{
 				const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
-				const float size = std::floor(Px(static_cast<float>(settings.slotIconSize)) * (1.0f + Layout::kSlotHoverGrowth * hover));
-				Image(*icon, _layout.SlotCenter(slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(slot) * _alpha, 0.8f + 0.2f * hover));
+				const float size = std::floor(Px(static_cast<float>(settings.slotIconSize)) * std::lerp(1.0f, settings.highlightedSlotSize, hover));
+				Image(*icon, _layout.SlotCenter(slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(slot) * _alpha, std::lerp(settings.slotIconBrightness, 1.0f, hover)));
 			}
 		}
 	}

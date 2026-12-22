@@ -94,6 +94,15 @@ namespace Orbit::Config
 		controlsHintX = std::clamp(controlsHintX, kMinPosition, kMaxPosition);
 		controlsHintY = std::clamp(controlsHintY, kMinPosition, kMaxPosition);
 		controlsHintOverflowWidth = std::clamp(controlsHintOverflowWidth, kMinControlsHintOverflowWidth, kMaxControlsHintOverflowWidth);
+		openingTime = std::clamp(openingTime, kMinAnimationTime, kMaxAnimationTime);
+		menuSizeWhenOpening = std::clamp(menuSizeWhenOpening, kMinAnimationSize, kMaxAnimationSize);
+		closingTime = std::clamp(closingTime, kMinAnimationTime, kMaxAnimationTime);
+		menuSizeWhenClosing = std::clamp(menuSizeWhenClosing, kMinAnimationSize, kMaxAnimationSize);
+		highlightSpeed = std::clamp(highlightSpeed, kMinHighlightSpeed, kMaxHighlightSpeed);
+		highlightedSlotSize = std::clamp(highlightedSlotSize, kMinHighlightedSlotSize, kMaxHighlightedSlotSize);
+		highlightedSlotBorderWidth = std::clamp(highlightedSlotBorderWidth, kMinHighlightedSlotBorderWidth, kMaxHighlightedSlotBorderWidth);
+		slotIconBrightness = std::clamp(slotIconBrightness, kMinSlotIconBrightness, kMaxSlotIconBrightness);
+		releaseToEquipHighlight = std::clamp(releaseToEquipHighlight, kMinReleaseToEquipHighlight, kMaxReleaseToEquipHighlight);
 	}
 
 	void Settings::CopyDisplay(const Settings &a_from)
@@ -102,7 +111,6 @@ namespace Orbit::Config
 		positionX = a_from.positionX;
 		positionY = a_from.positionY;
 		curve = a_from.curve;
-		animationSpeed = a_from.animationSpeed;
 		showBackground = a_from.showBackground;
 		backgroundColor = a_from.backgroundColor;
 		showHighlightColor = a_from.showHighlightColor;
@@ -275,6 +283,20 @@ namespace Orbit::Config
 		slowMotionTimeSpeed = a_from.slowMotionTimeSpeed;
 		slowMotionFadeIn = a_from.slowMotionFadeIn;
 		slowMotionFadeOut = a_from.slowMotionFadeOut;
+	}
+
+	void Settings::CopyAnimation(const Settings &a_from)
+	{
+		animationSpeed = a_from.animationSpeed;
+		openingTime = a_from.openingTime;
+		menuSizeWhenOpening = a_from.menuSizeWhenOpening;
+		closingTime = a_from.closingTime;
+		menuSizeWhenClosing = a_from.menuSizeWhenClosing;
+		highlightSpeed = a_from.highlightSpeed;
+		highlightedSlotSize = a_from.highlightedSlotSize;
+		highlightedSlotBorderWidth = a_from.highlightedSlotBorderWidth;
+		slotIconBrightness = a_from.slotIconBrightness;
+		releaseToEquipHighlight = a_from.releaseToEquipHighlight;
 	}
 
 	SettingsStore &SettingsStore::Get()

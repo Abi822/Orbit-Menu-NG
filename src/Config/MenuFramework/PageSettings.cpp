@@ -78,6 +78,7 @@ namespace Orbit::Config::MenuFramework
 			defaults.CopyPages(_settings);
 			defaults.CopyItemSlotStacking(_settings);
 			defaults.CopySlowMotion(_settings);
+			defaults.CopyAnimation(_settings);
 			_settings = defaults;
 			RequestSave();
 		}

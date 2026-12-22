@@ -64,7 +64,7 @@ namespace Orbit::UI::OrbitMenu
 
 	float Painter::SlotRadius(int a_slot) const
 	{
-		return _layout.slotRadius * (1.0f + Layout::kSlotHoverGrowth * _scene.motion.hover[static_cast<std::size_t>(a_slot)]);
+		return _layout.slotRadius * std::lerp(1.0f, _scene.settings.highlightedSlotSize, _scene.motion.hover[static_cast<std::size_t>(a_slot)]);
 	}
 
 	float Painter::SlotAlpha(int a_slot) const

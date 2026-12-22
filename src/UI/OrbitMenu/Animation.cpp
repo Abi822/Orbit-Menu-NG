@@ -3,10 +3,6 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	constexpr float kOpenSeconds = 0.14f;
-	constexpr float kCloseSeconds = 0.18f;
-	constexpr float kHoverSpeed = 16.0f;
-
 	static float EaseOutCubic(float a_progress)
 	{
 		const float progress = std::clamp(a_progress, 0.0f, 1.0f);
@@ -67,7 +63,7 @@ namespace Orbit::UI::OrbitMenu
 				.hoveredSlot = a_snapshot.hoveredSlot};
 	}
 
-	bool Animation::Animate(int a_hoveredSlot, int a_slotCount, float a_speed)
+	bool Animation::Animate(int a_hoveredSlot, int a_slotCount, const Config::Settings &a_settings)
 	{
 		if (!_snapshot.open && (_snapshot.closeCount != _seenCloseCount || _previewEnded))
 		{
@@ -84,13 +80,13 @@ namespace Orbit::UI::OrbitMenu
 		float closeProgress = 0.0f;
 		if (_snapshot.open)
 		{
-			const float openProgress = EaseOutCubic(Progress(_openedAt, kOpenSeconds, a_speed));
+			const float openProgress = EaseOutCubic(Progress(_openedAt, a_settings.openingTime, a_settings.animationSpeed));
 			_motion.alpha = openProgress;
-			_motion.scale = 0.92f + 0.08f * openProgress;
+			_motion.scale = std::lerp(a_settings.menuSizeWhenOpening, 1.0f, openProgress);
 		}
 		else if (_closing)
 		{
-			closeProgress = Progress(_closedAt, kCloseSeconds, a_speed);
+			closeProgress = Progress(_closedAt, a_settings.closingTime, a_settings.animationSpeed);
 			if (closeProgress >= 1.0f)
 			{
 				_closing = false;
@@ -98,7 +94,7 @@ namespace Orbit::UI::OrbitMenu
 				return false;
 			}
 			_motion.alpha = 1.0f - closeProgress * closeProgress;
-			_motion.scale = 1.0f + 0.03f * closeProgress;
+			_motion.scale = std::lerp(1.0f, a_settings.menuSizeWhenClosing, closeProgress);
 		}
 		else
 		{
@@ -107,7 +103,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : Core::kSlotNone), a_slotCount, a_speed);
+		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : Core::kSlotNone), a_slotCount, a_settings);
 		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : Core::kSlotNone;
 		_motion.flash = _motion.flashSlot != Core::kSlotNone ? 1.0f - closeProgress : 0.0f;
 		return true;
@@ -115,12 +111,12 @@ namespace Orbit::UI::OrbitMenu
 
 	float Animation::Progress(Clock::time_point a_since, float a_seconds, float a_speed) const
 	{
-		return a_speed > 0.0f ? std::chrono::duration<float>(_now - a_since).count() * a_speed / a_seconds : 1.0f;
+		return a_speed > 0.0f && a_seconds > 0.0f ? std::chrono::duration<float>(_now - a_since).count() * a_speed / a_seconds : 1.0f;
 	}
 
-	void Animation::MoveHover(int a_slot, int a_slotCount, float a_speed)
+	void Animation::MoveHover(int a_slot, int a_slotCount, const Config::Settings &a_settings)
 	{
-		const float moveAmount = a_speed > 0.0f ? 1.0f - std::exp(-_frameSeconds * kHoverSpeed * a_speed) : 1.0f;
+		const float moveAmount = a_settings.animationSpeed > 0.0f ? 1.0f - std::exp(-_frameSeconds * a_settings.highlightSpeed * a_settings.animationSpeed) : 1.0f;
 		for (std::size_t i = 0; i < _motion.hover.size(); ++i)
 		{
 			const float targetHover = static_cast<int>(i) == a_slot ? 1.0f : 0.0f;

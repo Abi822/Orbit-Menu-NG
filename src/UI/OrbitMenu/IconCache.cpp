@@ -1,7 +1,6 @@
 #include "UI/OrbitMenu/IconCache.h"
 #include "Core/Pages.h"
 #include "UI/Graphics/SwfIcon.h"
-#include "UI/OrbitMenu/Layout.h"
 #include "UI/Skins/SvgImage.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -16,7 +15,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount)
 	{
-		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
+		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * a_settings.highlightedSlotSize;
 		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
 		const Sizes sizes{.slotCount = a_settings.numberOfSlots,
 						  .pageCount = a_settings.enablePages ? a_pageCount : Core::kOnePage,

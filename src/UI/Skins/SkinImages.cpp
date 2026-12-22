@@ -24,6 +24,7 @@ namespace Orbit::UI::Skins
 						  .slotKey = 2.0f * static_cast<float>(a_settings.slotKeyTextSize),
 						  .pointer = static_cast<float>(a_settings.pointerSize),
 						  .slot = static_cast<float>(a_settings.slotSize),
+						  .highlightedSlotSize = a_settings.highlightedSlotSize,
 						  .itemDescriptionBackground = static_cast<float>(a_settings.itemDescriptionBackgroundSize),
 						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize),
 						  .controlsHint = static_cast<float>(a_settings.controlsHintTextSize) * OrbitMenu::Layout::kControlsHintHeight};
@@ -90,7 +91,7 @@ namespace Orbit::UI::Skins
 
 	float SkinImages::PartSize(Part a_part, const Sizes &a_sizes)
 	{
-		const float largestSlot = OrbitMenu::Layout::LargestSlotRadius(a_sizes.slot * 0.5f) * 2.0f;
+		const float largestSlot = a_sizes.slot * a_sizes.highlightedSlotSize;
 		switch (a_part)
 		{
 		case Part::kItemDescriptionBackground:

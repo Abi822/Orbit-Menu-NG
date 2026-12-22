@@ -20,8 +20,6 @@ namespace Orbit::Config::MenuFramework
 		Number("X##orbit_position_x", _settings.positionX, Settings::kMinPosition, Settings::kMaxPosition, 10);
 		Number("Y##orbit_position_y", _settings.positionY, Settings::kMinPosition, Settings::kMaxPosition, 10);
 		Number("Curve##orbit_curve", _settings.curve, Settings::kMinCurve, Settings::kMaxCurve, 5);
-		Slider("Animation Speed##orbit", _settings.animationSpeed, Settings::kMinAnimationSpeed, Settings::kMaxAnimationSpeed, "%.2f",
-			   "Set to 0 to turn Animation off.");
 		Color("Background Color##orbit", _settings.backgroundColor);
 		if (_settings.advancedHighlightColors)
 		{

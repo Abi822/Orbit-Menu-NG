@@ -14,6 +14,7 @@ namespace Orbit::Config::MenuFramework
 		static void __stdcall RenderPages();
 		static void __stdcall RenderItemSlotStacking();
 		static void __stdcall RenderSlowMotion();
+		static void __stdcall RenderAnimation();
 		static void OnMenuOpened();
 		static void OnMenuClosed();
 
