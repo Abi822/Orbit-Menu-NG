@@ -110,7 +110,7 @@ namespace Orbit::Config::SettingsMenu
 		Color("Pointer Color##orbit", _settings.pointerColor);
 		Number("Pointer Size##orbit", _settings.pointerSize, Settings::kMinPointerSize, Settings::kMaxPointerSize);
 		Number("Pointer Distance##orbit", _settings.pointerDistance, Settings::kMinPointerDistance, Settings::kMaxPointerDistance);
-		Slider("Pointer Rotation##orbit", _settings.pointerRotation, 0, Settings::kMaxPointerRotation);
+		Slider("Pointer Rotation##orbit", _settings.pointerRotation, Settings::kMinPointerRotation, Settings::kMaxPointerRotation);
 
 		NewLine();
 		SeparatorText(Translation::Translate("Controls Hint"));

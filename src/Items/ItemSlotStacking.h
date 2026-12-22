@@ -15,6 +15,8 @@ namespace Orbit::Items
 		};
 
 		using StackArray = std::array<Core::PerSlot<Stack>, Config::Settings::kMaxNumberOfPages>;
+		static constexpr std::size_t kMinItems = 2;
+		static constexpr std::size_t kMaxItems = 20;
 		static ItemSlotStacking &Get();
 		bool AddItem(int a_slot, const AssignedItem &a_item);
 		void RemoveItem(int a_slot, const Config::Settings &a_settings);

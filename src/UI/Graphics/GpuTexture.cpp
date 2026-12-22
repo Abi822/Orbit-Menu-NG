@@ -144,13 +144,13 @@ namespace Orbit::UI::Graphics
 	void GpuTexture::Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba)
 	{
 		auto *context = GameContext();
-		const auto byteCount = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4;
+		const auto byteCount = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * kBytesPerPixel;
 		if (!context || !_texture || a_width < 1 || a_height < 1 || a_rgba.size() < byteCount || a_x + a_width > _width || a_y + a_height > _height)
 		{
 			return;
 		}
 		const D3D11_BOX box{static_cast<UINT>(a_x), static_cast<UINT>(a_y), 0, static_cast<UINT>(a_x + a_width), static_cast<UINT>(a_y + a_height), 1};
-		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(a_width * 4), 0);
+		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(a_width * kBytesPerPixel), 0);
 	}
 
 	CachedImage GpuTexture::Image(int a_x, int a_y, int a_width, int a_height) const

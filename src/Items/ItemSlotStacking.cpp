@@ -5,12 +5,10 @@
 
 namespace Orbit::Items
 {
-	constexpr std::size_t kMaxItems = 20;
-
 	static void ShowItem(int a_slot, ItemSlotStacking::Stack &a_stack)
 	{
 		SlotStore::Get().Assign(a_slot, a_stack.items[static_cast<std::size_t>(a_stack.position)]);
-		if (a_stack.items.size() == 1)
+		if (a_stack.items.size() < ItemSlotStacking::kMinItems)
 		{
 			a_stack = {};
 		}

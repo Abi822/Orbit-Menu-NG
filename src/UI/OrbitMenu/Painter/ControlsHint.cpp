@@ -76,16 +76,16 @@ namespace Orbit::UI::OrbitMenu
 		{
 			const float rounding = a_size.y * 0.5f;
 			_drawList.AddRectFilled(a_topLeft, bottomRight, background, rounding);
-			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintBorder, _alpha), rounding, std::max(1.0f, Px(1.5f)));
-			_drawList.AddRect(a_topLeft + inset, bottomRight - inset, Color(_colors.controlsHintInnerBorder, _alpha), rounding - inset.y, std::max(1.0f, Px(1.0f)));
+			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintBorder, _alpha), rounding, LinePx(1.5f));
+			_drawList.AddRect(a_topLeft + inset, bottomRight - inset, Color(_colors.controlsHintInnerBorder, _alpha), rounding - inset.y, LinePx(1.0f));
 			return;
 		}
 
 		const auto outer = HintBarCorners(a_topLeft, bottomRight);
 		const auto inner = HintBarCorners(a_topLeft + inset, bottomRight - inset);
 		_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), background);
-		_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBorder, _alpha), ImDrawFlags_Closed, std::max(1.0f, Px(1.5f)));
-		_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, std::max(1.0f, Px(1.0f)));
+		_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBorder, _alpha), ImDrawFlags_Closed, LinePx(1.5f));
+		_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, LinePx(1.0f));
 	}
 
 	void Painter::DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const

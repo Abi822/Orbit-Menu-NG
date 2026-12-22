@@ -47,7 +47,7 @@ namespace Orbit::Items::Serialization
 
 		for (std::uint32_t i = 0; i < slotCount; ++i)
 		{
-			RE::FormID savedID = 0;
+			RE::FormID savedID = Core::kFormIDNone;
 			std::uint16_t length = 0;
 			if (a_serialization.ReadRecordData(savedID) != sizeof(savedID) || a_serialization.ReadRecordData(length) != sizeof(length) ||
 				length > kMaxNameLength)
@@ -60,12 +60,12 @@ namespace Orbit::Items::Serialization
 				return false;
 			}
 
-			if (i >= a_slots.size() || savedID == 0)
+			if (i >= a_slots.size() || savedID == Core::kFormIDNone)
 			{
 				continue;
 			}
 
-			RE::FormID formID = 0;
+			RE::FormID formID = Core::kFormIDNone;
 			const auto *form = a_serialization.ResolveFormID(savedID, formID) ? RE::TESForm::LookupByID(formID) : nullptr;
 			if (GetItemKind(form) == ItemKind::kNone)
 			{
@@ -184,14 +184,14 @@ namespace Orbit::Items::Serialization
 		for (auto &slotCount : counts.slotCounts)
 		{
 			read = read && a_serialization.ReadRecordData(slotCount) == sizeof(slotCount);
-			slotCount = std::max(slotCount, 0);
+			slotCount = std::max(slotCount, Core::kNoSlots);
 		}
 		if (!read)
 		{
 			logger::error("Serialization: SKSE co-save slot and page count record is damaged, 1 page with Number of Slots is used!");
 			return;
 		}
-		counts.pageCount = std::clamp(counts.pageCount, 1, Config::Settings::kMaxNumberOfPages);
+		counts.pageCount = std::clamp(counts.pageCount, Core::kOnePage, Config::Settings::kMaxNumberOfPages);
 		PagesAddAndRemove::Get().Restore(counts);
 		logger::info("Serialization: SKSE co-save slot and page counts loaded, {} page(s)", counts.pageCount);
 	}
@@ -251,7 +251,7 @@ namespace Orbit::Items::Serialization
 							stack.items.push_back(std::move(item));
 						}
 					}
-					if (stack.items.size() < 2)
+					if (stack.items.size() < ItemSlotStacking::kMinItems)
 					{
 						stack = {};
 					}
@@ -275,7 +275,7 @@ namespace Orbit::Items::Serialization
 	{
 		const auto settings = Config::SettingsStore::Get().Snapshot();
 		const auto pages = Pages::Get().Snapshot();
-		SaveFirstPage(*a_serialization, pages[0], settings);
+		SaveFirstPage(*a_serialization, pages[Core::kFirstPage], settings);
 		SaveExtraPages(*a_serialization, pages, settings);
 		SaveSlotAndPageCounts(*a_serialization, settings);
 		SaveItemSlotStacking(*a_serialization, settings);

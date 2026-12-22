@@ -6,6 +6,9 @@
 
 namespace Orbit::UI::Graphics
 {
+	inline constexpr int kBytesPerPixel = 4;
+	inline constexpr int kImageGap = 2;
+
 	ID3D11Device *GameDevice();
 	ID3D11DeviceContext *GameContext();
 

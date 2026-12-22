@@ -46,7 +46,7 @@ namespace Orbit::Core
 		std::string status;
 		SlotState state = SlotState::kEmpty;
 		HeldIn heldIn = HeldIn::kNone;
-		RE::FormID formID = 0;
+		RE::FormID formID = kFormIDNone;
 		ItemType type;
 		std::string iconSource;
 		std::string iconLabel;

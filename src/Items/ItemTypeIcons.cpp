@@ -49,6 +49,9 @@ namespace Orbit::Items::Icons
 	constexpr std::uint32_t kHealthColor = 0xDB2E73;
 	constexpr std::uint32_t kMagickaColor = 0x2E9FDB;
 	constexpr std::uint32_t kStaminaColor = 0x51DB2E;
+	constexpr std::uint32_t kFireColor = 0xC73636;
+	constexpr std::uint32_t kShockColor = 0xEAAB00;
+	constexpr std::uint32_t kFrostColor = 0x1FFBFF;
 	constexpr std::uint32_t kLeatherColor = 0xBA8D23;
 	constexpr std::array kPartOrder{Slot::kBody, Slot::kHair, Slot::kHands, Slot::kForearms, Slot::kFeet, Slot::kCalves, Slot::kShield,
 									Slot::kAmulet, Slot::kRing, Slot::kLongHair, Slot::kEars, Slot::kHead, Slot::kCirclet, Slot::kTail};
@@ -128,9 +131,9 @@ namespace Orbit::Items::Icons
 									  SubTypeIcon{"Stamina", {"potion_stam", kStaminaColor}},
 									  SubTypeIcon{"StaminaRate", {"potion_stam", kStaminaColor}},
 									  SubTypeIcon{"StaminaRateMult", {"potion_stam", kStaminaColor}},
-									  SubTypeIcon{"FireResist", {"potion_fire", 0xC73636}},
-									  SubTypeIcon{"ElectricResist", {"potion_shock", 0xEAAB00}},
-									  SubTypeIcon{"FrostResist", {"potion_frost", 0x1FFBFF}},
+									  SubTypeIcon{"FireResist", {"potion_fire", kFireColor}},
+									  SubTypeIcon{"ElectricResist", {"potion_shock", kShockColor}},
+									  SubTypeIcon{"FrostResist", {"potion_frost", kFrostColor}},
 									  SubTypeIcon{"Drink", {"food_wine", std::nullopt}},
 									  SubTypeIcon{"Food", {"default_food", std::nullopt}},
 									  SubTypeIcon{"Poison", {"potion_poison", 0xAD00B3}}};
@@ -354,11 +357,11 @@ namespace Orbit::Items::Icons
 		switch (a_resistance)
 		{
 		case RE::ActorValue::kResistFire:
-			return {"default_scroll", 0xC73636};
+			return {"default_scroll", kFireColor};
 		case RE::ActorValue::kResistShock:
 			return {"default_scroll", 0xFFFF00};
 		case RE::ActorValue::kResistFrost:
-			return {"default_scroll", 0x1FFBFF};
+			return {"default_scroll", kFrostColor};
 		default:
 			return {"default_scroll", std::nullopt};
 		}
@@ -369,11 +372,11 @@ namespace Orbit::Items::Icons
 		switch (a_resistance)
 		{
 		case RE::ActorValue::kResistFire:
-			return {"magic_fire", 0xC73636};
+			return {"magic_fire", kFireColor};
 		case RE::ActorValue::kResistShock:
-			return {"magic_shock", 0xEAAB00};
+			return {"magic_shock", kShockColor};
 		case RE::ActorValue::kResistFrost:
-			return {"magic_frost", 0x1FFBFF};
+			return {"magic_frost", kFrostColor};
 		default:
 			return {"default_destruction", std::nullopt};
 		}

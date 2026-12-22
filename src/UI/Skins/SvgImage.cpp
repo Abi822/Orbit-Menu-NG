@@ -1,4 +1,5 @@
 #include "UI/Skins/SvgImage.h"
+#include "UI/Graphics/GpuTexture.h"
 #include <nanosvg.h>
 #include <nanosvgrast.h>
 #include <fstream>
@@ -51,11 +52,11 @@ namespace Orbit::UI::Skins
 		const float width = static_cast<float>(a_width);
 		const float height = static_cast<float>(a_height);
 		const float scale = std::min(width / _image->width, height / _image->height);
-		std::vector<std::uint8_t> pixels(static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * 4);
+		std::vector<std::uint8_t> pixels(static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * Graphics::kBytesPerPixel);
 		nsvgRasterize(rasterizer.get(), _image.get(), (width - _image->width * scale) * 0.5f, (height - _image->height * scale) * 0.5f, scale,
-					  pixels.data(), a_width, a_height, a_width * 4);
+					  pixels.data(), a_width, a_height, a_width * Graphics::kBytesPerPixel);
 
-		for (std::size_t i = 0; i < pixels.size(); i += 4)
+		for (std::size_t i = 0; i < pixels.size(); i += Graphics::kBytesPerPixel)
 		{
 			const unsigned alpha = pixels[i + 3];
 			for (std::size_t channel = 0; channel < 3; ++channel)

@@ -1,14 +1,15 @@
 #pragma once
 
+#include "Core/ItemType.h"
 #include "Core/Slots.h"
 
 namespace Orbit::Items
 {
 	struct AssignedItem
 	{
-		RE::FormID formID = 0;
+		RE::FormID formID = Core::kFormIDNone;
 		std::string name;
-		bool IsEmpty() const { return formID == 0; }
+		bool IsEmpty() const { return formID == Core::kFormIDNone; }
 		bool operator==(const AssignedItem &) const = default;
 	};
 

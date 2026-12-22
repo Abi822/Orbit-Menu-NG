@@ -6,7 +6,6 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	constexpr int kGap = 2;
 	constexpr int kIconSizes = 2;
 	constexpr int kIconNone = -1;
 
@@ -63,7 +62,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		for (const auto &request : a_requests)
 		{
-			if (IndexOf(request) >= 0)
+			if (IndexOf(request) != kIconNone)
 			{
 				continue;
 			}
@@ -103,7 +102,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const bool roomChanged = a_sizes.slotCount != _sizes.slotCount || a_sizes.pageCount != _sizes.pageCount;
 		_sizes = a_sizes;
-		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + kGap;
+		_cellSize = std::max(_sizes.slotPixels, _sizes.itemDescriptionPixels) + Graphics::kImageGap;
 		const int rows = std::min(_sizes.pageCount, D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION / (_cellSize * kIconSizes));
 		_maxIcons = _sizes.slotCount * rows;
 		_icons.clear();
@@ -179,7 +178,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		else
 		{
-			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cellSize) * static_cast<std::size_t>(_cellSize) * 4);
+			const std::vector<std::uint8_t> blank(static_cast<std::size_t>(_cellSize) * static_cast<std::size_t>(_cellSize) * Graphics::kBytesPerPixel);
 			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kSlot), _sizes.slotPixels, _sizes.slotPixels, blank);
 			_texture.Upload(CellX(a_index), CellY(a_index, IconSize::kItemDescription), _sizes.itemDescriptionPixels, _sizes.itemDescriptionPixels, blank);
 			_icons[index] = a_request;
@@ -219,11 +218,11 @@ namespace Orbit::UI::OrbitMenu
 
 	int IconCache::CellX(int a_index) const
 	{
-		return a_index % _sizes.slotCount * _cellSize + kGap / 2;
+		return a_index % _sizes.slotCount * _cellSize + Graphics::kImageGap / 2;
 	}
 
 	int IconCache::CellY(int a_index, IconSize a_size) const
 	{
-		return (a_index / _sizes.slotCount * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + kGap / 2;
+		return (a_index / _sizes.slotCount * kIconSizes + (a_size == IconSize::kSlot ? 0 : 1)) * _cellSize + Graphics::kImageGap / 2;
 	}
 }

@@ -36,7 +36,7 @@ namespace Orbit::Integration::I4
 		const auto separator = a_text.find('|');
 		const auto localID = separator == std::string::npos ? std::nullopt : ParseHex(std::string_view{a_text}.substr(separator + 1));
 		auto *data = RE::TESDataHandler::GetSingleton();
-		return localID && data ? static_cast<double>(data->LookupFormID(*localID, a_text.substr(0, separator))) : 0.0;
+		return localID && data ? static_cast<double>(data->LookupFormID(*localID, a_text.substr(0, separator))) : static_cast<double>(Core::kFormIDNone);
 	}
 
 	static std::optional<double> ActorValueOf(const std::string &a_name)

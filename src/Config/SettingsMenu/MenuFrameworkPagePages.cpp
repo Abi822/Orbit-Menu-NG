@@ -19,7 +19,7 @@ namespace Orbit::Config::SettingsMenu
 		if (_settings.enableSlotAndPageRemoval)
 		{
 			int pageCount = Items::PagesAddAndRemove::Get().PageCount(_settings);
-			Number("Number of Pages##orbit", pageCount, 1, Settings::kMaxNumberOfPages);
+			Number("Number of Pages##orbit", pageCount, Core::kOnePage, Settings::kMaxNumberOfPages);
 			Items::PagesAddAndRemove::Get().SetPageCount(pageCount, _settings);
 		}
 		else
@@ -35,9 +35,9 @@ namespace Orbit::Config::SettingsMenu
 		Text("%s", Translation::Translate("Position"));
 		Number("X##orbit_page_indicator_x", _settings.pageIndicatorX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 		Number("Y##orbit_page_indicator_y", _settings.pageIndicatorY, Settings::kMinPosition, Settings::kMaxPosition, 5);
-		Slider("Rotation##orbit_page_indicator_rotation", _settings.pageIndicatorRotation, 0, Settings::kMaxPageIndicatorRotation);
-		Number("Columns##orbit_page_indicator_columns", _settings.pageIndicatorColumns, 1, Settings::kMaxNumberOfPages);
-		Number("Spacing##orbit_page_indicator_spacing", _settings.pageIndicatorSpacing, 0, Settings::kMaxPageIndicatorSpacing);
+		Slider("Rotation##orbit_page_indicator_rotation", _settings.pageIndicatorRotation, Settings::kMinPageIndicatorRotation, Settings::kMaxPageIndicatorRotation);
+		Number("Columns##orbit_page_indicator_columns", _settings.pageIndicatorColumns, Settings::kMinPageIndicatorColumns, Settings::kMaxNumberOfPages);
+		Number("Spacing##orbit_page_indicator_spacing", _settings.pageIndicatorSpacing, Settings::kMinPageIndicatorSpacing, Settings::kMaxPageIndicatorSpacing);
 		Number("Size##orbit_page_indicator_size", _settings.pageIndicatorSize, Settings::kMinPageIndicatorSize, Settings::kMaxPageIndicatorSize);
 		Color("Active Color##orbit_page_indicator_active_color", _settings.pageIndicatorActiveColor);
 		Color("Inactive Color##orbit_page_indicator_inactive_color", _settings.pageIndicatorInactiveColor);

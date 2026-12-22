@@ -4,8 +4,6 @@
 
 namespace Orbit::UI::Skins
 {
-	constexpr int kGap = 2;
-
 	struct PartPixels
 	{
 		std::vector<std::uint8_t> rgba;
@@ -39,7 +37,7 @@ namespace Orbit::UI::Skins
 		_sizes = sizes;
 		_images = {};
 		std::array<PartPixels, kPartCount> parts{};
-		int textureWidth = kGap;
+		int textureWidth = Graphics::kImageGap;
 		int textureHeight = 0;
 
 		for (std::size_t i = 0; i < kPartCount; ++i)
@@ -60,8 +58,8 @@ namespace Orbit::UI::Skins
 				continue;
 			}
 			pixels.x = textureWidth;
-			textureWidth += pixels.width + kGap;
-			textureHeight = std::max(textureHeight, pixels.height + kGap * 2);
+			textureWidth += pixels.width + Graphics::kImageGap;
+			textureHeight = std::max(textureHeight, pixels.height + Graphics::kImageGap * 2);
 		}
 
 		if (textureHeight == 0)
@@ -79,8 +77,8 @@ namespace Orbit::UI::Skins
 			const auto &pixels = parts[i];
 			if (!pixels.rgba.empty())
 			{
-				_texture.Upload(pixels.x, kGap, pixels.width, pixels.height, pixels.rgba);
-				_images[i] = _texture.Image(pixels.x, kGap, pixels.width, pixels.height);
+				_texture.Upload(pixels.x, Graphics::kImageGap, pixels.width, pixels.height, pixels.rgba);
+				_images[i] = _texture.Image(pixels.x, Graphics::kImageGap, pixels.width, pixels.height);
 			}
 		}
 	}

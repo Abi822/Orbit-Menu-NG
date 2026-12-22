@@ -106,7 +106,7 @@ namespace Orbit::UI::OrbitMenu
 				_drawList.AddCircleFilled(key.at, key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
 				if (border)
 				{
-					_drawList.AddCircle(key.at, key.size, Color(_colors.slotKeyBorder, key.alpha * _alpha), kSlotKeySegments, std::max(1.0f, Px(1.0f)));
+					_drawList.AddCircle(key.at, key.size, Color(_colors.slotKeyBorder, key.alpha * _alpha), kSlotKeySegments, LinePx(1.0f));
 				}
 			}
 		}

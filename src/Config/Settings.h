@@ -191,12 +191,16 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxNumberOfSlots = Core::kMaxSlots;
 		static constexpr std::int32_t kMinNumberOfPages = 2;
 		static constexpr std::int32_t kMaxNumberOfPages = 15;
+		static constexpr std::int32_t kMinPageIndicatorRotation = 0;
 		static constexpr std::int32_t kMaxPageIndicatorRotation = 360;
+		static constexpr std::int32_t kMinPageIndicatorColumns = 1;
+		static constexpr std::int32_t kMinPageIndicatorSpacing = 0;
 		static constexpr std::int32_t kMaxPageIndicatorSpacing = 100;
 		static constexpr std::int32_t kMinPageIndicatorSize = 4;
 		static constexpr std::int32_t kMaxPageIndicatorSize = 128;
 		static constexpr float kMinSlowMotionTimeSpeed = 0.1f;
 		static constexpr float kMaxSlowMotionTimeSpeed = 0.99f;
+		static constexpr float kMinSlowMotionFade = 0.0f;
 		static constexpr float kMaxSlowMotionFade = 1.0f;
 		static constexpr float kMinOrbitMenuScale = 0.5f;
 		static constexpr float kMaxOrbitMenuScale = 1.5f;
@@ -235,6 +239,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxPointerSize = 96;
 		static constexpr std::int32_t kMinPointerDistance = -600;
 		static constexpr std::int32_t kMaxPointerDistance = 600;
+		static constexpr std::int32_t kMinPointerRotation = 0;
 		static constexpr std::int32_t kMaxPointerRotation = 360;
 		void Clamp(const Settings &a_valueDefaults);
 		void CopyDisplay(const Settings &a_from);

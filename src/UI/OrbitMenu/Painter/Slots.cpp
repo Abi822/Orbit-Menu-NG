@@ -63,11 +63,11 @@ namespace Orbit::UI::OrbitMenu
 			_drawList.AddCircleFilled(center, radius, Color(_colors.slotFill, _alpha), kCircleSegments);
 			if (const ImVec4 ring = equipped ? _colors.slotEquippedRing : _colors.slotInnerRing; ring.w > 0.0f)
 			{
-				_drawList.AddCircle(center, radius - Px(kSlotInnerRingInset), Color(ring, _alpha), kCircleSegments, std::max(1.0f, Px(1.0f)));
+				_drawList.AddCircle(center, radius - Px(kSlotInnerRingInset), Color(ring, _alpha), kCircleSegments, LinePx(1.0f));
 			}
 			if (const ImVec4 border = Mix(_colors.slotBorder, _colors.slotHighlightBorder, hover); border.w > 0.0f)
 			{
-				_drawList.AddCircle(center, radius, Color(border, SlotAlpha(slot) * _alpha), kCircleSegments, std::max(1.0f, Px(2.0f + hover)));
+				_drawList.AddCircle(center, radius, Color(border, SlotAlpha(slot) * _alpha), kCircleSegments, LinePx(2.0f + hover));
 			}
 		}
 	}

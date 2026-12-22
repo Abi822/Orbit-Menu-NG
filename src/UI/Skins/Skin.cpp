@@ -62,17 +62,17 @@ namespace Orbit::UI::Skins
 		}
 		if (separator == std::string_view::npos)
 		{
-			return 0;
+			return Core::kFormIDNone;
 		}
 		const auto digits = a_name.substr(separator + 3);
-		RE::FormID localID = 0;
+		RE::FormID localID = Core::kFormIDNone;
 		const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), localID, 16);
 		if (error != std::errc{} || end != digits.data() + digits.size())
 		{
-			return 0;
+			return Core::kFormIDNone;
 		}
 		const auto *form = a_data.LookupForm(localID, a_name.substr(0, separator));
-		return form ? form->GetFormID() : 0;
+		return form ? form->GetFormID() : Core::kFormIDNone;
 	}
 
 	void Skin::Load(const std::string &a_path)
@@ -151,7 +151,7 @@ namespace Orbit::UI::Skins
 			}
 			else if (name.starts_with("FID_"))
 			{
-				if (const auto formID = data ? ItemFormID(*data, name.substr(4)) : 0; formID != 0)
+				if (const auto formID = data ? ItemFormID(*data, name.substr(4)) : Core::kFormIDNone; formID != Core::kFormIDNone)
 				{
 					_itemIcons.emplace(formID, file);
 				}

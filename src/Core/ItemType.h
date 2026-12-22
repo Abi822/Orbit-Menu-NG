@@ -4,6 +4,8 @@
 
 namespace Orbit::Core
 {
+	inline constexpr RE::FormID kFormIDNone = 0;
+
 	enum class WeightClass
 	{
 		kLight,

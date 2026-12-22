@@ -63,11 +63,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			if (_colors.itemDescriptionBorder.w > 0.0f)
 			{
-				Line(outer[i], outer[(i + 1) % sides], Color(_colors.itemDescriptionBorder, alpha), std::max(1.0f, Px(1.5f)));
+				Line(outer[i], outer[(i + 1) % sides], Color(_colors.itemDescriptionBorder, alpha), LinePx(1.5f));
 			}
 			if (_colors.itemDescriptionInnerBorder.w > 0.0f)
 			{
-				Line(inner[i], inner[(i + 1) % sides], Color(_colors.itemDescriptionInnerBorder, alpha), std::max(1.0f, Px(1.0f)));
+				Line(inner[i], inner[(i + 1) % sides], Color(_colors.itemDescriptionInnerBorder, alpha), LinePx(1.0f));
 			}
 		}
 		DrawItemDescriptionHighlight(outer);

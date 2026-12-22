@@ -31,7 +31,7 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 		const float size = Px(static_cast<float>(settings.pageIndicatorSize));
-		const float rotation = static_cast<float>(settings.pageIndicatorRotation) * Core::kPi / 180.0f;
+		const float rotation = static_cast<float>(settings.pageIndicatorRotation) * Core::kRadiansPerDegree;
 		const ImVec2 across = Core::DirectionFromAngle(rotation + Core::kPi * 0.5f);
 		const ImVec2 down = Core::DirectionFromAngle(rotation + Core::kPi);
 		const auto spots = PageIndicatorSpots(across, down, size + Px(static_cast<float>(settings.pageIndicatorSpacing)));
@@ -60,7 +60,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			else if (page != current && !inactive)
 			{
-				_drawList.AddCircle(spots[page], size * 0.5f - Px(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, std::max(1.0f, Px(1.5f)));
+				_drawList.AddCircle(spots[page], size * 0.5f - Px(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, LinePx(1.5f));
 			}
 		}
 	}

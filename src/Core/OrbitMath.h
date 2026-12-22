@@ -10,6 +10,7 @@ namespace Orbit::Core
 	// Works out which slot the mouse or thumb stick is pointing at, and where each slot sits around the circle.
 	inline constexpr float kPi = std::numbers::pi_v<float>;
 	inline constexpr float kTwoPi = 2.0f * kPi;
+	inline constexpr float kRadiansPerDegree = kPi / 180.0f;
 
 	inline float AngleFromUp(ImVec2 a_direction)
 	{

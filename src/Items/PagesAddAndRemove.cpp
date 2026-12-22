@@ -144,7 +144,7 @@ namespace Orbit::Items
 
 	void PagesAddAndRemove::RemovePageLocked(int a_page)
 	{
-		if (a_page > 0)
+		if (a_page > Core::kFirstPage)
 		{
 			Pages::Get().Show(a_page - 1);
 		}
@@ -153,7 +153,7 @@ namespace Orbit::Items
 		pages.back() = SlotArray{};
 		if (a_page == Core::kFirstPage)
 		{
-			SlotStore::Get().ReplaceAll(pages[0]);
+			SlotStore::Get().ReplaceAll(pages[Core::kFirstPage]);
 		}
 		Pages::Get().Restore(std::move(pages));
 		ItemSlotStacking::Get().RemovePage(a_page);

@@ -57,6 +57,11 @@ namespace Orbit::UI::OrbitMenu
 		return std::max(8.0f, Px(static_cast<float>(a_size)));
 	}
 
+	float Painter::LinePx(float a_base) const
+	{
+		return std::max(1.0f, Px(a_base));
+	}
+
 	float Painter::SlotRadius(int a_slot) const
 	{
 		return _layout.slotRadius * (1.0f + Layout::kSlotHoverGrowth * _scene.motion.hover[static_cast<std::size_t>(a_slot)]);
