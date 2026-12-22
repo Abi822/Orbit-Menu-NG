@@ -16,6 +16,7 @@ namespace Orbit::Config::SettingsMenu
 
 		SeparatorText(Translation::Translate("Pages"));
 		Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or decreased.");
+		Check("Show Pages in Controls Hint##orbit", _settings.showPagesInControlsHint);
 		if (_settings.enableSlotAndPageRemoval)
 		{
 			int pageCount = Items::PagesAddAndRemove::Get().PageCount(_settings);

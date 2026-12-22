@@ -36,6 +36,7 @@ namespace Orbit::Config
 		bool enableMoreSlots{};
 		std::int32_t numberOfSlots{};
 		bool enableSlotAndPageRemoval{};
+		bool showSlotAndPageRemovalInControlsHint{};
 		std::uint32_t addKey{};
 		std::uint32_t removeKey{};
 		std::uint32_t addPageKey{};
@@ -45,6 +46,7 @@ namespace Orbit::Config
 		bool emptyPagesByDefault{};
 		Core::PerSlot<std::uint32_t> slotKeys{};
 		bool enablePages{};
+		bool showPagesInControlsHint{};
 		std::int32_t numberOfPages{};
 		std::uint32_t nextPageKey{};
 		std::uint32_t previousPageKey{};
@@ -60,6 +62,7 @@ namespace Orbit::Config
 		std::uint32_t pageIndicatorActiveColor{};
 		std::uint32_t pageIndicatorInactiveColor{};
 		bool enableItemSlotStacking{};
+		bool showItemSlotStackingInControlsHint{};
 		std::uint32_t nextItemKey{};
 		std::uint32_t previousItemKey{};
 		std::uint32_t gamepadNextItemKey{};

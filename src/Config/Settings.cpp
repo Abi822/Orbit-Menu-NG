@@ -216,6 +216,7 @@ namespace Orbit::Config
 	void Settings::CopyPages(const Settings &a_from)
 	{
 		enablePages = a_from.enablePages;
+		showPagesInControlsHint = a_from.showPagesInControlsHint;
 		numberOfPages = a_from.numberOfPages;
 		nextPageKey = a_from.nextPageKey;
 		previousPageKey = a_from.previousPageKey;
@@ -235,6 +236,7 @@ namespace Orbit::Config
 	void Settings::CopyItemSlotStacking(const Settings &a_from)
 	{
 		enableItemSlotStacking = a_from.enableItemSlotStacking;
+		showItemSlotStackingInControlsHint = a_from.showItemSlotStackingInControlsHint;
 		nextItemKey = a_from.nextItemKey;
 		previousItemKey = a_from.previousItemKey;
 		gamepadNextItemKey = a_from.gamepadNextItemKey;

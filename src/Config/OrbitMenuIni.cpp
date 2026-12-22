@@ -42,6 +42,7 @@ namespace Orbit::Config
 		a_visit(kAssignment, "bEnableMoreSlots", a_settings.enableMoreSlots);
 		a_visit(kAssignment, "iNumberOfSlots", a_settings.numberOfSlots);
 		a_visit(kAssignment, "bEnableSlotAndPageRemoval", a_settings.enableSlotAndPageRemoval);
+		a_visit(kAssignment, "bShowSlotAndPageRemovalInControlsHint", a_settings.showSlotAndPageRemovalInControlsHint);
 		a_visit(kAssignment, "iAddKey", a_settings.addKey);
 		a_visit(kAssignment, "iRemoveKey", a_settings.removeKey);
 		a_visit(kAssignment, "iAddPageKey", a_settings.addPageKey);
@@ -54,6 +55,7 @@ namespace Orbit::Config
 			a_visit(kAssignment, std::format("iSlotKey{}", i + 1).c_str(), a_settings.slotKeys[i]);
 		}
 		a_visit(kPages, "bEnablePages", a_settings.enablePages);
+		a_visit(kPages, "bShowPagesInControlsHint", a_settings.showPagesInControlsHint);
 		a_visit(kPages, "iNumberOfPages", a_settings.numberOfPages);
 		a_visit(kPages, "iNextPageKey", a_settings.nextPageKey);
 		a_visit(kPages, "iPreviousPageKey", a_settings.previousPageKey);
@@ -69,6 +71,7 @@ namespace Orbit::Config
 		a_visit(kPages, "sPageIndicatorActiveColor", Color{a_settings.pageIndicatorActiveColor});
 		a_visit(kPages, "sPageIndicatorInactiveColor", Color{a_settings.pageIndicatorInactiveColor});
 		a_visit(kItemSlotStacking, "bEnableItemSlotStacking", a_settings.enableItemSlotStacking);
+		a_visit(kItemSlotStacking, "bShowItemSlotStackingInControlsHint", a_settings.showItemSlotStackingInControlsHint);
 		a_visit(kItemSlotStacking, "iNextItemKey", a_settings.nextItemKey);
 		a_visit(kItemSlotStacking, "iPreviousItemKey", a_settings.previousItemKey);
 		a_visit(kItemSlotStacking, "iGamepadNextItemKey", a_settings.gamepadNextItemKey);

@@ -38,6 +38,7 @@ namespace Orbit::Config::SettingsMenu
 		}
 		if (_settings.enableSlotAndPageRemoval)
 		{
+			Check("Show Slot and Page Removal in Controls Hint##orbit", _settings.showSlotAndPageRemovalInControlsHint);
 			TextDisabled("%s", Translation::Translate("To add a Slot, open the Inventory or Magic menu with nothing highlighted. Remove removes a Slot, Add Page adds a new page."));
 			KeyRow("Add:", Input::kBindingAdd);
 			KeyRow("Remove:", Input::kBindingRemove);

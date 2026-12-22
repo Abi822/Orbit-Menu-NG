@@ -305,7 +305,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			AddHintAction(a_text, {swap}, Measure(a_text, Translation::Translate("Swap hands")));
 		}
-		if (addAndRemove)
+		if (addAndRemove && a_settings.showSlotAndPageRemovalInControlsHint)
 		{
 			AddHintAction(a_text, {add}, Measure(a_text, Translation::Translate("Add")), true);
 			AddHintAction(a_text, {remove}, Measure(a_text, Translation::Translate("Remove")), true);
@@ -314,11 +314,11 @@ namespace Orbit::UI::OrbitMenu
 				AddHintAction(a_text, {addPage}, Measure(a_text, Translation::Translate("Add Page")), true);
 			}
 		}
-		if (a_settings.enableItemSlotStacking)
+		if (a_settings.enableItemSlotStacking && a_settings.showItemSlotStackingInControlsHint)
 		{
 			AddHintAction(a_text, {previousItem, nextItem}, Measure(a_text, Translation::Translate("Switch Item")), true);
 		}
-		if (a_settings.enablePages)
+		if (a_settings.enablePages && a_settings.showPagesInControlsHint)
 		{
 			AddHintAction(a_text, {previousPage, nextPage}, PageLabel(a_text, a_settings), true);
 		}
