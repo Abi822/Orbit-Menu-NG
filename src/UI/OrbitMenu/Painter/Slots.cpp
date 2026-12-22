@@ -85,10 +85,9 @@ namespace Orbit::UI::OrbitMenu
 			const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
 			const bool isEquipped = _scene.content.View(slot).state == Core::SlotState::kEquipped;
 			const auto &image = isEquipped && equipped ? equipped : normal;
-			const float alpha = hovered ? 1.0f - hover : 1.0f;
-			if (image && alpha > kHidden)
+			if (image)
 			{
-				Image(*image, center, size, Graphics::PremultipliedColor(_alpha * alpha));
+				Image(*image, center, size, Graphics::PremultipliedColor(_alpha));
 			}
 			if (hovered && hover > kHidden)
 			{

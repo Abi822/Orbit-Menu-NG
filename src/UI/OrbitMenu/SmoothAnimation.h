@@ -14,12 +14,11 @@ namespace Orbit::UI::OrbitMenu
 
 	private:
 		float MovePosition(int a_slot, int a_slotCount, float a_frameSeconds, const Config::Settings &a_settings);
-		void MoveTravel(float a_targetTravel, float a_moveAmount);
-		void MoveGrowth(int a_slotCount, float a_strength, float a_moveAmount, float a_spread);
-		float TargetGrowth(int a_slot, int a_slotCount, float a_strength, float a_width) const;
+		void MoveGrowth(int a_slotCount, float a_hoverAmount, float a_moveAmount);
+		float TargetGrowth(int a_slot, int a_slotCount, float a_hoverAmount) const;
 		Core::PerSlot<float> _growth{};
 		float _position = 0.0f;
-		float _travel = 0.0f;
+		float _width = 1.0f;
 		bool _shown = false;
 	};
 }

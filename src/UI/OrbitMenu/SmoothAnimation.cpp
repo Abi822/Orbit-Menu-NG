@@ -3,38 +3,39 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	constexpr float kSettled = 0.0001f;
+	constexpr float kTolerance = 0.0001f;
 
-	static float HighlightStrength(int a_slot, const Core::PerSlot<float> &a_hover)
+	static float HoverAmount(int a_slot, const Core::PerSlot<float> &a_hover)
 	{
 		if (a_slot != Core::kSlotNone)
 		{
 			return 1.0f;
 		}
-		float highlighted = 0.0f;
+		float hoverAmount = 0.0f;
 		for (const float hover : a_hover)
 		{
-			highlighted += hover;
+			hoverAmount += hover;
 		}
-		return std::min(1.0f, highlighted);
+		return std::min(1.0f, hoverAmount);
 	}
 
 	void SmoothAnimation::Reset()
 	{
 		_growth.fill(0.0f);
-		_travel = 0.0f;
+		_width = 1.0f;
 		_shown = false;
 	}
 
 	void SmoothAnimation::Move(int a_slot, int a_slotCount, const Core::PerSlot<float> &a_hover, float a_moveAmount, float a_frameSeconds, const Config::Settings &a_settings)
 	{
-		float targetTravel = 0.0f;
+		float targetWidth = 1.0f;
 		if (a_slot != Core::kSlotNone)
 		{
-			targetTravel = MovePosition(a_slot, a_slotCount, a_frameSeconds, a_settings);
+			const float distance = MovePosition(a_slot, a_slotCount, a_frameSeconds, a_settings);
+			targetWidth += a_settings.smoothAnimationSpread * distance;
 		}
-		MoveTravel(targetTravel, a_moveAmount);
-		MoveGrowth(a_slotCount, HighlightStrength(a_slot, a_hover), a_moveAmount, a_settings.smoothAnimationSpread);
+		_width += (targetWidth - _width) * a_moveAmount;
+		MoveGrowth(a_slotCount, HoverAmount(a_slot, a_hover), a_moveAmount);
 	}
 
 	float SmoothAnimation::MovePosition(int a_slot, int a_slotCount, float a_frameSeconds, const Config::Settings &a_settings)
@@ -46,7 +47,7 @@ namespace Orbit::UI::OrbitMenu
 			_position = slot;
 		}
 		const float distance = std::remainder(slot - _position, slotCount);
-		if (a_settings.animationSpeed <= 0.0f || a_settings.smoothAnimationTime <= 0.0f || std::fabs(distance) < kSettled)
+		if (a_settings.animationSpeed <= 0.0f || a_settings.smoothAnimationTime <= 0.0f || std::fabs(distance) < kTolerance)
 		{
 			_position = slot;
 			return 0.0f;
@@ -58,25 +59,15 @@ namespace Orbit::UI::OrbitMenu
 		return std::min(1.0f, std::fabs(distance));
 	}
 
-	void SmoothAnimation::MoveTravel(float a_targetTravel, float a_moveAmount)
+	void SmoothAnimation::MoveGrowth(int a_slotCount, float a_hoverAmount, float a_moveAmount)
 	{
-		_travel += (a_targetTravel - _travel) * a_moveAmount;
-		if (_travel < kSettled)
-		{
-			_travel = 0.0f;
-		}
-	}
-
-	void SmoothAnimation::MoveGrowth(int a_slotCount, float a_strength, float a_moveAmount, float a_spread)
-	{
-		const float width = 1.0f + a_spread * _travel;
 		_shown = false;
 		for (int slot = 0; slot < Core::kMaxSlots; ++slot)
 		{
-			const float target = TargetGrowth(slot, a_slotCount, a_strength, width);
+			const float target = TargetGrowth(slot, a_slotCount, a_hoverAmount);
 			float &growth = _growth[static_cast<std::size_t>(slot)];
 			growth += (target - growth) * a_moveAmount;
-			if (std::fabs(target - growth) < kSettled)
+			if (std::fabs(target - growth) < kTolerance)
 			{
 				growth = target;
 			}
@@ -87,18 +78,18 @@ namespace Orbit::UI::OrbitMenu
 		}
 	}
 
-	float SmoothAnimation::TargetGrowth(int a_slot, int a_slotCount, float a_strength, float a_width) const
+	float SmoothAnimation::TargetGrowth(int a_slot, int a_slotCount, float a_hoverAmount) const
 	{
 		if (a_slot >= a_slotCount)
 		{
 			return 0.0f;
 		}
 		const float distance = std::fabs(std::remainder(static_cast<float>(a_slot) - _position, static_cast<float>(a_slotCount)));
-		if (distance + kSettled >= a_width)
+		if (distance + kTolerance >= _width)
 		{
 			return 0.0f;
 		}
-		const float bump = std::cos(Core::kPi * distance / (2.0f * a_width));
-		return a_strength * bump * bump;
+		const float wave = std::cos(Core::kPi * distance / (2.0f * _width));
+		return a_hoverAmount * wave * wave;
 	}
 }

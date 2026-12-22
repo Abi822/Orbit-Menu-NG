@@ -64,8 +64,11 @@ namespace Orbit::UI::OrbitMenu
 
 	float Painter::SlotGrowth(int a_slot) const
 	{
-		const auto slot = static_cast<std::size_t>(a_slot);
-		return _scene.settings.enableSmoothAnimation ? _scene.motion.smoothAnimation.Growth(a_slot) : _scene.motion.hover[slot];
+		if (_scene.settings.enableSmoothAnimation)
+		{
+			return _scene.motion.smoothAnimation.Growth(a_slot);
+		}
+		return _scene.motion.hover[static_cast<std::size_t>(a_slot)];
 	}
 
 	float Painter::SlotRadius(int a_slot) const
