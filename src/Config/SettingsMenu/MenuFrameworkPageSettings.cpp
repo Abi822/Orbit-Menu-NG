@@ -67,14 +67,7 @@ namespace Orbit::Config::SettingsMenu
 				Text("%s", slot.name.c_str());
 			}
 			SameLine(fontSize * 18.0f);
-			if (_settings.enableMoreSlots)
-			{
-				Dummy({0.0f, GetFrameHeight()});
-			}
-			else
-			{
-				KeyButtons(i);
-			}
+			KeyButtons(i);
 			if (!slot.IsEmpty())
 			{
 				SameLine();

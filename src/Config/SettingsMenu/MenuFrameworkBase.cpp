@@ -43,7 +43,7 @@ namespace Orbit::Config::SettingsMenu
 		case Input::kBindingActivationModifier:
 			return gamepad ? &a_settings.gamepadActivationModifierKey : nullptr;
 		default:
-			return gamepad ? nullptr : &a_settings.slotKeys[static_cast<std::size_t>(a_binding.id)];
+			return gamepad || !Core::IsValidSlot(a_binding.id) ? nullptr : &a_settings.slotKeys[static_cast<std::size_t>(a_binding.id)];
 		}
 	}
 

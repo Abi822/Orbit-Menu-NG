@@ -7,7 +7,7 @@ namespace Orbit::Items
 {
 	static int NewPageSlotCount(const Config::Settings &a_settings)
 	{
-		return a_settings.emptyPagesByDefault ? 0 : a_settings.SlotCount();
+		return a_settings.emptyPagesByDefault ? 0 : a_settings.numberOfSlots;
 	}
 
 	PagesAddAndRemove &PagesAddAndRemove::Get()
@@ -20,7 +20,7 @@ namespace Orbit::Items
 	{
 		if (!a_settings.enableSlotAndPageRemoval)
 		{
-			return a_settings.SlotCount();
+			return a_settings.numberOfSlots;
 		}
 		std::scoped_lock lock{_lock};
 		return SlotCountLocked(a_settings, Pages::Get().Current());
@@ -41,7 +41,7 @@ namespace Orbit::Items
 		std::scoped_lock lock{_lock};
 		const int page = Pages::Get().Current();
 		const int slotCount = SlotCountLocked(a_settings, page);
-		if (slotCount >= a_settings.SlotCount())
+		if (slotCount >= a_settings.numberOfSlots)
 		{
 			return;
 		}
@@ -119,7 +119,7 @@ namespace Orbit::Items
 	{
 		std::scoped_lock lock{_lock};
 		_counts = {};
-		_counts.slotCounts.fill(a_settings.SlotCount());
+		_counts.slotCounts.fill(a_settings.numberOfSlots);
 		++_changes;
 		Pages::Get().Show(0);
 	}
@@ -139,7 +139,7 @@ namespace Orbit::Items
 
 	int PagesAddAndRemove::SlotCountLocked(const Config::Settings &a_settings, int a_page) const
 	{
-		return std::min(_counts.slotCounts[static_cast<std::size_t>(a_page)], a_settings.SlotCount());
+		return std::min(_counts.slotCounts[static_cast<std::size_t>(a_page)], a_settings.numberOfSlots);
 	}
 
 	void PagesAddAndRemove::RemovePageLocked(int a_page)

@@ -26,7 +26,7 @@ namespace Orbit::Input
 	static std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 	{
 		const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
-		if (a_settings.enableMoreSlots || key == a_settings.slotKeys.end())
+		if (key == a_settings.slotKeys.end())
 		{
 			return std::nullopt;
 		}

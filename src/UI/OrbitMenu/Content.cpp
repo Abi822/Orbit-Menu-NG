@@ -77,13 +77,9 @@ namespace Orbit::UI::OrbitMenu
 
 	static std::string SlotKeyText(const Config::Settings &a_settings, std::size_t a_slot)
 	{
-		if (a_settings.enableMoreSlots)
+		if (a_settings.slotKeys[a_slot] == Input::kKeyBindNone)
 		{
 			return std::to_string(a_slot + 1);
-		}
-		if (a_slot >= a_settings.slotKeys.size() || a_settings.slotKeys[a_slot] == Input::kKeyBindNone)
-		{
-			return {};
 		}
 		return ShortKeyName(Input::KeyName(a_settings.slotKeys[a_slot]));
 	}

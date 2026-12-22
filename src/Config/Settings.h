@@ -43,7 +43,7 @@ namespace Orbit::Config
 		std::uint32_t gamepadRemoveKey{};
 		std::uint32_t gamepadAddPageKey{};
 		bool emptyPagesByDefault{};
-		std::array<std::uint32_t, Core::kSlotKeyCount> slotKeys{};
+		Core::PerSlot<std::uint32_t> slotKeys{};
 		bool enablePages{};
 		std::int32_t numberOfPages{};
 		std::uint32_t nextPageKey{};
@@ -241,7 +241,6 @@ namespace Orbit::Config
 		void CopyPages(const Settings &a_from);
 		void CopyItemSlotStacking(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);
-		std::int32_t SlotCount() const { return enableMoreSlots ? numberOfSlots : Core::kSlotKeyCount; }
 		bool operator==(const Settings &) const = default;
 	};
 

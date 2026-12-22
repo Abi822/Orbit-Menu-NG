@@ -6,7 +6,6 @@
 namespace Orbit::Core
 {
 	inline constexpr int kMaxSlots = 22;
-	inline constexpr int kSlotKeyCount = 8;
 
 	constexpr bool IsValidSlot(int a_slot)
 	{

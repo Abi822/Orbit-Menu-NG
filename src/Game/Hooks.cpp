@@ -124,7 +124,7 @@ namespace Orbit::Game::Hooks
 		const REL::Relocation<std::uintptr_t> unload{RELOCATION_ID(50972, 51851), REL::Relocate(0x61, 0x5B)};
 		if (!HasOpcode(lookup.address(), kCall) || !HasOpcode(unload.address(), kCall))
 		{
-			logger::error("Hooks: {:X} or {:X} Inventory highlight not installed! 1-8 keys can't be assigned in Inventory!", lookup.address(), unload.address());
+			logger::error("Hooks: {:X} or {:X} Inventory highlight not installed! Slot keys can't be assigned in Inventory!", lookup.address(), unload.address());
 			return false;
 		}
 		HighlightLookup<RE::InventoryMenu>::func = a_trampoline.write_call<5>(lookup.address(), HighlightLookup<RE::InventoryMenu>::thunk);
@@ -138,7 +138,7 @@ namespace Orbit::Game::Hooks
 		const REL::Relocation<std::uintptr_t> unload{RELOCATION_ID(51151, 52031), REL::Relocate(0x4C, 0x4C)};
 		if (!HasOpcode(lookup.address(), kCall) || !HasOpcode(unload.address(), kJump))
 		{
-			logger::error("Hooks: {:X} or {:X} Magic menu highlight not installed! 1-8 keys can't be assigned in Magic menu!", lookup.address(), unload.address());
+			logger::error("Hooks: {:X} or {:X} Magic menu highlight not installed! Slot keys can't be assigned in Magic menu!", lookup.address(), unload.address());
 			return false;
 		}
 		HighlightLookup<RE::MagicMenu>::func = a_trampoline.write_call<5>(lookup.address(), HighlightLookup<RE::MagicMenu>::thunk);

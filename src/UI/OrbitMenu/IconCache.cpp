@@ -17,7 +17,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * (1.0f + Layout::kSlotHoverGrowth);
 		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
-		const Sizes sizes{.slotCount = a_settings.SlotCount(),
+		const Sizes sizes{.slotCount = a_settings.numberOfSlots,
 						  .pageCount = a_settings.enablePages ? a_pageCount : 1,
 						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
 						  .itemDescriptionPixels = PixelSize(itemDescriptionIcon, a_pixelScale)};

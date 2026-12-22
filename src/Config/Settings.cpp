@@ -12,6 +12,14 @@ namespace Orbit::Config
 		}
 	}
 
+	static void CheckNumberOfSlots(Settings &a_settings, const Settings &a_defaults)
+	{
+		if (!a_settings.enableMoreSlots)
+		{
+			a_settings.numberOfSlots = a_defaults.numberOfSlots;
+		}
+	}
+
 	void Settings::Clamp(const Settings &a_valueDefaults)
 	{
 		CheckKey(activationKey, a_valueDefaults.activationKey, false);
@@ -263,6 +271,7 @@ namespace Orbit::Config
 	{
 		std::scoped_lock lock{_lock};
 		a_settings.Clamp(_defaults);
+		CheckNumberOfSlots(a_settings, _defaults);
 		_settings = a_settings;
 		++_changes;
 	}
@@ -317,6 +326,7 @@ namespace Orbit::Config
 			CreateUserFile(defaults);
 		}
 		loaded.Clamp(defaults);
+		CheckNumberOfSlots(loaded, defaults);
 
 		std::scoped_lock lock{_lock};
 		_defaults = defaults;

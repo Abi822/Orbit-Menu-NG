@@ -80,7 +80,7 @@ namespace Orbit::Items::Serialization
 	static void SaveFirstPage(SKSE::SerializationInterface &a_serialization, const SlotArray &a_slots, const Config::Settings &a_settings)
 	{
 		// If no slots assigned, nothing goes in the co-save (.skse).
-		if (IsEmptyPage(a_slots, a_settings.SlotCount()))
+		if (IsEmptyPage(a_slots, a_settings.numberOfSlots))
 		{
 			return;
 		}
@@ -89,7 +89,7 @@ namespace Orbit::Items::Serialization
 			logger::error("Serialization: SKSE co-save could not open the slot record!");
 			return;
 		}
-		if (!WriteSlots(a_serialization, a_slots, a_settings.SlotCount()))
+		if (!WriteSlots(a_serialization, a_slots, a_settings.numberOfSlots))
 		{
 			logger::error("Serialization: SKSE co-save writing the slots failed and will load with empty slots!");
 		}
@@ -102,7 +102,7 @@ namespace Orbit::Items::Serialization
 			return;
 		}
 		std::vector<SlotArray> pages(a_pages.begin() + 1, a_pages.begin() + PagesAddAndRemove::Get().PageCount(a_settings));
-		while (!pages.empty() && IsEmptyPage(pages.back(), a_settings.SlotCount()))
+		while (!pages.empty() && IsEmptyPage(pages.back(), a_settings.numberOfSlots))
 		{
 			pages.pop_back();
 		}
@@ -118,7 +118,7 @@ namespace Orbit::Items::Serialization
 		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pages.size()));
 		for (const auto &slots : pages)
 		{
-			written = written && WriteSlots(a_serialization, slots, a_settings.SlotCount());
+			written = written && WriteSlots(a_serialization, slots, a_settings.numberOfSlots);
 		}
 		if (!written)
 		{
@@ -209,7 +209,7 @@ namespace Orbit::Items::Serialization
 		}
 		const auto stacks = ItemSlotStacking::Get().Snapshot();
 		const int pageCount = a_settings.enablePages ? PagesAddAndRemove::Get().PageCount(a_settings) : 1;
-		const int slotCount = a_settings.SlotCount();
+		const int slotCount = a_settings.numberOfSlots;
 		bool written = a_serialization.WriteRecordData(static_cast<std::uint32_t>(pageCount)) && a_serialization.WriteRecordData(static_cast<std::uint32_t>(slotCount));
 		for (int page = 0; page < pageCount; ++page)
 		{

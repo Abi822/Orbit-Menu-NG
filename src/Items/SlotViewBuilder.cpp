@@ -15,7 +15,7 @@ namespace Orbit::Items
 			return views;
 		}
 		const SlotViewBuilder builder{*player, a_slots, a_settings};
-		for (std::size_t i = 0; i < static_cast<std::size_t>(a_settings.SlotCount()); ++i)
+		for (std::size_t i = 0; i < static_cast<std::size_t>(a_settings.numberOfSlots); ++i)
 		{
 			if (!a_slots[i].IsEmpty())
 			{
