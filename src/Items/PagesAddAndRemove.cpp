@@ -118,7 +118,7 @@ namespace Orbit::Items
 	void PagesAddAndRemove::Reset(const Config::Settings &a_settings)
 	{
 		std::scoped_lock lock{_lock};
-		_counts = {};
+		_counts.pageCount = a_settings.enablePages ? a_settings.numberOfPages : Core::kOnePage;
 		_counts.slotCounts.fill(a_settings.numberOfSlots);
 		++_changes;
 		Pages::Get().Show(Core::kFirstPage);
