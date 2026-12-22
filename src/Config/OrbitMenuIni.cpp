@@ -29,7 +29,7 @@ namespace Orbit::Config
 		a_visit(kControls, "iGamepadActivationKey", a_settings.gamepadActivationKey);
 		a_visit(kControls, "iGamepadActivationModifierKey", a_settings.gamepadActivationModifierKey);
 		a_visit(kControls, "bToggleOrbitMenu", a_settings.toggleOrbitMenu);
-		a_visit(kControls, "bUseRightStick", a_settings.useRightStick);
+		a_visit(kControls, "bUseRightThumbStick", a_settings.useRightThumbStick);
 		a_visit(kControls, "fMouseSensitivity", a_settings.mouseSensitivity);
 		a_visit(kControls, "iItemDescriptionToSlotDistance", a_settings.itemDescriptionToSlotDistance);
 		a_visit(kControls, "iSlotToSlotDistance", a_settings.slotToSlotDistance);

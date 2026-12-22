@@ -19,7 +19,7 @@ namespace Orbit::Config::MenuFramework
 			Text("%s", Translation::Translate("No key is bound, Orbit Menu can not be opened!"));
 		}
 		Check("Toggle Orbit Menu##orbit", _settings.toggleOrbitMenu);
-		Check("Use Right Stick on Controller##orbit", _settings.useRightStick);
+		Check("Use Right Thumb Stick on Controller##orbit", _settings.useRightThumbStick);
 		Slider("Mouse Sensitivity##orbit", _settings.mouseSensitivity, Settings::kMinMouseSensitivity, Settings::kMaxMouseSensitivity, "%.2f");
 		Slider("Item Description to Slot Distance##orbit", _settings.itemDescriptionToSlotDistance, Settings::kMinItemDescriptionToSlotDistance, Settings::kMaxItemDescriptionToSlotDistance,
 			   "How far you have to move your mouse from the center of the Item Description before a Slot gets highlighted.\n");

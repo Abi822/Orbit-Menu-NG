@@ -22,7 +22,7 @@ namespace Orbit::Config
 		std::uint32_t gamepadActivationKey{};
 		std::uint32_t gamepadActivationModifierKey{};
 		bool toggleOrbitMenu{};
-		bool useRightStick{};
+		bool useRightThumbStick{};
 		float mouseSensitivity{};
 		std::int32_t itemDescriptionToSlotDistance{};
 		std::int32_t slotToSlotDistance{};

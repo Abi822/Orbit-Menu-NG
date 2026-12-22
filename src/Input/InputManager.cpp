@@ -428,7 +428,7 @@ namespace Orbit::Input
 
 	void InputManager::HandleThumbstick(RE::ThumbstickEvent &a_thumbstick, const Config::Settings &a_settings)
 	{
-		const bool selects = a_settings.useRightStick ? a_thumbstick.IsRight() : a_thumbstick.IsLeft();
+		const bool selects = a_settings.useRightThumbStick ? a_thumbstick.IsRight() : a_thumbstick.IsLeft();
 		if (!selects)
 		{
 			return;
