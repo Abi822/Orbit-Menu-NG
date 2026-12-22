@@ -35,7 +35,7 @@ namespace Orbit::UI::OrbitMenu
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
 		const float nameSize = TextPx(settings.slotNameTextSize);
-		if (_layout.slotCount == 0)
+		if (_layout.slotCount == Core::kNoSlots)
 		{
 			TextCentered(TextPx(settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), content.NoSlotsLabel());
 		}

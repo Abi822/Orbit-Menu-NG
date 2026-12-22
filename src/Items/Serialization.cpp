@@ -39,7 +39,7 @@ namespace Orbit::Items::Serialization
 
 	static bool ReadSlots(SKSE::SerializationInterface &a_serialization, SlotArray &a_slots)
 	{
-		std::uint32_t slotCount = 0;
+		std::uint32_t slotCount = Core::kNoSlots;
 		if (a_serialization.ReadRecordData(slotCount) != sizeof(slotCount))
 		{
 			return false;
@@ -232,7 +232,7 @@ namespace Orbit::Items::Serialization
 	{
 		ItemSlotStacking::StackArray stacks{};
 		std::uint32_t pageCount = 0;
-		std::uint32_t slotCount = 0;
+		std::uint32_t slotCount = Core::kNoSlots;
 		bool read = a_serialization.ReadRecordData(pageCount) == sizeof(pageCount) && a_serialization.ReadRecordData(slotCount) == sizeof(slotCount);
 		for (std::uint32_t page = 0; read && page < pageCount; ++page)
 		{

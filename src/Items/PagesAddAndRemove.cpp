@@ -55,7 +55,7 @@ namespace Orbit::Items
 		std::scoped_lock lock{_lock};
 		const int page = Pages::Get().Current();
 		const int slotCount = SlotCountLocked(a_settings, page);
-		if (a_slot < 0 && slotCount == 0 && a_settings.enablePages && _counts.pageCount > 1)
+		if (a_slot < 0 && slotCount == Core::kNoSlots && a_settings.enablePages && _counts.pageCount > 1)
 		{
 			RemovePageLocked(page);
 			return;

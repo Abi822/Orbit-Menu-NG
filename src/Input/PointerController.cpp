@@ -10,7 +10,7 @@ namespace Orbit::Input
 	{
 		const int slotCount = a_state.SlotCount();
 		const int hoveredSlot = a_state.HoveredSlot();
-		if (slotCount == 0)
+		if (slotCount == Core::kNoSlots)
 		{
 			return hoveredSlot;
 		}
@@ -36,7 +36,7 @@ namespace Orbit::Input
 
 	void PointerController::MoveMouse(ImVec2 a_move, const Config::Settings &a_settings, Core::OrbitState &a_state)
 	{
-		if (a_state.SlotCount() == 0)
+		if (a_state.SlotCount() == Core::kNoSlots)
 		{
 			return;
 		}

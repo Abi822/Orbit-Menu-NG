@@ -45,7 +45,7 @@ namespace Orbit::UI::OrbitMenu
 			layout.slotRadius = static_cast<float>(a_settings.slotSize) * 0.5f * layout.scale;
 			layout.itemDescriptionBackgroundRadius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f * layout.scale;
 			layout.slotCount = a_slotCount;
-			if (layout.slotCount > 0)
+			if (layout.slotCount > Core::kNoSlots)
 			{
 				layout.itemDescriptionSides = (kItemDescriptionSides + layout.slotCount - 1) / layout.slotCount * layout.slotCount;
 			}
