@@ -57,13 +57,13 @@ namespace Orbit::Items
 		ShowItem(a_slot, stack);
 	}
 
-	void ItemSlotStacking::NextItem(int a_slot)
+	bool ItemSlotStacking::NextItem(int a_slot)
 	{
 		std::scoped_lock lock{_lock};
 		auto &stack = StackLocked(a_slot);
 		if (stack.items.empty())
 		{
-			return;
+			return false;
 		}
 		if (stack.items[static_cast<std::size_t>(stack.position)].IsEmpty())
 		{
@@ -75,15 +75,16 @@ namespace Orbit::Items
 		}
 		stack.position %= static_cast<int>(stack.items.size());
 		ShowItem(a_slot, stack);
+		return true;
 	}
 
-	void ItemSlotStacking::PreviousItem(int a_slot)
+	bool ItemSlotStacking::PreviousItem(int a_slot)
 	{
 		std::scoped_lock lock{_lock};
 		auto &stack = StackLocked(a_slot);
 		if (stack.items.empty())
 		{
-			return;
+			return false;
 		}
 		if (stack.items[static_cast<std::size_t>(stack.position)].IsEmpty())
 		{
@@ -92,6 +93,7 @@ namespace Orbit::Items
 		const int itemCount = static_cast<int>(stack.items.size());
 		stack.position = (stack.position + itemCount - 1) % itemCount;
 		ShowItem(a_slot, stack);
+		return true;
 	}
 
 	void ItemSlotStacking::RemoveSlot(int a_page, int a_slot, int a_slotCount)

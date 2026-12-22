@@ -20,8 +20,8 @@ namespace Orbit::Items
 		static ItemSlotStacking &Get();
 		bool AddItem(int a_slot, const AssignedItem &a_item);
 		void RemoveItem(int a_slot, const Config::Settings &a_settings);
-		void NextItem(int a_slot);
-		void PreviousItem(int a_slot);
+		bool NextItem(int a_slot);
+		bool PreviousItem(int a_slot);
 		void RemoveSlot(int a_page, int a_slot, int a_slotCount);
 		void RemovePage(int a_page);
 		void ClearExtraPages();

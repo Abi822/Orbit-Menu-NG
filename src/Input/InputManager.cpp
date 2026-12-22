@@ -292,15 +292,16 @@ namespace Orbit::Input
 		{
 			return false;
 		}
+		bool switched = false;
 		if (a_press.code == a_settings.nextItemKey || a_press.code == a_settings.gamepadNextItemKey)
 		{
-			Items::ItemSlotStacking::Get().NextItem(slot);
+			switched = Items::ItemSlotStacking::Get().NextItem(slot);
 		}
 		else if (a_press.code == a_settings.previousItemKey || a_press.code == a_settings.gamepadPreviousItemKey)
 		{
-			Items::ItemSlotStacking::Get().PreviousItem(slot);
+			switched = Items::ItemSlotStacking::Get().PreviousItem(slot);
 		}
-		else
+		if (!switched)
 		{
 			return false;
 		}
