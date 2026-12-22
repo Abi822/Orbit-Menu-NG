@@ -53,6 +53,7 @@ namespace Orbit::UI::OrbitMenu
 			_closing = false;
 			_motion.hover.fill(0.0f);
 			_motion.pointerValid = false;
+			_motion.smoothAnimation.Reset();
 		}
 		_snapshot = a_snapshot;
 		return {.open = a_snapshot.open,
@@ -127,6 +128,10 @@ namespace Orbit::UI::OrbitMenu
 			const float targetAngle = Core::SlotCenterAngle(a_slot, a_slotCount);
 			_motion.pointerAngle = _motion.pointerValid ? _motion.pointerAngle + AngleDelta(_motion.pointerAngle, targetAngle) * moveAmount : targetAngle;
 			_motion.pointerValid = true;
+		}
+		if (a_settings.enableSmoothAnimation)
+		{
+			_motion.smoothAnimation.Move(a_slot, a_slotCount, _motion.hover, moveAmount, _frameSeconds, a_settings);
 		}
 	}
 }

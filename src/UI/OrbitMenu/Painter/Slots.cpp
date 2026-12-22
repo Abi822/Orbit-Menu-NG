@@ -113,7 +113,7 @@ namespace Orbit::UI::OrbitMenu
 			if (const auto icon = icons.Find(slot, IconSize::kSlot))
 			{
 				const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
-				const float size = std::floor(Px(static_cast<float>(settings.slotIconSize)) * std::lerp(1.0f, settings.highlightedSlotSize, hover));
+				const float size = std::floor(Px(static_cast<float>(settings.slotIconSize)) * std::lerp(1.0f, settings.highlightedSlotSize, SlotGrowth(slot)));
 				Image(*icon, _layout.SlotCenter(slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(slot) * _alpha, std::lerp(settings.slotIconBrightness, 1.0f, hover)));
 			}
 		}

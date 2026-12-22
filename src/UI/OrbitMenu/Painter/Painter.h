@@ -54,6 +54,7 @@ namespace Orbit::UI::OrbitMenu
 		float Px(float a_base) const;
 		float TextPx(std::int32_t a_size) const;
 		float LinePx(float a_base) const;
+		float SlotGrowth(int a_slot) const;
 		float SlotRadius(int a_slot) const;
 		float SlotAlpha(int a_slot) const;
 		void Bend(int a_firstVertex, int a_controlsHintVertex) const;

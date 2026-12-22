@@ -103,6 +103,8 @@ namespace Orbit::Config
 		highlightedSlotBorderWidth = std::clamp(highlightedSlotBorderWidth, kMinHighlightedSlotBorderWidth, kMaxHighlightedSlotBorderWidth);
 		slotIconBrightness = std::clamp(slotIconBrightness, kMinSlotIconBrightness, kMaxSlotIconBrightness);
 		releaseToEquipHighlight = std::clamp(releaseToEquipHighlight, kMinReleaseToEquipHighlight, kMaxReleaseToEquipHighlight);
+		smoothAnimationTime = std::clamp(smoothAnimationTime, kMinAnimationTime, kMaxAnimationTime);
+		smoothAnimationSpread = std::clamp(smoothAnimationSpread, kMinSmoothAnimationSpread, kMaxSmoothAnimationSpread);
 	}
 
 	void Settings::CopyDisplay(const Settings &a_from)
@@ -297,6 +299,9 @@ namespace Orbit::Config
 		highlightedSlotBorderWidth = a_from.highlightedSlotBorderWidth;
 		slotIconBrightness = a_from.slotIconBrightness;
 		releaseToEquipHighlight = a_from.releaseToEquipHighlight;
+		enableSmoothAnimation = a_from.enableSmoothAnimation;
+		smoothAnimationTime = a_from.smoothAnimationTime;
+		smoothAnimationSpread = a_from.smoothAnimationSpread;
 	}
 
 	SettingsStore &SettingsStore::Get()

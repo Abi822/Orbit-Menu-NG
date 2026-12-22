@@ -26,6 +26,12 @@ namespace Orbit::Config::MenuFramework
 		Slider("Slot Icon Brightness##orbit", _settings.slotIconBrightness, Settings::kMinSlotIconBrightness, Settings::kMaxSlotIconBrightness, "%.2f");
 		Number("Release To Equip Highlight##orbit", _settings.releaseToEquipHighlight, Settings::kMinReleaseToEquipHighlight, Settings::kMaxReleaseToEquipHighlight);
 
+		NewLine();
+		SeparatorText(Translation::Translate("Smooth Animation"));
+		Check("Enable Smooth Animation##orbit", _settings.enableSmoothAnimation, "Does a little work every frame while it's on.");
+		Slider("Smooth Animation Time##orbit", _settings.smoothAnimationTime, Settings::kMinAnimationTime, Settings::kMaxAnimationTime, "%.2f s");
+		Slider("Smooth Animation Spread##orbit", _settings.smoothAnimationSpread, Settings::kMinSmoothAnimationSpread, Settings::kMaxSmoothAnimationSpread, "%.2f");
+
 		Spacing();
 		SeparatorText("");
 		if (Button(Label("Reset Animation To Defaults##orbit")))

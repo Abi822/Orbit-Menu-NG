@@ -3,6 +3,7 @@
 #include "Config/Settings.h"
 #include "Core/Slots.h"
 #include "Input/InputManager.h"
+#include "UI/OrbitMenu/SmoothAnimation.h"
 
 namespace Orbit::UI::OrbitMenu
 {
@@ -25,6 +26,7 @@ namespace Orbit::UI::OrbitMenu
 		bool pointerValid = false;
 		int flashSlot = Core::kSlotNone;
 		float flash = 0.0f;
+		SmoothAnimation smoothAnimation;
 		int MostHoveredSlot() const;
 	};
 

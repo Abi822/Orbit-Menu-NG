@@ -62,9 +62,15 @@ namespace Orbit::UI::OrbitMenu
 		return std::max(1.0f, Px(a_base));
 	}
 
+	float Painter::SlotGrowth(int a_slot) const
+	{
+		const auto slot = static_cast<std::size_t>(a_slot);
+		return _scene.settings.enableSmoothAnimation ? _scene.motion.smoothAnimation.Growth(a_slot) : _scene.motion.hover[slot];
+	}
+
 	float Painter::SlotRadius(int a_slot) const
 	{
-		return _layout.slotRadius * std::lerp(1.0f, _scene.settings.highlightedSlotSize, _scene.motion.hover[static_cast<std::size_t>(a_slot)]);
+		return _layout.slotRadius * std::lerp(1.0f, _scene.settings.highlightedSlotSize, SlotGrowth(a_slot));
 	}
 
 	float Painter::SlotAlpha(int a_slot) const

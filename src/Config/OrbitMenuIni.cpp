@@ -202,6 +202,9 @@ namespace Orbit::Config
 		a_visit(kAnimation, "iHighlightedSlotBorderWidth", a_settings.highlightedSlotBorderWidth);
 		a_visit(kAnimation, "fSlotIconBrightness", a_settings.slotIconBrightness);
 		a_visit(kAnimation, "iReleaseToEquipHighlight", a_settings.releaseToEquipHighlight);
+		a_visit(kAnimation, "bEnableSmoothAnimation", a_settings.enableSmoothAnimation);
+		a_visit(kAnimation, "fSmoothAnimationTime", a_settings.smoothAnimationTime);
+		a_visit(kAnimation, "fSmoothAnimationSpread", a_settings.smoothAnimationSpread);
 	}
 
 	class IniReader
