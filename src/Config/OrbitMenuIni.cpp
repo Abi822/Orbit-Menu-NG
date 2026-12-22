@@ -180,6 +180,7 @@ namespace Orbit::Config
 		a_visit(kDisplay, "iControlsHintTextSize", a_settings.controlsHintTextSize);
 		a_visit(kDisplay, "iControlsHintX", a_settings.controlsHintX);
 		a_visit(kDisplay, "iControlsHintY", a_settings.controlsHintY);
+		a_visit(kDisplay, "iControlsHintOverflowWidth", a_settings.controlsHintOverflowWidth);
 		a_visit(kSkins, "sSkinPath", a_settings.skinPath);
 		a_visit(kSkins, "sFontPath", a_settings.fontPath);
 		a_visit(kSkins, "sFontTranslationPriority", a_settings.fontTranslationPriority);

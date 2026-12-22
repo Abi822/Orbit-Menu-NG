@@ -117,6 +117,7 @@ namespace Orbit::Config::SettingsMenu
 		Text("%s", Translation::Translate("Controls Hint Position"));
 		Number("X##orbit_controls_hint_x", _settings.controlsHintX, Settings::kMinPosition, Settings::kMaxPosition, 5);
 		Number("Y##orbit_controls_hint_y", _settings.controlsHintY, Settings::kMinPosition, Settings::kMaxPosition, 5);
+		Number("Controls Hint Overflow Width##orbit", _settings.controlsHintOverflowWidth, Settings::kMinControlsHintOverflowWidth, Settings::kMaxControlsHintOverflowWidth, 10);
 		Check("Show Controls Hint Background Color##orbit", _settings.showControlsHintBackgroundColor);
 		Check("Show Controls Hint Button Color##orbit", _settings.showControlsHintButtonColor);
 		Check("Show Controls Hint Icon Color##orbit", _settings.showControlsHintIconColor);

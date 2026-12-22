@@ -93,6 +93,7 @@ namespace Orbit::Config
 		controlsHintTextSize = std::clamp(controlsHintTextSize, kMinTextSize, kMaxTextSize);
 		controlsHintX = std::clamp(controlsHintX, kMinPosition, kMaxPosition);
 		controlsHintY = std::clamp(controlsHintY, kMinPosition, kMaxPosition);
+		controlsHintOverflowWidth = std::clamp(controlsHintOverflowWidth, kMinControlsHintOverflowWidth, kMaxControlsHintOverflowWidth);
 	}
 
 	void Settings::CopyDisplay(const Settings &a_from)
@@ -200,6 +201,7 @@ namespace Orbit::Config
 		controlsHintTextSize = a_from.controlsHintTextSize;
 		controlsHintX = a_from.controlsHintX;
 		controlsHintY = a_from.controlsHintY;
+		controlsHintOverflowWidth = a_from.controlsHintOverflowWidth;
 		skinPath = a_from.skinPath;
 	}
 

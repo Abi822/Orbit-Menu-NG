@@ -29,7 +29,8 @@ namespace Orbit::UI::OrbitMenu
 
 	std::vector<Painter::HintBar> Painter::HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const
 	{
-		const float menuWidth = (_layout.ringRadius + _layout.slotRadius) * 2.0f;
+		const auto &settings = _scene.settings;
+		const float overflowWidth = Px(static_cast<float>(settings.controlsHintOverflowWidth));
 		const auto &actions = _scene.content.ControlsHint();
 		float oneLineWidth = a_padding * 2.0f - a_gap;
 		for (const float width : a_actionWidths)
@@ -40,7 +41,7 @@ namespace Orbit::UI::OrbitMenu
 		std::vector<HintBar> bars;
 		for (std::size_t i = 0; i < a_actionWidths.size(); ++i)
 		{
-			if (bars.empty() || (bars.size() == 1 && actions[i].secondLine && oneLineWidth > menuWidth))
+			if (bars.empty() || (bars.size() == 1 && actions[i].secondLine && oneLineWidth > overflowWidth))
 			{
 				bars.push_back({i, i, {}, {a_padding * 2.0f - a_gap, a_height}});
 			}
@@ -48,7 +49,6 @@ namespace Orbit::UI::OrbitMenu
 			bars.back().size.x += a_gap + a_actionWidths[i];
 		}
 
-		const auto &settings = _scene.settings;
 		const float barDistance = a_height * (1.0f + kGapBetweenBars);
 		const float neededHeight = barDistance * static_cast<float>(bars.size() - 1) + a_height * (1.0f + kBarBottomGap);
 		ImVec2 at = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};

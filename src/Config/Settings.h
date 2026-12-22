@@ -171,6 +171,7 @@ namespace Orbit::Config
 		std::int32_t controlsHintTextSize{};
 		std::int32_t controlsHintX{};
 		std::int32_t controlsHintY{};
+		std::int32_t controlsHintOverflowWidth{};
 		std::string skinPath;
 		std::string fontPath;
 		std::string fontTranslationPriority;
@@ -226,6 +227,8 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxItemDescriptionPosition = 600;
 		static constexpr std::int32_t kMinItemDescriptionWidth = 100;
 		static constexpr std::int32_t kMaxItemDescriptionWidth = 1200;
+		static constexpr std::int32_t kMinControlsHintOverflowWidth = 100;
+		static constexpr std::int32_t kMaxControlsHintOverflowWidth = 3840;
 		static constexpr float kMinItemDescriptionLineSpacing = 0.8f;
 		static constexpr float kMaxItemDescriptionLineSpacing = 2.0f;
 		static constexpr std::int32_t kMinPointerSize = 8;
