@@ -32,7 +32,7 @@ namespace Orbit::UI::OrbitMenu
 	private:
 		struct Sizes
 		{
-			int slotCount = 0;
+			int slotCount = Core::kNoSlots;
 			int pageCount = 0;
 			int slotPixels = 0;
 			int itemDescriptionPixels = 0;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Slots.h"
 #include <cstdint>
 #include <optional>
 
@@ -22,7 +23,7 @@ namespace Orbit::Core
 		bool _open = false;
 		bool _chosen = false;
 		int _hovered = -1;
-		int _slotCount = 0;
+		int _slotCount = kNoSlots;
 		std::uint32_t _openCount = 0;
 	};
 }

@@ -21,7 +21,7 @@ namespace Orbit::UI::OrbitMenu
 		float ringRadius = kBaseRingRadius;
 		float slotRadius = 0.0f;
 		float itemDescriptionBackgroundRadius = 0.0f;
-		int slotCount = 0;
+		int slotCount = Core::kNoSlots;
 		int itemDescriptionSides = kItemDescriptionSides;
 
 		static float ScreenScale(ImVec2 a_display)

@@ -78,7 +78,7 @@ namespace Orbit::UI::OrbitMenu
 		bool _gamepad = false;
 		bool _assign = false;
 		int _page = 0;
-		int _slotCount = 0;
+		int _slotCount = Core::kNoSlots;
 		int _pageCount = 1;
 		int _lastEquippedSlot = -1;
 		std::uint32_t _seenPageChanges = 0;

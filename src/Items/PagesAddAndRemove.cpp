@@ -7,7 +7,7 @@ namespace Orbit::Items
 {
 	static int NewPageSlotCount(const Config::Settings &a_settings)
 	{
-		return a_settings.emptyPagesByDefault ? 0 : a_settings.numberOfSlots;
+		return a_settings.emptyPagesByDefault ? Core::kNoSlots : a_settings.numberOfSlots;
 	}
 
 	PagesAddAndRemove &PagesAddAndRemove::Get()
