@@ -3,12 +3,12 @@
 #include "Config/Settings.h"
 #include "Input/KeyBinds.h"
 
-namespace Orbit::Config::SettingsMenu
+namespace Orbit::Config::MenuFramework
 {
-	class MenuFrameworkBase
+	class MFBase
 	{
 	public:
-		explicit MenuFrameworkBase(Settings &a_settings);
+		explicit MFBase(Settings &a_settings);
 		static std::uint32_t *BoundKey(Settings &a_settings, Input::KeyBinding a_binding);
 		bool SaveRequested() const { return _save; }
 		void RequestSave() { _save = true; }

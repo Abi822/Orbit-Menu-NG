@@ -1,19 +1,19 @@
-#include "Config/SettingsMenu/MenuFrameworkBase.h"
+#include "Config/MenuFramework/MFBase.h"
 #include <SKSEMenuFramework.h>
 #include "Input/InputManager.h"
 #include "Translation/Translation.h"
 #include <map>
 
-namespace Orbit::Config::SettingsMenu
+namespace Orbit::Config::MenuFramework
 {
 	constexpr std::array kSlotTextPositions{"Top left", "Top middle", "Top right", "Bottom left", "Bottom middle", "Bottom right", "Next to name"};
 
-	MenuFrameworkBase::MenuFrameworkBase(Settings &a_settings) : _settings(a_settings), _capturing(Input::InputManager::Get().CapturingBinding())
+	MFBase::MFBase(Settings &a_settings) : _settings(a_settings), _capturing(Input::InputManager::Get().CapturingBinding())
 	{
 	}
 
 	// Returns where a binding key is stored in settings
-	std::uint32_t *MenuFrameworkBase::BoundKey(Settings &a_settings, Input::KeyBinding a_binding)
+	std::uint32_t *MFBase::BoundKey(Settings &a_settings, Input::KeyBinding a_binding)
 	{
 		const bool gamepad = a_binding.gamepad;
 		switch (a_binding.id)
@@ -47,7 +47,7 @@ namespace Orbit::Config::SettingsMenu
 		}
 	}
 
-	const char *MenuFrameworkBase::Label(const char *a_label)
+	const char *MFBase::Label(const char *a_label)
 	{
 		const std::string_view label{a_label};
 		const auto english = label.substr(0, label.find("##"));
@@ -65,7 +65,7 @@ namespace Orbit::Config::SettingsMenu
 		return found->second.c_str();
 	}
 
-	void MenuFrameworkBase::Tooltip(const char *a_text)
+	void MFBase::Tooltip(const char *a_text)
 	{
 		if (a_text && ImGuiMCP::IsItemHovered())
 		{
@@ -73,21 +73,21 @@ namespace Orbit::Config::SettingsMenu
 		}
 	}
 
-	void MenuFrameworkBase::Slider(const char *a_label, float &a_value, float a_min, float a_max, const char *a_format, const char *a_tooltip)
+	void MFBase::Slider(const char *a_label, float &a_value, float a_min, float a_max, const char *a_format, const char *a_tooltip)
 	{
 		ImGuiMCP::SliderFloat(Label(a_label), &a_value, a_min, a_max, a_format, ImGuiMCP::ImGuiSliderFlags_AlwaysClamp);
 		_save |= ImGuiMCP::IsItemDeactivatedAfterEdit();
 		Tooltip(a_tooltip);
 	}
 
-	void MenuFrameworkBase::Slider(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, const char *a_tooltip)
+	void MFBase::Slider(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, const char *a_tooltip)
 	{
 		ImGuiMCP::SliderInt(Label(a_label), &a_value, a_min, a_max, "%d", ImGuiMCP::ImGuiSliderFlags_AlwaysClamp);
 		_save |= ImGuiMCP::IsItemDeactivatedAfterEdit();
 		Tooltip(a_tooltip);
 	}
 
-	void MenuFrameworkBase::Number(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, std::int32_t a_step, const char *a_tooltip)
+	void MFBase::Number(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, std::int32_t a_step, const char *a_tooltip)
 	{
 		if (ImGuiMCP::InputInt(Label(a_label), &a_value, a_step, a_step * 4))
 		{
@@ -97,14 +97,14 @@ namespace Orbit::Config::SettingsMenu
 		Tooltip(a_tooltip);
 	}
 
-	void MenuFrameworkBase::Check(const char *a_label, bool &a_value, const char *a_tooltip)
+	void MFBase::Check(const char *a_label, bool &a_value, const char *a_tooltip)
 	{
 		_save |= ImGuiMCP::Checkbox(Label(a_label), &a_value);
 		Tooltip(a_tooltip);
 	}
 
 	// SKSE Menu Framework needs ImGui's ColorEdit4 for the alpha channel, so the ARGB color is converted for it.
-	void MenuFrameworkBase::Color(const char *a_label, std::uint32_t &a_argb)
+	void MFBase::Color(const char *a_label, std::uint32_t &a_argb)
 	{
 		constexpr std::array kShifts{16, 8, 0, 24};
 		float rgba[4]{};
@@ -123,7 +123,7 @@ namespace Orbit::Config::SettingsMenu
 		_save |= ImGuiMCP::IsItemDeactivatedAfterEdit();
 	}
 
-	void MenuFrameworkBase::Color(const char *a_label, bool &a_show, std::uint32_t &a_argb)
+	void MFBase::Color(const char *a_label, bool &a_show, std::uint32_t &a_argb)
 	{
 		ImGuiMCP::PushID(a_label);
 		Check("##show", a_show, "Turn off to disable");
@@ -132,7 +132,7 @@ namespace Orbit::Config::SettingsMenu
 		Color(a_label, a_argb);
 	}
 
-	void MenuFrameworkBase::Choice(const char *a_label, std::int32_t &a_value, std::int32_t a_last)
+	void MFBase::Choice(const char *a_label, std::int32_t &a_value, std::int32_t a_last)
 	{
 		std::array<const char *, kSlotTextPositions.size()> items{};
 		std::ranges::transform(kSlotTextPositions, items.begin(), [](const char *a_item)
@@ -140,14 +140,14 @@ namespace Orbit::Config::SettingsMenu
 		_save |= ImGuiMCP::Combo(Label(a_label), &a_value, items.data(), a_last + 1);
 	}
 
-	void MenuFrameworkBase::KeyRow(const char *a_label, int a_binding)
+	void MFBase::KeyRow(const char *a_label, int a_binding)
 	{
 		ImGuiMCP::Text("%s", Translation::Translate(a_label));
 		ImGuiMCP::SameLine();
 		KeyButtons(a_binding);
 	}
 
-	void MenuFrameworkBase::KeyButtons(int a_binding)
+	void MFBase::KeyButtons(int a_binding)
 	{
 		bool first = true;
 		for (const bool gamepad : {false, true})
@@ -164,7 +164,7 @@ namespace Orbit::Config::SettingsMenu
 		}
 	}
 
-	void MenuFrameworkBase::KeyButton(Input::KeyBinding a_binding, std::uint32_t &a_key)
+	void MFBase::KeyButton(Input::KeyBinding a_binding, std::uint32_t &a_key)
 	{
 		using namespace ImGuiMCP;
 		if (_capturing == a_binding)

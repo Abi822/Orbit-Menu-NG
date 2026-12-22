@@ -4,7 +4,7 @@
 #include "Input/InputManager.h"
 #include "Input/KeyBinds.h"
 #include "Integration/I4/Icons.h"
-#include "Integration/MenuFramework/MenuFrameworkBridge.h"
+#include "Integration/MenuFramework/Bridge.h"
 #include "Items/EquipController.h"
 #include "Items/Serialization.h"
 #include "Translation/Translation.h"

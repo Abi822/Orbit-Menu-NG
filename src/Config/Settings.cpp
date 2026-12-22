@@ -12,14 +12,6 @@ namespace Orbit::Config
 		}
 	}
 
-	static void CheckNumberOfSlots(Settings &a_settings, const Settings &a_defaults)
-	{
-		if (!a_settings.enableMoreSlots)
-		{
-			a_settings.numberOfSlots = a_defaults.numberOfSlots;
-		}
-	}
-
 	void Settings::Clamp(const Settings &a_valueDefaults)
 	{
 		CheckKey(activationKey, a_valueDefaults.activationKey, false);
@@ -132,6 +124,29 @@ namespace Orbit::Config
 		itemDescriptionBorderColor = a_from.itemDescriptionBorderColor;
 		showItemDescriptionInnerBorder = a_from.showItemDescriptionInnerBorder;
 		itemDescriptionInnerBorderColor = a_from.itemDescriptionInnerBorderColor;
+		skinPath = a_from.skinPath;
+	}
+
+	void Settings::CopySlot(const Settings &a_from)
+	{
+		leftHandKey = a_from.leftHandKey;
+		rightHandKey = a_from.rightHandKey;
+		swapHandsKey = a_from.swapHandsKey;
+		gamepadLeftHandKey = a_from.gamepadLeftHandKey;
+		gamepadRightHandKey = a_from.gamepadRightHandKey;
+		gamepadSwapHandsKey = a_from.gamepadSwapHandsKey;
+		releaseToEquip = a_from.releaseToEquip;
+		numberOfSlots = a_from.numberOfSlots;
+		enableSlotAndPageRemoval = a_from.enableSlotAndPageRemoval;
+		showSlotAndPageRemovalInControlsHint = a_from.showSlotAndPageRemovalInControlsHint;
+		addKey = a_from.addKey;
+		removeKey = a_from.removeKey;
+		addPageKey = a_from.addPageKey;
+		gamepadAddKey = a_from.gamepadAddKey;
+		gamepadRemoveKey = a_from.gamepadRemoveKey;
+		gamepadAddPageKey = a_from.gamepadAddPageKey;
+		showEmptyPagesByDefault = a_from.showEmptyPagesByDefault;
+		slotKeys = a_from.slotKeys;
 		showSlotBackground = a_from.showSlotBackground;
 		slotColor = a_from.slotColor;
 		slotSize = a_from.slotSize;
@@ -165,6 +180,10 @@ namespace Orbit::Config
 		equippedColor = a_from.equippedColor;
 		equippedTextSize = a_from.equippedTextSize;
 		equippedPosition = a_from.equippedPosition;
+	}
+
+	void Settings::CopyItemDescription(const Settings &a_from)
+	{
 		showItemDescription = a_from.showItemDescription;
 		itemDescriptionColor = a_from.itemDescriptionColor;
 		itemDescriptionTitleTextSize = a_from.itemDescriptionTitleTextSize;
@@ -188,11 +207,19 @@ namespace Orbit::Config
 		itemDescriptionTextFollowsTitle = a_from.itemDescriptionTextFollowsTitle;
 		itemDescriptionWidth = a_from.itemDescriptionWidth;
 		itemDescriptionLineSpacing = a_from.itemDescriptionLineSpacing;
+	}
+
+	void Settings::CopyPointer(const Settings &a_from)
+	{
 		showPointer = a_from.showPointer;
 		pointerColor = a_from.pointerColor;
 		pointerSize = a_from.pointerSize;
 		pointerDistance = a_from.pointerDistance;
 		pointerRotation = a_from.pointerRotation;
+	}
+
+	void Settings::CopyControlsHint(const Settings &a_from)
+	{
 		showControlsHint = a_from.showControlsHint;
 		controlsHintColor = a_from.controlsHintColor;
 		showControlsHintBackgroundColor = a_from.showControlsHintBackgroundColor;
@@ -210,7 +237,6 @@ namespace Orbit::Config
 		controlsHintX = a_from.controlsHintX;
 		controlsHintY = a_from.controlsHintY;
 		controlsHintOverflowWidth = a_from.controlsHintOverflowWidth;
-		skinPath = a_from.skinPath;
 	}
 
 	void Settings::CopyPages(const Settings &a_from)
@@ -273,7 +299,6 @@ namespace Orbit::Config
 	{
 		std::scoped_lock lock{_lock};
 		a_settings.Clamp(_defaults);
-		CheckNumberOfSlots(a_settings, _defaults);
 		_settings = a_settings;
 		++_changes;
 	}
@@ -328,7 +353,6 @@ namespace Orbit::Config
 			CreateUserFile(defaults);
 		}
 		loaded.Clamp(defaults);
-		CheckNumberOfSlots(loaded, defaults);
 
 		std::scoped_lock lock{_lock};
 		_defaults = defaults;

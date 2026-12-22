@@ -20,8 +20,10 @@ namespace Orbit::Items
 		std::uint32_t ChangeCount() const { return _changes; }
 		void AddSlot(const Config::Settings &a_settings);
 		void Remove(int a_slot, const Config::Settings &a_settings);
+		void RemoveAllSlots();
 		void AddPage(const Config::Settings &a_settings);
 		void SetPageCount(int a_pageCount, const Config::Settings &a_settings);
+		void LimitSlots(const Config::Settings &a_settings);
 		void Reset(const Config::Settings &a_settings);
 		Counts Snapshot() const;
 		void Restore(Counts a_counts);

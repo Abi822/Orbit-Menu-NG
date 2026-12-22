@@ -1,4 +1,4 @@
-#include "Config/SettingsMenu/MenuFrameworkPagePages.h"
+#include "Config/MenuFramework/PagePages.h"
 #include <SKSEMenuFramework.h>
 #include "Input/InputManager.h"
 #include "Items/Pages.h"
@@ -6,16 +6,16 @@
 #include "Items/ItemSlotStacking.h"
 #include "Translation/Translation.h"
 
-namespace Orbit::Config::SettingsMenu
+namespace Orbit::Config::MenuFramework
 {
-	void MenuFrameworkPagePages::Draw()
+	void PagePages::Draw()
 	{
 		using namespace ImGuiMCP;
 		const bool enabled = _settings.enablePages;
 		const auto numberOfPages = _settings.numberOfPages;
 
 		SeparatorText(Translation::Translate("Pages"));
-		Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond are not saved while Pages is off or decreased.");
+		Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond items are not saved when Pages is off.");
 		Check("Show Pages in Controls Hint##orbit", _settings.showPagesInControlsHint);
 		if (_settings.enableSlotAndPageRemoval)
 		{
@@ -50,7 +50,7 @@ namespace Orbit::Config::SettingsMenu
 			Items::Pages::Get().ClearExtraPages();
 			Items::ItemSlotStacking::Get().ClearExtraPages();
 		}
-		Tooltip("Only clears from page 2 and beyond. Page 1 is kept.");
+		Tooltip("Only clears from page 2 and beyond.");
 		Spacing();
 		if (Button(Label("Reset Pages To Defaults##orbit")))
 		{
@@ -58,7 +58,7 @@ namespace Orbit::Config::SettingsMenu
 			_settings.CopyPages(SettingsStore::Get().Defaults());
 			RequestSave();
 		}
-		Tooltip("Page 2 and beyond are not saved while Pages is off or decreased.");
+		Tooltip("Page 2 and beyond items are not saved when Pages is off.");
 
 		if (_settings.enablePages != enabled || _settings.numberOfPages != numberOfPages)
 		{

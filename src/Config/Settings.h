@@ -33,7 +33,6 @@ namespace Orbit::Config
 		std::uint32_t gamepadLeftHandKey{};
 		std::uint32_t gamepadRightHandKey{};
 		std::uint32_t gamepadSwapHandsKey{};
-		bool enableMoreSlots{};
 		std::int32_t numberOfSlots{};
 		bool enableSlotAndPageRemoval{};
 		bool showSlotAndPageRemovalInControlsHint{};
@@ -43,7 +42,7 @@ namespace Orbit::Config
 		std::uint32_t gamepadAddKey{};
 		std::uint32_t gamepadRemoveKey{};
 		std::uint32_t gamepadAddPageKey{};
-		bool emptyPagesByDefault{};
+		bool showEmptyPagesByDefault{};
 		Core::PerSlot<std::uint32_t> slotKeys{};
 		bool enablePages{};
 		bool showPagesInControlsHint{};
@@ -246,6 +245,10 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxPointerRotation = 360;
 		void Clamp(const Settings &a_valueDefaults);
 		void CopyDisplay(const Settings &a_from);
+		void CopySlot(const Settings &a_from);
+		void CopyItemDescription(const Settings &a_from);
+		void CopyPointer(const Settings &a_from);
+		void CopyControlsHint(const Settings &a_from);
 		void CopyPages(const Settings &a_from);
 		void CopyItemSlotStacking(const Settings &a_from);
 		void CopySlowMotion(const Settings &a_from);

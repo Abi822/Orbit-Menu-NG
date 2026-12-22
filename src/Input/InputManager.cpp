@@ -1,6 +1,6 @@
 #include "Input/InputManager.h"
 #include "Game/GameState.h"
-#include "Integration/MenuFramework/MenuFrameworkBridge.h"
+#include "Integration/MenuFramework/Bridge.h"
 #include "Items/Assignment.h"
 #include "Items/EquipController.h"
 #include "Items/Pages.h"
