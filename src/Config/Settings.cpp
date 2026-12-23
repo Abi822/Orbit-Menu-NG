@@ -109,6 +109,26 @@ namespace Orbit::Config
 		highlightedSlotOffsetY = std::clamp(highlightedSlotOffsetY, kMinSlotPosition, kMaxSlotPosition);
 	}
 
+	void Settings::CopySettings(const Settings &a_from)
+	{
+		activationKey = a_from.activationKey;
+		gamepadActivationKey = a_from.gamepadActivationKey;
+		gamepadActivationModifierKey = a_from.gamepadActivationModifierKey;
+		toggleOrbitMenu = a_from.toggleOrbitMenu;
+		useRightThumbStick = a_from.useRightThumbStick;
+		mouseSensitivity = a_from.mouseSensitivity;
+		itemDescriptionToSlotDistance = a_from.itemDescriptionToSlotDistance;
+		slotToSlotDistance = a_from.slotToSlotDistance;
+		fontPath = a_from.fontPath;
+		fontTranslationPriority = a_from.fontTranslationPriority;
+		languagePath = a_from.languagePath;
+		useI4 = a_from.useI4;
+		i4Path = a_from.i4Path;
+		useImGuiIcons = a_from.useImGuiIcons;
+		imGuiIconsPath = a_from.imGuiIconsPath;
+		showHudMessages = a_from.showHudMessages;
+	}
+
 	void Settings::CopyDisplay(const Settings &a_from)
 	{
 		orbitMenuScale = a_from.orbitMenuScale;

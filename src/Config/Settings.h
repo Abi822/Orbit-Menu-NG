@@ -274,6 +274,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinPointerRotation = 0;
 		static constexpr std::int32_t kMaxPointerRotation = 360;
 		void Clamp(const Settings &a_valueDefaults);
+		void CopySettings(const Settings &a_from);
 		void CopyDisplay(const Settings &a_from);
 		void CopySlot(const Settings &a_from);
 		void CopyItemDescription(const Settings &a_from);

@@ -69,17 +69,7 @@ namespace Orbit::Config::MenuFramework
 		if (Button(Label("Reset Settings To Defaults##orbit")))
 		{
 			Input::InputManager::Get().CancelKeyCapture();
-			Settings defaults = SettingsStore::Get().Defaults();
-			defaults.CopyDisplay(_settings);
-			defaults.CopySlot(_settings);
-			defaults.CopyItemDescription(_settings);
-			defaults.CopyPointer(_settings);
-			defaults.CopyControlsHint(_settings);
-			defaults.CopyPages(_settings);
-			defaults.CopyItemSlotStacking(_settings);
-			defaults.CopySlowMotion(_settings);
-			defaults.CopyAnimation(_settings);
-			_settings = defaults;
+			_settings.CopySettings(SettingsStore::Get().Defaults());
 			RequestSave();
 		}
 	}
