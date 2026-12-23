@@ -58,13 +58,13 @@ namespace Orbit::UI::Skins
 									  TypeName{"Food", "food"},
 									  TypeName{"Poison", "poison_default"}};
 
-	static std::string_view NameOf(std::span<const TypeName> a_names, std::string_view a_subType)
+	static std::string_view FindName(std::span<const TypeName> a_names, std::string_view a_subType)
 	{
 		const auto row = std::ranges::find(a_names, a_subType, &TypeName::subType);
 		return row != a_names.end() ? row->name : std::string_view{};
 	}
 
-	static std::string_view ArmorNameOf(const Core::ItemType &a_type)
+	static std::string_view FindArmorName(const Core::ItemType &a_type)
 	{
 		const auto row = std::ranges::find(kArmorNames, a_type.subType, &ArmorName::subType);
 		if (row == kArmorNames.end())
@@ -121,7 +121,7 @@ namespace Orbit::UI::Skins
 		{
 			return "potion_magic_resist";
 		}
-		return NameOf(kPotionNames, a_type.subType);
+		return FindName(kPotionNames, a_type.subType);
 	}
 
 	std::string_view TypeIconName(const Core::ItemType &a_type)
@@ -133,9 +133,9 @@ namespace Orbit::UI::Skins
 		switch (a_type.formType)
 		{
 		case RE::FormType::Weapon:
-			return NameOf(kWeaponNames, a_type.subType);
+			return FindName(kWeaponNames, a_type.subType);
 		case RE::FormType::Armor:
-			return ArmorNameOf(a_type);
+			return FindArmorName(a_type);
 		case RE::FormType::Light:
 			return "torch";
 		case RE::FormType::Ammo:

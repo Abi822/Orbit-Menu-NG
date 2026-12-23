@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Core/SlotView.h"
 #include "Core/Slots.h"
 #include "UI/Graphics/GpuTexture.h"
 
@@ -9,10 +10,8 @@ namespace Orbit::UI::OrbitMenu
 	struct IconRequest
 	{
 		std::filesystem::path skinFile;
-		std::string source;
-		std::string label;
-		std::optional<std::uint32_t> tint;
-		bool Empty() const { return skinFile.empty() && label.empty(); }
+		Core::ItemIcon icon;
+		bool Empty() const { return skinFile.empty() && icon.label.empty(); }
 		bool operator==(const IconRequest &) const = default;
 	};
 

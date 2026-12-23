@@ -25,13 +25,13 @@ namespace Orbit::Integration::I4
 		return value;
 	}
 
-	static Value ColorOf(std::string_view a_text)
+	static Value ParseColor(std::string_view a_text)
 	{
 		const auto color = ParseHex(a_text);
 		return color ? Value{static_cast<double>(*color)} : Value{};
 	}
 
-	static double FormIDOf(const std::string &a_text)
+	static double ParseFormID(const std::string &a_text)
 	{
 		const auto separator = a_text.find('|');
 		const auto localID = separator == std::string::npos ? std::nullopt : ParseHex(std::string_view{a_text}.substr(separator + 1));
@@ -39,7 +39,7 @@ namespace Orbit::Integration::I4
 		return localID && data ? static_cast<double>(data->LookupFormID(*localID, a_text.substr(0, separator))) : static_cast<double>(Core::kFormIDNone);
 	}
 
-	static std::optional<double> ActorValueOf(const std::string &a_name)
+	static std::optional<double> FindActorValue(const std::string &a_name)
 	{
 		const auto value = RE::ActorValueList::LookupActorValueByName(a_name.c_str());
 		return value == RE::ActorValue::kNone ? std::nullopt : std::optional{static_cast<double>(std::to_underlying(value))};
@@ -80,7 +80,7 @@ namespace Orbit::Integration::I4
 		}
 		else if (a_key == "actorValue" || a_key == "resistance" || a_key == "school")
 		{
-			number = ActorValueOf(a_name);
+			number = FindActorValue(a_name);
 		}
 		else if (a_key == "subType" && !SubTypeNames(a_formType).empty())
 		{
@@ -114,11 +114,11 @@ namespace Orbit::Integration::I4
 		}
 		if (a_key == "formId" || a_key == "equipSlot")
 		{
-			return {Condition::Type::kEquals, FormIDOf(a_text)};
+			return {Condition::Type::kEquals, ParseFormID(a_text)};
 		}
 		if (a_key == "iconColor")
 		{
-			return {Condition::Type::kEquals, ColorOf(a_text)};
+			return {Condition::Type::kEquals, ParseColor(a_text)};
 		}
 		if (const auto flag = ValueOf(FlagNames(a_key, a_formType), a_text))
 		{
@@ -151,39 +151,39 @@ namespace Orbit::Integration::I4
 		return entry != a_object.end() ? entry->second.get_if<T>() : nullptr;
 	}
 
-	static void ParseSpec(const glz::generic_sorted &a_spec, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_conditions)
+	static void AddConditions(const glz::generic_sorted &a_value, std::string_view a_key, RE::FormType a_formType, std::vector<Condition> &a_conditions)
 	{
-		if (const auto *text = a_spec.get_if<std::string>())
+		if (const auto *text = a_value.get_if<std::string>())
 		{
 			a_conditions.push_back(TextCondition(a_key, a_formType, *text));
 		}
-		else if (const auto *number = a_spec.get_if<double>())
+		else if (const auto *number = a_value.get_if<double>())
 		{
 			a_conditions.push_back(NumberCondition(a_key, *number));
 		}
-		else if (const auto *boolean = a_spec.get_if<bool>())
+		else if (const auto *boolean = a_value.get_if<bool>())
 		{
 			a_conditions.push_back({Condition::Type::kEquals, *boolean});
 		}
-		else if (a_spec.is_null())
+		else if (a_value.is_null())
 		{
 			a_conditions.push_back({});
 		}
-		else if (const auto *list = a_spec.get_if<glz::generic_sorted::array_t>())
+		else if (const auto *list = a_value.get_if<glz::generic_sorted::array_t>())
 		{
 			for (const auto &item : *list)
 			{
-				ParseSpec(item, a_key, a_formType, a_conditions);
+				AddConditions(item, a_key, a_formType, a_conditions);
 			}
 		}
-		else if (const auto *object = a_spec.get_if<glz::generic_sorted::object_t>())
+		else if (const auto *object = a_value.get_if<glz::generic_sorted::object_t>())
 		{
 			if (const auto *anyOf = Find<glz::generic_sorted::array_t>(*object, "anyOf"))
 			{
 				Condition any{Condition::Type::kAnyOf};
 				for (const auto &item : *anyOf)
 				{
-					ParseSpec(item, a_key, a_formType, any.parts);
+					AddConditions(item, a_key, a_formType, any.parts);
 				}
 				a_conditions.push_back(std::move(any));
 			}
@@ -222,7 +222,7 @@ namespace Orbit::Integration::I4
 		}
 		if (a_key == "iconColor")
 		{
-			return ColorOf(*text);
+			return ParseColor(*text);
 		}
 		if (a_key == "subType" || a_key == "weightClass")
 		{
@@ -264,14 +264,14 @@ namespace Orbit::Integration::I4
 		}
 
 		Rule rule;
-		for (const auto &[key, spec] : *match)
+		for (const auto &[key, value] : *match)
 		{
 			if (key.empty() || key.starts_with('$'))
 			{
 				continue;
 			}
 			std::vector<Condition> conditions;
-			ParseSpec(spec, key, formType, conditions);
+			AddConditions(value, key, formType, conditions);
 			if (!conditions.empty())
 			{
 				const bool bodyPart = key == "parts" || key == "mainPart";

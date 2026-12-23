@@ -1,7 +1,8 @@
 #include "Items/SlotViewBuilder.h"
 #include "Integration/I4/Icons.h"
 #include "Items/ItemDescription.h"
-#include "Items/ItemTypeIcons.h"
+#include "Items/ItemType.h"
+#include "Items/SkyUIIcons.h"
 #include "Translation/Translation.h"
 
 namespace Orbit::Items
@@ -38,23 +39,22 @@ namespace Orbit::Items
 		Core::SlotView view{a_assigned.name, Translation::Translate("Missing"), Core::SlotState::kMissing};
 		if (kind != ItemKind::kNone)
 		{
-			RE::ExtraDataList *extraList = nullptr;
-			view = DescribeForm(*form, a_assigned.name, kind, extraList);
-			AddIcon(view, *form, extraList);
+			view = DescribeForm(*form, a_assigned.name, kind);
 		}
 		view.formID = a_assigned.formID;
 		return view;
 	}
 
-	Core::SlotView SlotViewBuilder::DescribeForm(RE::TESForm &a_form, const std::string &a_name, ItemKind a_kind, RE::ExtraDataList *&a_extraList) const
+	Core::SlotView SlotViewBuilder::DescribeForm(RE::TESForm &a_form, const std::string &a_name, ItemKind a_kind) const
 	{
 		std::int32_t itemCount = 0;
 		RE::TESBoundObject *object = nullptr;
+		RE::ExtraDataList *extraList = nullptr;
 		if (a_kind == ItemKind::kSpell || a_kind == ItemKind::kPower || a_kind == ItemKind::kShout)
 		{
 			if (!_inventory.Knows(a_form))
 			{
-				return MissingView(a_name, Translation::Translate("Not known"));
+				return MissingView(a_form, a_name, Translation::Translate("Not known"));
 			}
 		}
 		else
@@ -64,9 +64,9 @@ namespace Orbit::Items
 			const auto copy = _inventory.FindCarriedCopy(*object, a_name);
 			if (!copy)
 			{
-				return MissingView(a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
+				return MissingView(a_form, a_name, Translation::Translate(counted ? "None left" : "Not in inventory"));
 			}
-			a_extraList = copy->extraList;
+			extraList = copy->extraList;
 			if (counted)
 			{
 				itemCount = copy->usableCount;
@@ -79,46 +79,38 @@ namespace Orbit::Items
 			view.heldIn = _inventory.HandsHolding(a_form, a_name);
 			if (auto *worn = object ? _inventory.WornExtraList(*object, view.heldIn == Core::HeldIn::kLeft) : nullptr)
 			{
-				a_extraList = worn;
+				extraList = worn;
 			}
 		}
 		if (_settings.showItemDescription)
 		{
-			view.description = DescribeItem(_player, a_form, view.title, a_kind, a_extraList);
+			view.description = DescribeItem(_player, a_form, view.title, a_kind, extraList);
 		}
+		AddIcon(view, a_form, extraList);
 		return view;
 	}
 
-	Core::SlotView SlotViewBuilder::MissingView(const std::string &a_name, std::string a_status) const
+	Core::SlotView SlotViewBuilder::MissingView(const RE::TESForm &a_form, const std::string &a_name, std::string a_status) const
 	{
 		Core::SlotView view{a_name, std::move(a_status), Core::SlotState::kMissing};
 		if (_settings.showItemDescription)
 		{
 			view.description = DescribeMissingItem(view.title, view.status);
 		}
+		AddIcon(view, a_form, nullptr);
 		return view;
 	}
 
 	void SlotViewBuilder::AddIcon(Core::SlotView &a_view, const RE::TESForm &a_form, const RE::ExtraDataList *a_extraList) const
 	{
-		const auto &i4 = Integration::I4::Icons::Get();
-		a_view.type = Icons::ItemTypeOf(a_form);
-		Integration::I4::Values itemData;
-		if (_settings.useI4)
-		{
-			itemData = Integration::I4::ItemDataFor(a_form, a_extraList, a_view.type, a_view.state == Core::SlotState::kEquipped);
-			a_view.type = i4.ChangeType(itemData, a_view.type);
-		}
-		const auto icon = Icons::SkyUIIconFor(a_view.type);
-		a_view.iconLabel = icon.label;
-		a_view.iconColor = icon.color;
+		a_view.type = GetItemType(a_form);
 		if (!_settings.useI4)
 		{
+			a_view.icon = GetSkyUIIcon(a_view.type);
 			return;
 		}
-		auto look = i4.ChangeIcon(std::move(itemData), icon);
-		a_view.iconSource = std::move(look.iconSource);
-		a_view.iconLabel = std::move(look.iconLabel);
-		a_view.iconColor = look.iconColor;
+		auto itemData = Integration::I4::GetItemData(a_form, a_extraList, a_view.type, a_view.state == Core::SlotState::kEquipped);
+		a_view.type = Integration::I4::Icons::Get().ChangeType(itemData, a_view.type);
+		a_view.icon = Integration::I4::Icons::Get().ChangeIcon(std::move(itemData), GetSkyUIIcon(a_view.type));
 	}
 }

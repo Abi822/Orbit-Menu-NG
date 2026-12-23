@@ -31,7 +31,7 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::DrawControlsHintIcon() const
 	{
 		const auto &actions = _scene.content.ControlsHint();
-		const float textSize = TextPx(_scene.settings.controlsHintTextSize);
+		const float textSize = TextSize(_scene.settings.controlsHintTextSize);
 		const float height = textSize * Layout::kControlsHintHeight;
 		const float padding = HintBarPadding(textSize * kBarPadding, height);
 		std::vector<float> actionWidths;

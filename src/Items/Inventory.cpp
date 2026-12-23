@@ -123,10 +123,10 @@ namespace Orbit::Items
 		const bool inLeft = HeldItem(kLeftHand) == &a_object;
 		std::int32_t countInLists = 0;
 		std::int32_t usableCount = 0;
-		RE::ExtraDataList *anyFree = nullptr;
-		RE::ExtraDataList *namedFree = nullptr;
-		RE::ExtraDataList *anyHeld = nullptr;
-		RE::ExtraDataList *namedHeld = nullptr;
+		RE::ExtraDataList *freeCopy = nullptr;
+		RE::ExtraDataList *freeCopyWithName = nullptr;
+		RE::ExtraDataList *heldCopy = nullptr;
+		RE::ExtraDataList *heldCopyWithName = nullptr;
 		if (entry && entry->extraLists)
 		{
 			for (auto *list : *entry->extraLists)
@@ -147,15 +147,15 @@ namespace Orbit::Items
 					continue;
 				}
 				const bool held = (inRight && list->HasType(RE::ExtraDataType::kWorn)) || (inLeft && list->HasType(RE::ExtraDataType::kWornLeft));
-				auto &any = held ? anyHeld : anyFree;
-				auto &named = held ? namedHeld : namedFree;
-				if (!any)
+				auto &copy = held ? heldCopy : freeCopy;
+				auto &copyWithName = held ? heldCopyWithName : freeCopyWithName;
+				if (!copy)
 				{
-					any = list;
+					copy = list;
 				}
-				if (!named && listName && a_name == listName)
+				if (!copyWithName && listName && a_name == listName)
 				{
-					named = list;
+					copyWithName = list;
 				}
 			}
 		}
@@ -163,15 +163,15 @@ namespace Orbit::Items
 		std::int32_t plainCopyCount = IsOnOtherSlot(a_object, a_object.GetName(), a_name) ? 0 : total - countInLists;
 		usableCount += plainCopyCount;
 		plainCopyCount -= a_otherCopy && !a_otherCopy->extraList ? 1 : 0;
-		if (namedFree)
+		if (freeCopyWithName)
 		{
-			return CarriedCopy{namedFree, usableCount};
+			return CarriedCopy{freeCopyWithName, usableCount};
 		}
 		if (plainCopyCount > 0)
 		{
 			return CarriedCopy{nullptr, usableCount};
 		}
-		for (auto *list : {anyFree, namedHeld, anyHeld})
+		for (auto *list : {freeCopy, heldCopyWithName, heldCopy})
 		{
 			if (list)
 			{

@@ -18,20 +18,12 @@ namespace Orbit::Items
 
 	int PagesAddAndRemove::SlotCount(const Config::Settings &a_settings) const
 	{
-		if (!a_settings.enableSlotAndPageRemoval)
-		{
-			return a_settings.numberOfSlots;
-		}
 		std::scoped_lock lock{_lock};
 		return SlotCountLocked(a_settings, Pages::Get().Current());
 	}
 
-	int PagesAddAndRemove::PageCount(const Config::Settings &a_settings) const
+	int PagesAddAndRemove::PageCount() const
 	{
-		if (!a_settings.enableSlotAndPageRemoval)
-		{
-			return a_settings.numberOfPages;
-		}
 		std::scoped_lock lock{_lock};
 		return _counts.pageCount;
 	}

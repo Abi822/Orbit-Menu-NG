@@ -1,6 +1,7 @@
 #include "Config/MenuFramework/PageSlot.h"
 #include <SKSEMenuFramework.h>
 #include "Input/InputManager.h"
+#include "Items/Pages.h"
 #include "Items/PagesAddAndRemove.h"
 #include "Items/SlotStore.h"
 #include "Translation/Translation.h"
@@ -18,7 +19,7 @@ namespace Orbit::Config::MenuFramework
 		TextDisabled("%s", Translation::Translate("Hover over an item in Inventory menu or in Magic menu, then press on a Slot to assign it."));
 		const float fontSize = GetFontSize();
 		const auto slots = Items::SlotStore::Get().Snapshot();
-		const int slotCount = Items::PagesAddAndRemove::Get().SlotCount(_settings);
+		const int slotCount = Items::Pages::Get().SlotCount(_settings);
 		for (int i = 0; i < slotCount; ++i)
 		{
 			const auto &slot = slots[static_cast<std::size_t>(i)];

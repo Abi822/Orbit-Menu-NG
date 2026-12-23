@@ -26,7 +26,7 @@ namespace Orbit::UI::Skins
 			bool operator==(const Sizes &) const = default;
 		};
 
-		static float PartSize(Part a_part, const Sizes &a_sizes);
+		float PartSize(Part a_part) const;
 		Graphics::GpuTexture _texture;
 		std::array<std::optional<Graphics::CachedImage>, kPartCount> _images{};
 		std::uint32_t _seenSkinChanges = 0;

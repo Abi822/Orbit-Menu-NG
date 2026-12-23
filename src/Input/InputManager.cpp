@@ -23,7 +23,7 @@ namespace Orbit::Input
 		return a_settings.gamepadActivationKey != kKeyBindNone && a_settings.gamepadActivationModifierKey != kKeyBindNone;
 	}
 
-	static std::optional<int> SlotOfKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
+	static std::optional<int> FindSlotWithKey(const Config::Settings &a_settings, std::uint32_t a_keybind)
 	{
 		const auto key = std::ranges::find(a_settings.slotKeys, a_keybind);
 		if (key == a_settings.slotKeys.end())
@@ -277,7 +277,7 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		if (_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings)))
+		if (_state.ChangeSlotCount(Items::Pages::Get().SlotCount(a_settings)))
 		{
 			_pointerController.Center();
 		}
@@ -371,7 +371,7 @@ namespace Orbit::Input
 		{
 			return;
 		}
-		if (const auto slot = SlotOfKey(a_settings, a_press.code))
+		if (const auto slot = FindSlotWithKey(a_settings, a_press.code))
 		{
 			if (_state.Select(*slot))
 			{
@@ -383,7 +383,7 @@ namespace Orbit::Input
 		if (const int step = PageStep(a_settings, a_press.code); step != 0)
 		{
 			Items::Pages::Get().Turn(step, a_settings);
-			if (_state.ChangeSlotCount(Items::PagesAddAndRemove::Get().SlotCount(a_settings)))
+			if (_state.ChangeSlotCount(Items::Pages::Get().SlotCount(a_settings)))
 			{
 				_pointerController.Center();
 			}
@@ -408,7 +408,7 @@ namespace Orbit::Input
 		{
 			return;
 		}
-		if (const auto slot = SlotOfKey(a_settings, a_press.code); slot && *slot < Items::PagesAddAndRemove::Get().SlotCount(a_settings))
+		if (const auto slot = FindSlotWithKey(a_settings, a_press.code); slot && *slot < Items::Pages::Get().SlotCount(a_settings))
 		{
 			a_result.slotAction = SlotAction{*slot, Hand::kDefault, true};
 		}
@@ -453,7 +453,7 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		_state.Open(Items::PagesAddAndRemove::Get().SlotCount(a_settings));
+		_state.Open(Items::Pages::Get().SlotCount(a_settings));
 		_pointerController.Open();
 		_clicks = 0;
 		_openedWithGamepad = a_gamepad;

@@ -4,10 +4,11 @@
 #include "Integration/ImGuiIcons/KeyIcons.h"
 #include "UI/Graphics/GpuTexture.h"
 #include "UI/OrbitMenu/Animation.h"
-#include "UI/OrbitMenu/Content.h"
+#include "UI/OrbitMenu/Content/Content.h"
 #include "UI/OrbitMenu/Curve.h"
 #include "UI/OrbitMenu/IconCache.h"
 #include "UI/OrbitMenu/Layout.h"
+#include "UI/OrbitMenu/MenuInput.h"
 #include "UI/Skins/SkinImages.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -51,9 +52,9 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr float kSlotInnerRingInset = 6.0f;
 		static constexpr float kHidden = 0.01f;
 		static constexpr float kMissingAlpha = 0.45f;
-		float Px(float a_base) const;
-		float TextPx(std::int32_t a_size) const;
-		float LinePx(float a_base) const;
+		float Scaled(float a_size) const;
+		float TextSize(std::int32_t a_size) const;
+		float LineThickness(float a_thickness) const;
 		float SlotGrowth(int a_slot) const;
 		float SlotRadius(int a_slot) const;
 		float SlotAlpha(int a_slot) const;

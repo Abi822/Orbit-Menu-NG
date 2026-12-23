@@ -19,14 +19,14 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const ImVec2 size{ControlsHintTextKeyWidth(a_key, a_textSize), a_textSize * kKeyHeight};
 		const ImVec2 topLeft{std::floor(a_leftCenter.x + 0.5f), std::floor(a_leftCenter.y - size.y * 0.5f + 0.5f)};
-		_drawList.AddRect(topLeft, topLeft + size, Color(_colors.controlsHintButton, _alpha), a_textSize * kKeyRounding, LinePx(1.5f));
+		_drawList.AddRect(topLeft, topLeft + size, Color(_colors.controlsHintButton, _alpha), a_textSize * kKeyRounding, LineThickness(1.5f));
 		TextCentered(a_textSize, topLeft + size * 0.5f, _colors.controlsHint, a_key.name);
 	}
 
 	void Painter::DrawControlsHintText() const
 	{
 		const auto &actions = _scene.content.ControlsHint();
-		const float textSize = TextPx(_scene.settings.controlsHintTextSize);
+		const float textSize = TextSize(_scene.settings.controlsHintTextSize);
 		const float height = textSize * Layout::kControlsHintHeight;
 		const float padding = HintBarPadding(textSize * kBarPadding, height);
 		std::vector<float> actionWidths;

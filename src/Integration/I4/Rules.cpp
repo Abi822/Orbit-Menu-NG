@@ -1,5 +1,5 @@
 #include "Integration/I4/Rules.h"
-#include "Items/ItemTypeIcons.h"
+#include "Items/ItemType.h"
 
 namespace Orbit::Integration::I4
 {
@@ -21,7 +21,7 @@ namespace Orbit::Integration::I4
 		case Type::kMainPart:
 		{
 			const auto part = static_cast<std::uint32_t>(std::get<double>(value));
-			return number && part != 0 && Items::Icons::BodyPartFromMask(static_cast<std::uint32_t>(*number)) == part;
+			return number && part != 0 && Items::BodyPartFromMask(static_cast<std::uint32_t>(*number)) == part;
 		}
 		case Type::kAnyOf:
 			return std::ranges::any_of(parts, [&a_itemValue](const Condition &a_part)

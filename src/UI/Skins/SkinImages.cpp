@@ -51,7 +51,7 @@ namespace Orbit::UI::Skins
 			}
 			const SvgImage image{file};
 			auto &pixels = parts[i];
-			pixels.height = static_cast<int>(std::ceil(PartSize(part, sizes) * sizes.pixelScale));
+			pixels.height = static_cast<int>(std::ceil(PartSize(part) * _sizes.pixelScale));
 			pixels.width = part == Part::kControlsHintBackground ? ControlsHintWidth(image, pixels.height) : pixels.height;
 			pixels.rgba = image.Rasterize(pixels.width, pixels.height);
 			if (pixels.rgba.empty())
@@ -89,24 +89,24 @@ namespace Orbit::UI::Skins
 		return _images[static_cast<std::size_t>(a_part)];
 	}
 
-	float SkinImages::PartSize(Part a_part, const Sizes &a_sizes)
+	float SkinImages::PartSize(Part a_part) const
 	{
-		const float largestSlot = a_sizes.slot * a_sizes.highlightedSlotSize;
+		const float largestSlot = _sizes.slot * _sizes.highlightedSlotSize;
 		switch (a_part)
 		{
 		case Part::kItemDescriptionBackground:
-			return a_sizes.itemDescriptionBackground;
+			return _sizes.itemDescriptionBackground;
 		case Part::kSlotGlow:
 			return largestSlot * OrbitMenu::Layout::kSlotGlowRatio;
 		case Part::kPointer:
-			return a_sizes.pointer;
+			return _sizes.pointer;
 		case Part::kSlotKeyBackground:
-			return a_sizes.slotKey;
+			return _sizes.slotKey;
 		case Part::kPageIndicatorActive:
 		case Part::kPageIndicatorInactive:
-			return a_sizes.pageIndicator;
+			return _sizes.pageIndicator;
 		case Part::kControlsHintBackground:
-			return a_sizes.controlsHint;
+			return _sizes.controlsHint;
 		default:
 			return largestSlot;
 		}

@@ -201,7 +201,7 @@ namespace Orbit::UI::OrbitMenu
 			_texture.Upload(x, CellY(a_index, IconSize::kItemDescription), _sizes.itemDescriptionPixels, _sizes.itemDescriptionPixels, itemDescriptionIcon);
 			return;
 		}
-		Graphics::SwfIcon icon{a_request.source, a_request.label, a_request.tint};
+		Graphics::SwfIcon icon{a_request.icon.source, a_request.icon.label, a_request.icon.color};
 		if (!icon.Valid())
 		{
 			return;

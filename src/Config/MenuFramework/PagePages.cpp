@@ -19,7 +19,7 @@ namespace Orbit::Config::MenuFramework
 		Check("Show Pages in Controls Hint##orbit", _settings.showPagesInControlsHint);
 		if (_settings.enableSlotAndPageRemoval)
 		{
-			int pageCount = Items::PagesAddAndRemove::Get().PageCount(_settings);
+			int pageCount = Items::Pages::Get().PageCount(_settings);
 			Number("Number of Pages##orbit", pageCount, Core::kOnePage, Settings::kMaxNumberOfPages);
 			Items::PagesAddAndRemove::Get().SetPageCount(pageCount, _settings);
 		}

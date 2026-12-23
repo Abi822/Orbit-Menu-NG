@@ -16,7 +16,7 @@ namespace Orbit::Items
 
 		static PagesAddAndRemove &Get();
 		int SlotCount(const Config::Settings &a_settings) const;
-		int PageCount(const Config::Settings &a_settings) const;
+		int PageCount() const;
 		std::uint32_t ChangeCount() const { return _changes; }
 		void AddSlot(const Config::Settings &a_settings);
 		void Remove(int a_slot, const Config::Settings &a_settings);

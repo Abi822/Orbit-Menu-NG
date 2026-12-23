@@ -6,7 +6,7 @@
 #include "Core/Slots.h"
 #include "Input/KeyBinds.h"
 #include "UI/Graphics/TextMeasure.h"
-#include "UI/OrbitMenu/Animation.h"
+#include "UI/OrbitMenu/MenuInput.h"
 #include "UI/OrbitMenu/IconCache.h"
 #include "UI/OrbitMenu/ItemDescriptionLayout.h"
 #include "UI/OrbitMenu/Palette.h"
@@ -17,8 +17,8 @@ namespace Orbit::UI::OrbitMenu
 	struct TextLine
 	{
 		std::string text;
-		float widthPerPixel = 0.0f;
-		float Width(float a_size) const { return widthPerPixel * a_size; }
+		float widthRatio = 0.0f;
+		float Width(float a_size) const { return widthRatio * a_size; }
 	};
 
 	struct HintKey
@@ -69,12 +69,13 @@ namespace Orbit::UI::OrbitMenu
 
 	private:
 		bool DescribeSlots(const Config::Settings &a_settings, bool a_force);
-		void LayoutSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
-		void LayoutSlotText(std::size_t a_slot, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		void LayoutKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
-		void LayoutControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
+		void RefreshSlots(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings, const Skins::Skin &a_skin);
+		void RefreshSlotText(std::size_t a_slot, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
+		void RefreshSlotKeys(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
+		void RefreshControlsHint(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings);
 		void AddHintAction(const Graphics::TextMeasure &a_text, std::initializer_list<std::uint32_t> a_keys, TextLine a_label, bool a_secondLine = false);
 		TextLine PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const;
+		static TextLine Measure(const Graphics::TextMeasure &a_text, std::string a_line);
 		const ImFont *_font = nullptr;
 		bool _gamepad = false;
 		bool _assign = false;

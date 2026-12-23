@@ -7,11 +7,17 @@ namespace Orbit::Items
 {
 	static void ShowItem(int a_slot, ItemSlotStacking::Stack &a_stack)
 	{
-		SlotStore::Get().Assign(a_slot, a_stack.items[static_cast<std::size_t>(a_stack.position)]);
+		SlotStore::Get().Assign(a_slot, a_stack.CurrentItem());
 		if (a_stack.items.size() < ItemSlotStacking::kMinItems)
 		{
 			a_stack = {};
 		}
+	}
+
+	void ItemSlotStacking::Stack::RemoveCurrentItem()
+	{
+		items.erase(items.begin() + position);
+		position %= static_cast<int>(items.size());
 	}
 
 	ItemSlotStacking &ItemSlotStacking::Get()
@@ -51,8 +57,7 @@ namespace Orbit::Items
 			SlotStore::Get().Clear(a_slot);
 			return;
 		}
-		stack.items.erase(stack.items.begin() + stack.position);
-		stack.position %= static_cast<int>(stack.items.size());
+		stack.RemoveCurrentItem();
 		logger::info("Item Slot Stacking: Slot {} item removed, {} item(s) left", a_slot + 1, stack.items.size());
 		ShowItem(a_slot, stack);
 	}
@@ -65,15 +70,14 @@ namespace Orbit::Items
 		{
 			return false;
 		}
-		if (stack.items[static_cast<std::size_t>(stack.position)].IsEmpty())
+		if (stack.CurrentItem().IsEmpty())
 		{
-			stack.items.erase(stack.items.begin() + stack.position);
+			stack.RemoveCurrentItem();
 		}
 		else
 		{
-			++stack.position;
+			stack.position = (stack.position + 1) % static_cast<int>(stack.items.size());
 		}
-		stack.position %= static_cast<int>(stack.items.size());
 		ShowItem(a_slot, stack);
 		return true;
 	}
@@ -86,9 +90,9 @@ namespace Orbit::Items
 		{
 			return false;
 		}
-		if (stack.items[static_cast<std::size_t>(stack.position)].IsEmpty())
+		if (stack.CurrentItem().IsEmpty())
 		{
-			stack.items.erase(stack.items.begin() + stack.position);
+			stack.RemoveCurrentItem();
 		}
 		const int itemCount = static_cast<int>(stack.items.size());
 		stack.position = (stack.position + itemCount - 1) % itemCount;
@@ -117,10 +121,20 @@ namespace Orbit::Items
 		std::fill(_stacks.begin() + 1, _stacks.end(), Core::PerSlot<Stack>{});
 	}
 
-	Core::PerSlot<ItemSlotStacking::Stack> ItemSlotStacking::CurrentPage() const
+	void ItemSlotStacking::AddStats(Core::PerSlot<Core::SlotView> &a_views) const
 	{
 		std::scoped_lock lock{_lock};
-		return _stacks[static_cast<std::size_t>(Pages::Get().Current())];
+		const auto &stacks = _stacks[static_cast<std::size_t>(Pages::Get().Current())];
+		for (std::size_t slot = 0; slot < a_views.size(); ++slot)
+		{
+			const auto &stack = stacks[slot];
+			auto &view = a_views[slot];
+			if (view.state == Core::SlotState::kEmpty || stack.items.empty())
+			{
+				continue;
+			}
+			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Stacked Item"), std::to_string(stack.position + 1), Translation::Translate("of {}", stack.items.size())});
+		}
 	}
 
 	ItemSlotStacking::StackArray ItemSlotStacking::Snapshot() const
@@ -146,7 +160,7 @@ namespace Orbit::Items
 		auto &stack = _stacks[static_cast<std::size_t>(Pages::Get().Current())][static_cast<std::size_t>(a_slot)];
 		if (!stack.items.empty())
 		{
-			stack.items[static_cast<std::size_t>(stack.position)] = SlotStore::Get().Slot(a_slot);
+			stack.CurrentItem() = SlotStore::Get().Slot(a_slot);
 		}
 		return stack;
 	}

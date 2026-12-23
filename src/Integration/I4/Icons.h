@@ -1,25 +1,18 @@
 #pragma once
 
+#include "Core/SlotView.h"
 #include "Integration/I4/Rules.h"
-#include "Items/ItemTypeIcons.h"
 
 namespace Orbit::Integration::I4
 {
 	class Icons
 	{
 	public:
-		struct Look
-		{
-			std::string iconSource;
-			std::string iconLabel;
-			std::optional<std::uint32_t> iconColor;
-		};
-
 		static Icons &Get();
 		static bool IsInstalled();
 		void Load(std::string_view a_path);
 		Core::ItemType ChangeType(Values &a_itemData, const Core::ItemType &a_type) const;
-		Look ChangeIcon(Values a_itemData, const Items::Icons::SkyUIIcon &a_icon) const;
+		Core::ItemIcon ChangeIcon(Values a_itemData, Core::ItemIcon a_icon) const;
 
 	private:
 		Icons() = default;

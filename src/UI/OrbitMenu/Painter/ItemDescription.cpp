@@ -41,7 +41,7 @@ namespace Orbit::UI::OrbitMenu
 		for (std::size_t i = 0; i < sides; ++i)
 		{
 			outer[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius);
-			inner[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius - Px(9.0f));
+			inner[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius - Scaled(9.0f));
 		}
 
 		if (_curve.Active())
@@ -63,11 +63,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			if (_colors.itemDescriptionBorder.w > 0.0f)
 			{
-				Line(outer[i], outer[(i + 1) % sides], Color(_colors.itemDescriptionBorder, alpha), LinePx(1.5f));
+				Line(outer[i], outer[(i + 1) % sides], Color(_colors.itemDescriptionBorder, alpha), LineThickness(1.5f));
 			}
 			if (_colors.itemDescriptionInnerBorder.w > 0.0f)
 			{
-				Line(inner[i], inner[(i + 1) % sides], Color(_colors.itemDescriptionInnerBorder, alpha), LinePx(1.0f));
+				Line(inner[i], inner[(i + 1) % sides], Color(_colors.itemDescriptionInnerBorder, alpha), LineThickness(1.0f));
 			}
 		}
 		DrawItemDescriptionHighlight(outer);
@@ -90,8 +90,8 @@ namespace Orbit::UI::OrbitMenu
 			{
 				continue;
 			}
-			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, 0.18f * edgeAlpha * _alpha), Px(9.0f));
-			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, edgeAlpha * _alpha), std::max(1.5f, Px(3.0f)));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, 0.18f * edgeAlpha * _alpha), Scaled(9.0f));
+			Line(a_outer[i], a_outer[(i + 1) % sides], Color(_colors.itemDescriptionHighlight, edgeAlpha * _alpha), std::max(1.5f, Scaled(3.0f)));
 		}
 	}
 
@@ -108,11 +108,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			const float iconSize = static_cast<float>(settings.itemIconDescriptionSize);
 			const float top = settings.showItemDescription ? content.Description(_descriptionSlot).iconTop : -iconSize * 0.5f;
-			const float size = std::floor(Px(iconSize));
-			ImVec2 center{_layout.center.x, _layout.center.y + Px(top) + size * 0.5f};
+			const float size = std::floor(Scaled(iconSize));
+			ImVec2 center{_layout.center.x, _layout.center.y + Scaled(top) + size * 0.5f};
 			if (settings.staticItemDescription)
 			{
-				center = _layout.center + ImVec2{Px(static_cast<float>(settings.itemIconDescriptionX)), Px(static_cast<float>(settings.itemIconDescriptionY))};
+				center = _layout.center + ImVec2{Scaled(static_cast<float>(settings.itemIconDescriptionX)), Scaled(static_cast<float>(settings.itemIconDescriptionY))};
 			}
 			Graphics::PremultipliedDraw premultiplied{_drawList};
 			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kMissingAlpha : 1.0f) * _descriptionAlpha * _alpha));

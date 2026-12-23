@@ -12,6 +12,7 @@ namespace Orbit::Items
 	{
 		RE::ExtraDataList *extraList = nullptr;
 		std::int32_t usableCount = 0;
+		bool IsInHand(bool a_leftHand) const { return extraList && extraList->HasType(a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn); }
 	};
 
 	class Inventory

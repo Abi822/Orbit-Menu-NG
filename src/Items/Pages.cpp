@@ -10,13 +10,23 @@ namespace Orbit::Items
 		return instance;
 	}
 
+	int Pages::SlotCount(const Config::Settings &a_settings) const
+	{
+		return a_settings.enableSlotAndPageRemoval ? PagesAddAndRemove::Get().SlotCount(a_settings) : a_settings.numberOfSlots;
+	}
+
+	int Pages::PageCount(const Config::Settings &a_settings) const
+	{
+		return a_settings.enableSlotAndPageRemoval ? PagesAddAndRemove::Get().PageCount() : a_settings.numberOfPages;
+	}
+
 	void Pages::Turn(int a_step, const Config::Settings &a_settings)
 	{
 		if (!a_settings.enablePages)
 		{
 			return;
 		}
-		const int pageCount = PagesAddAndRemove::Get().PageCount(a_settings);
+		const int pageCount = PageCount(a_settings);
 		std::scoped_lock lock{_lock};
 		ShowLocked(((Current() + a_step) % pageCount + pageCount) % pageCount);
 	}

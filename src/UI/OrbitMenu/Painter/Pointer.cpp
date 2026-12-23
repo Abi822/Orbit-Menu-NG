@@ -13,8 +13,8 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 		const float angle = motion.pointerAngle;
-		const float size = Px(static_cast<float>(_scene.settings.pointerSize));
-		const float baseDistance = Layout::InnerRadius(Px(kPointerStartRadius), _layout.itemDescriptionSides) + Px(static_cast<float>(_scene.settings.pointerDistance));
+		const float size = Scaled(static_cast<float>(_scene.settings.pointerSize));
+		const float baseDistance = Layout::InnerRadius(Scaled(kPointerStartRadius), _layout.itemDescriptionSides) + Scaled(static_cast<float>(_scene.settings.pointerDistance));
 		const float rotation = static_cast<float>(_scene.settings.pointerRotation) * Core::kRadiansPerDegree;
 		if (const auto image = _scene.skin.Find(Skins::Part::kPointer))
 		{

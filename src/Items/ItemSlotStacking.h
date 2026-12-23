@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
+#include "Core/SlotView.h"
 #include "Items/SlotStore.h"
 
 namespace Orbit::Items
@@ -12,6 +13,8 @@ namespace Orbit::Items
 		{
 			std::vector<AssignedItem> items;
 			int position = 0;
+			AssignedItem &CurrentItem() { return items[static_cast<std::size_t>(position)]; }
+			void RemoveCurrentItem();
 		};
 
 		using StackArray = std::array<Core::PerSlot<Stack>, Config::Settings::kMaxNumberOfPages>;
@@ -25,7 +28,7 @@ namespace Orbit::Items
 		void RemoveSlot(int a_page, int a_slot, int a_slotCount);
 		void RemovePage(int a_page);
 		void ClearExtraPages();
-		Core::PerSlot<Stack> CurrentPage() const;
+		void AddStats(Core::PerSlot<Core::SlotView> &a_views) const;
 		StackArray Snapshot() const;
 		void Restore(StackArray a_stacks);
 		void Revert();

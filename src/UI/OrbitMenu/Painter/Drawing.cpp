@@ -8,7 +8,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const char *end = a_text.data() + a_text.size();
 		const ImVec2 pos{std::floor(a_topLeft.x), std::floor(a_topLeft.y)};
-		const float shadow = std::max(1.0f, Px(1.5f));
+		const float shadow = std::max(1.0f, Scaled(1.5f));
 		_drawList.AddText(&_font, a_size, {pos.x + shadow, pos.y + shadow}, Color(_colors.textShadow, a_color.w * _alpha), a_text.data(), end);
 		_drawList.AddText(&_font, a_size, pos, Color(a_color, _alpha), a_text.data(), end);
 	}

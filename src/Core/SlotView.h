@@ -20,6 +20,14 @@ namespace Orbit::Core
 		kBoth
 	};
 
+	struct ItemIcon
+	{
+		std::string label;
+		std::optional<std::uint32_t> color;
+		std::string source;
+		bool operator==(const ItemIcon &) const = default;
+	};
+
 	struct ItemStat
 	{
 		std::string label;
@@ -44,9 +52,7 @@ namespace Orbit::Core
 		HeldIn heldIn = HeldIn::kNone;
 		RE::FormID formID = kFormIDNone;
 		ItemType type;
-		std::string iconSource;
-		std::string iconLabel;
-		std::optional<std::uint32_t> iconColor;
+		ItemIcon icon;
 		ItemDescription description;
 		bool operator==(const SlotView &) const = default;
 	};

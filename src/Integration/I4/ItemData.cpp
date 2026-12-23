@@ -3,7 +3,7 @@
 
 namespace Orbit::Integration::I4
 {
-	static Keywords KeywordsOf(const RE::BGSKeywordForm &a_form)
+	static Keywords GetKeywords(const RE::BGSKeywordForm &a_form)
 	{
 		Keywords keywords;
 		for (const auto *keyword : std::span(a_form.keywords, a_form.numKeywords))
@@ -33,7 +33,7 @@ namespace Orbit::Integration::I4
 		{
 			if (const auto *base = effect ? effect->baseEffect : nullptr)
 			{
-				const auto keywords = KeywordsOf(*base);
+				const auto keywords = GetKeywords(*base);
 				effectKeywords.insert(effectKeywords.end(), keywords.begin(), keywords.end());
 			}
 		}
@@ -73,20 +73,20 @@ namespace Orbit::Integration::I4
 		a_itemData.try_emplace("subType", static_cast<double>(std::to_underlying(data.associatedSkill)));
 	}
 
-	static std::optional<std::uint32_t> NumberIn(const Values &a_itemData, std::string_view a_key)
+	static std::optional<std::uint32_t> ReadNumber(const Values &a_itemData, std::string_view a_key)
 	{
 		const auto entry = a_itemData.find(a_key);
 		const auto *number = entry != a_itemData.end() ? std::get_if<double>(&entry->second) : nullptr;
 		return number && *number >= 0.0 ? std::optional{static_cast<std::uint32_t>(*number)} : std::nullopt;
 	}
 
-	static RE::ActorValue ActorValueIn(const Values &a_itemData, std::string_view a_key, RE::ActorValue a_default)
+	static RE::ActorValue ReadActorValue(const Values &a_itemData, std::string_view a_key, RE::ActorValue a_default)
 	{
-		const auto number = NumberIn(a_itemData, a_key);
+		const auto number = ReadNumber(a_itemData, a_key);
 		return number ? static_cast<RE::ActorValue>(*number) : a_default;
 	}
 
-	Values ItemDataFor(const RE::TESForm &a_form, const RE::ExtraDataList *a_extraList, const Core::ItemType &a_type, bool a_equipped)
+	Values GetItemData(const RE::TESForm &a_form, const RE::ExtraDataList *a_extraList, const Core::ItemType &a_type, bool a_equipped)
 	{
 		Values itemData{{"formType", static_cast<double>(std::to_underlying(a_form.GetFormType()))},
 						{"formId", static_cast<double>(a_form.GetFormID())},
@@ -94,7 +94,7 @@ namespace Orbit::Integration::I4
 						{"isEquipped", a_equipped}};
 		if (const auto *keywords = a_form.As<RE::BGSKeywordForm>())
 		{
-			itemData["keywords"] = KeywordsOf(*keywords);
+			itemData["keywords"] = GetKeywords(*keywords);
 		}
 		if (const auto subType = IndexOf(SubTypeNames(a_type.formType), a_type.subType))
 		{
@@ -134,19 +134,19 @@ namespace Orbit::Integration::I4
 		return itemData;
 	}
 
-	Core::ItemType ItemTypeIn(const Values &a_itemData, Core::ItemType a_type)
+	Core::ItemType ReadItemType(const Values &a_itemData, Core::ItemType a_type)
 	{
 		if (const auto names = SubTypeNames(a_type.formType); !names.empty())
 		{
-			const auto subType = NumberIn(a_itemData, "subType");
+			const auto subType = ReadNumber(a_itemData, "subType");
 			a_type.subType = subType && *subType < names.size() ? names[*subType] : std::string_view{};
 		}
-		const auto weightClass = NumberIn(a_itemData, "weightClass");
+		const auto weightClass = ReadNumber(a_itemData, "weightClass");
 		const bool known = weightClass && *weightClass <= static_cast<std::uint32_t>(Core::WeightClass::kJewelry);
 		a_type.weightClass = known ? static_cast<Core::WeightClass>(*weightClass) : Core::WeightClass::kNone;
-		a_type.school = ActorValueIn(a_itemData, "school", a_type.school);
-		a_type.resistance = ActorValueIn(a_itemData, "resistance", a_type.resistance);
-		a_type.actorValue = ActorValueIn(a_itemData, "actorValue", a_type.actorValue);
+		a_type.school = ReadActorValue(a_itemData, "school", a_type.school);
+		a_type.resistance = ReadActorValue(a_itemData, "resistance", a_type.resistance);
+		a_type.actorValue = ReadActorValue(a_itemData, "actorValue", a_type.actorValue);
 		return a_type;
 	}
 }

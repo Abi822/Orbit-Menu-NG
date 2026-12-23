@@ -30,7 +30,7 @@ namespace Orbit::UI::OrbitMenu
 	std::vector<Painter::HintBar> Painter::HintBars(const std::vector<float> &a_actionWidths, float a_gap, float a_padding, float a_height) const
 	{
 		const auto &settings = _scene.settings;
-		const float overflowWidth = Px(static_cast<float>(settings.controlsHintOverflowWidth));
+		const float overflowWidth = Scaled(static_cast<float>(settings.controlsHintOverflowWidth));
 		const auto &actions = _scene.content.ControlsHint();
 		float oneLineWidth = a_padding * 2.0f - a_gap;
 		for (const float width : a_actionWidths)
@@ -51,7 +51,7 @@ namespace Orbit::UI::OrbitMenu
 
 		const float barDistance = a_height * (1.0f + kGapBetweenBars);
 		const float neededHeight = barDistance * static_cast<float>(bars.size() - 1) + a_height * (1.0f + kBarBottomGap);
-		ImVec2 at = _layout.center + ImVec2{Px(static_cast<float>(settings.controlsHintX)), Px(static_cast<float>(settings.controlsHintY))};
+		ImVec2 at = _layout.center + ImVec2{Scaled(static_cast<float>(settings.controlsHintX)), Scaled(static_cast<float>(settings.controlsHintY))};
 		at.y = std::min(at.y, _display.y - neededHeight);
 		for (auto &bar : bars)
 		{
@@ -70,22 +70,22 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		const ImVec2 bottomRight = a_topLeft + a_size;
-		const ImVec2 inset{Px(kBarInnerLineInset), Px(kBarInnerLineInset)};
+		const ImVec2 inset{Scaled(kBarInnerLineInset), Scaled(kBarInnerLineInset)};
 		const ImU32 background = Color(_colors.controlsHintBackground, _alpha);
 		if (_scene.settings.useControlsHintRoundedBackground)
 		{
 			const float rounding = a_size.y * 0.5f;
 			_drawList.AddRectFilled(a_topLeft, bottomRight, background, rounding);
-			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintBorder, _alpha), rounding, LinePx(1.5f));
-			_drawList.AddRect(a_topLeft + inset, bottomRight - inset, Color(_colors.controlsHintInnerBorder, _alpha), rounding - inset.y, LinePx(1.0f));
+			_drawList.AddRect(a_topLeft, bottomRight, Color(_colors.controlsHintBorder, _alpha), rounding, LineThickness(1.5f));
+			_drawList.AddRect(a_topLeft + inset, bottomRight - inset, Color(_colors.controlsHintInnerBorder, _alpha), rounding - inset.y, LineThickness(1.0f));
 			return;
 		}
 
 		const auto outer = HintBarCorners(a_topLeft, bottomRight);
 		const auto inner = HintBarCorners(a_topLeft + inset, bottomRight - inset);
 		_drawList.AddConvexPolyFilled(outer.data(), static_cast<int>(outer.size()), background);
-		_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBorder, _alpha), ImDrawFlags_Closed, LinePx(1.5f));
-		_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, LinePx(1.0f));
+		_drawList.AddPolyline(outer.data(), static_cast<int>(outer.size()), Color(_colors.controlsHintBorder, _alpha), ImDrawFlags_Closed, LineThickness(1.5f));
+		_drawList.AddPolyline(inner.data(), static_cast<int>(inner.size()), Color(_colors.controlsHintInnerBorder, _alpha), ImDrawFlags_Closed, LineThickness(1.0f));
 	}
 
 	void Painter::DrawHintBarImage(const Graphics::CachedImage &a_image, ImVec2 a_topLeft, ImVec2 a_size) const

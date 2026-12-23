@@ -10,7 +10,7 @@ namespace Orbit::UI::OrbitMenu
 		const int pageCount = _scene.content.PageCount();
 		const int columns = std::min(settings.pageIndicatorColumns, pageCount);
 		const int rows = (pageCount + columns - 1) / columns;
-		const ImVec2 middle = _layout.center + ImVec2{Px(static_cast<float>(settings.pageIndicatorX)), Px(static_cast<float>(settings.pageIndicatorY))};
+		const ImVec2 middle = _layout.center + ImVec2{Scaled(static_cast<float>(settings.pageIndicatorX)), Scaled(static_cast<float>(settings.pageIndicatorY))};
 		std::vector<ImVec2> spots;
 		for (int page = 0; page < pageCount; ++page)
 		{
@@ -30,11 +30,11 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		const float size = Px(static_cast<float>(settings.pageIndicatorSize));
+		const float size = Scaled(static_cast<float>(settings.pageIndicatorSize));
 		const float rotation = static_cast<float>(settings.pageIndicatorRotation) * Core::kRadiansPerDegree;
 		const ImVec2 across = Core::DirectionFromAngle(rotation + Core::kPi * 0.5f);
 		const ImVec2 down = Core::DirectionFromAngle(rotation + Core::kPi);
-		const auto spots = PageIndicatorSpots(across, down, size + Px(static_cast<float>(settings.pageIndicatorSpacing)));
+		const auto spots = PageIndicatorSpots(across, down, size + Scaled(static_cast<float>(settings.pageIndicatorSpacing)));
 		const auto current = static_cast<std::size_t>(_scene.content.Page());
 
 		const auto active = _scene.skin.Find(Skins::Part::kPageIndicatorActive);
@@ -60,7 +60,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			else if (page != current && !inactive)
 			{
-				_drawList.AddCircle(spots[page], size * 0.5f - Px(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, LinePx(1.5f));
+				_drawList.AddCircle(spots[page], size * 0.5f - Scaled(1.0f), Color(_colors.pageIndicatorInactive, _alpha), kPageIndicatorSegments, LineThickness(1.5f));
 			}
 		}
 	}

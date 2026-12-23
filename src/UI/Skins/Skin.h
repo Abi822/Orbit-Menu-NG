@@ -32,7 +32,7 @@ namespace Orbit::UI::Skins
 		std::filesystem::path IconFile(const RE::TESForm &a_form, const Core::ItemType &a_type) const;
 
 	private:
-		void Index(const std::filesystem::path &a_folder);
+		void AddFiles(const std::filesystem::path &a_folder);
 		std::filesystem::path KeywordIcon(const RE::TESForm &a_form) const;
 		std::uint32_t _changes = 0;
 		std::array<std::filesystem::path, kPartCount> _parts{};

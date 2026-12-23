@@ -47,19 +47,19 @@ namespace Orbit::UI::OrbitMenu
 		Bend(firstVertex, controlsHintVertex);
 	}
 
-	float Painter::Px(float a_base) const
+	float Painter::Scaled(float a_size) const
 	{
-		return a_base * _layout.scale;
+		return a_size * _layout.scale;
 	}
 
-	float Painter::TextPx(std::int32_t a_size) const
+	float Painter::TextSize(std::int32_t a_size) const
 	{
-		return std::max(8.0f, Px(static_cast<float>(a_size)));
+		return std::max(8.0f, Scaled(static_cast<float>(a_size)));
 	}
 
-	float Painter::LinePx(float a_base) const
+	float Painter::LineThickness(float a_thickness) const
 	{
-		return std::max(1.0f, Px(a_base));
+		return std::max(1.0f, Scaled(a_thickness));
 	}
 
 	float Painter::SlotGrowth(int a_slot) const

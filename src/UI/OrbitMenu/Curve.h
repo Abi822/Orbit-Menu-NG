@@ -9,8 +9,8 @@ namespace Orbit::UI::OrbitMenu
 	{
 		ImVec2 center{};
 		float bendRadius = 0.0f;
-		float turnCos = 1.0f;
-		float turnSin = 0.0f;
+		float turnCosine = 1.0f;
+		float turnSine = 0.0f;
 		float distance = 1.0f;
 
 		static Curve Make(const Config::Settings &a_settings, const Layout &a_layout, ImVec2 a_display)
@@ -29,18 +29,18 @@ namespace Orbit::UI::OrbitMenu
 
 		void Project(ImVec2 &a_point, bool a_bend) const
 		{
-			const ImVec2 local = a_point - center;
-			float bentX = local.x;
+			const ImVec2 offset = a_point - center;
+			float bentX = offset.x;
 			float bentZ = 0.0f;
 			if (a_bend)
 			{
-				const float angle = local.x / bendRadius;
+				const float angle = offset.x / bendRadius;
 				bentX = bendRadius * std::sin(angle);
 				bentZ = bendRadius * (std::cos(angle) - 1.0f);
 			}
-			const float x = bentX * turnCos + bentZ * turnSin;
-			const float z = bentZ * turnCos - bentX * turnSin;
-			a_point = center + ImVec2{x, local.y} * (distance / (distance + z));
+			const float x = bentX * turnCosine + bentZ * turnSine;
+			const float z = bentZ * turnCosine - bentX * turnSine;
+			a_point = center + ImVec2{x, offset.y} * (distance / (distance + z));
 		}
 	};
 }

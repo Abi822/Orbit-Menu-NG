@@ -76,16 +76,15 @@ namespace Orbit::Integration::I4
 				}
 			}
 		}
-		return ItemTypeIn(a_itemData, a_type);
+		return ReadItemType(a_itemData, a_type);
 	}
 
-	Icons::Look Icons::ChangeIcon(Values a_itemData, const Items::Icons::SkyUIIcon &a_icon) const
+	Core::ItemIcon Icons::ChangeIcon(Values a_itemData, Core::ItemIcon a_icon) const
 	{
-		Look look{.iconLabel = std::string{a_icon.label}, .iconColor = a_icon.color};
-		a_itemData["iconLabel"] = look.iconLabel;
-		if (look.iconColor)
+		a_itemData["iconLabel"] = a_icon.label;
+		if (a_icon.color)
 		{
-			a_itemData["iconColor"] = static_cast<double>(*look.iconColor);
+			a_itemData["iconColor"] = static_cast<double>(*a_icon.color);
 		}
 		for (const auto &rule : _rules)
 		{
@@ -101,15 +100,15 @@ namespace Orbit::Integration::I4
 		if (const auto source = a_itemData.find("iconSource"); source != a_itemData.end())
 		{
 			const auto *path = std::get_if<std::string>(&source->second);
-			look.iconSource = path ? *path : std::string{};
+			a_icon.source = path ? *path : std::string{};
 		}
 		if (const auto *label = std::get_if<std::string>(&a_itemData["iconLabel"]))
 		{
-			look.iconLabel = *label;
+			a_icon.label = *label;
 		}
 		const auto *color = std::get_if<double>(&a_itemData["iconColor"]);
-		look.iconColor = color ? std::optional{static_cast<std::uint32_t>(*color)} : std::nullopt;
-		return look;
+		a_icon.color = color ? std::optional{static_cast<std::uint32_t>(*color)} : std::nullopt;
+		return a_icon;
 	}
 
 	bool Icons::LoadFile(const std::filesystem::path &a_path)

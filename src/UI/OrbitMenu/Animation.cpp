@@ -29,57 +29,28 @@ namespace Orbit::UI::OrbitMenu
 		return static_cast<int>(std::ranges::max_element(hover) - hover.begin());
 	}
 
-	MenuInput Animation::Track(Input::OrbitSnapshot a_snapshot)
+	bool Animation::Animate(const MenuInput &a_input, int a_highlightedSlot, int a_slotCount, const Config::Settings &a_settings)
 	{
 		_now = Clock::now();
 		_frameSeconds = _lastFrame == Clock::time_point{} ? 0.0f : std::clamp(std::chrono::duration<float>(_now - _lastFrame).count(), 0.0f, 0.1f);
 		_lastFrame = _now;
-		const bool previewing = !a_snapshot.open && _preview;
-		const bool previewStarted = previewing && !_previewing;
-		_previewEnded = !previewing && _previewing;
-		_previewing = previewing;
-		if (previewing)
+		if (a_input.justOpened)
 		{
-			a_snapshot.open = true;
-			a_snapshot.gamepad = false;
-			a_snapshot.assign = false;
-		}
-
-		const bool opened = a_snapshot.open && (a_snapshot.openCount != _seenOpenCount || previewStarted);
-		if (opened)
-		{
-			_seenOpenCount = a_snapshot.openCount;
 			_openedAt = _now;
 			_closing = false;
 			_motion.hover.fill(0.0f);
 			_motion.pointerValid = false;
 			_motion.smoothAnimation.Reset();
 		}
-		_snapshot = a_snapshot;
-		return {.open = a_snapshot.open,
-				.justOpened = opened,
-				.previewing = previewing,
-				.gamepad = a_snapshot.gamepad,
-				.assign = a_snapshot.assign,
-				.hoveredSlot = a_snapshot.hoveredSlot};
-	}
-
-	bool Animation::Animate(int a_hoveredSlot, int a_slotCount, const Config::Settings &a_settings)
-	{
-		if (!_snapshot.open && (_snapshot.closeCount != _seenCloseCount || _previewEnded))
+		if (a_input.justClosed && _visible)
 		{
-			_seenCloseCount = _snapshot.closeCount;
-			if (_visible)
-			{
-				_closing = true;
-				_closedAt = _now;
-				_choseSlotOnClose = !_previewEnded && _snapshot.choseSlotOnClose;
-				_closingSlot = _snapshot.hoveredSlot;
-			}
+			_closing = true;
+			_closedAt = _now;
+			_chosenSlot = a_input.choseSlotOnClose ? a_input.hoveredSlot : Core::kSlotNone;
 		}
 
 		float closeProgress = 0.0f;
-		if (_snapshot.open)
+		if (a_input.open)
 		{
 			const float openProgress = EaseOutCubic(Progress(_openedAt, a_settings.openingTime, a_settings.animationSpeed));
 			_motion.alpha = openProgress;
@@ -104,9 +75,9 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : Core::kSlotNone;
+		_motion.flashSlot = _closing ? _chosenSlot : Core::kSlotNone;
 		_motion.flash = _motion.flashSlot != Core::kSlotNone ? 1.0f - closeProgress : 0.0f;
-		MoveHover(_snapshot.open ? a_hoveredSlot : _motion.flashSlot, a_slotCount, a_settings);
+		MoveHover(a_input.open ? a_highlightedSlot : _motion.flashSlot, a_slotCount, a_settings);
 		return true;
 	}
 

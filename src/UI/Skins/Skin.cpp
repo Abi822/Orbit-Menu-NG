@@ -84,7 +84,7 @@ namespace Orbit::UI::Skins
 			logger::info("Skin: {} is not a folder, using the built-in look", a_path);
 			return;
 		}
-		Index(folder);
+		AddFiles(folder);
 
 		const auto folderName = SKSE::stl::utf16_to_utf8(folder.native()).value_or(std::string{});
 		const auto imageCount = std::ranges::count_if(_parts, [](const std::filesystem::path &a_file)
@@ -130,7 +130,7 @@ namespace Orbit::UI::Skins
 		return {};
 	}
 
-	void Skin::Index(const std::filesystem::path &a_folder)
+	void Skin::AddFiles(const std::filesystem::path &a_folder)
 	{
 		auto *data = RE::TESDataHandler::GetSingleton();
 		std::array<std::size_t, kPartCount> partRanks{};

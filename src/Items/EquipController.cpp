@@ -21,11 +21,6 @@ namespace Orbit::Items
 		return a_form.Is(RE::FormType::Weapon, RE::FormType::Spell, RE::FormType::Scroll) && !IsTwoHanded(a_form);
 	}
 
-	static bool IsCopyInHand(const CarriedCopy &a_copy, bool a_leftHand)
-	{
-		return a_copy.extraList && a_copy.extraList->HasType(a_leftHand ? RE::ExtraDataType::kWornLeft : RE::ExtraDataType::kWorn);
-	}
-
 	static bool IsHeldByPressedHand(Input::Hand a_hand, bool a_inLeft, bool a_inRight)
 	{
 		switch (a_hand)
@@ -210,7 +205,7 @@ namespace Orbit::Items
 			{
 				other = a_inRight ? a_copy : _inventory.FindCarriedCopy(a_object, a_assigned.name, &a_copy);
 			}
-			const bool equipLeft = other && !IsCopyInHand(*other, kRightHand);
+			const bool equipLeft = other && !other->IsInHand(kRightHand);
 			if (!a_inRight)
 			{
 				EquipCopy(a_object, a_copy, kRightHand);
@@ -227,7 +222,7 @@ namespace Orbit::Items
 			{
 				return;
 			}
-			if (IsCopyInHand(a_copy, kLeftHand))
+			if (a_copy.IsInHand(kLeftHand))
 			{
 				EquipCopy(a_object, a_copy, kRightHand);
 				return;
@@ -409,7 +404,7 @@ namespace Orbit::Items
 		void EquipCopy(RE::TESBoundObject &a_object, const CarriedCopy &a_copy, bool a_leftHand)
 		{
 			auto *list = a_copy.extraList;
-			if (IsCopyInHand(a_copy, !a_leftHand) && UnequipObjectFromHand(a_object, !a_leftHand, false))
+			if (a_copy.IsInHand(!a_leftHand) && UnequipObjectFromHand(a_object, !a_leftHand, false))
 			{
 				list = nullptr;
 			}
