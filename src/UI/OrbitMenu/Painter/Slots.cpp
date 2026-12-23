@@ -80,18 +80,18 @@ namespace Orbit::UI::OrbitMenu
 		Graphics::PremultipliedDraw premultiplied{_drawList};
 		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
-			const ImVec2 center = _layout.SlotCenter(slot);
-			const float size = SlotRadius(slot) * 2.0f;
-			const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
-			const bool isEquipped = _scene.content.View(slot).state == Core::SlotState::kEquipped;
-			const auto &image = isEquipped && equipped ? equipped : normal;
+			auto image = normal;
+			if (hovered && slot == _mostHoveredSlot && _hoverAmount > kHidden)
+			{
+				image = hovered;
+			}
+			else if (equipped && _scene.content.View(slot).state == Core::SlotState::kEquipped)
+			{
+				image = equipped;
+			}
 			if (image)
 			{
-				Image(*image, center, size, Graphics::PremultipliedColor(_alpha));
-			}
-			if (hovered && hover > kHidden)
-			{
-				Image(*hovered, center, size, Graphics::PremultipliedColor(_alpha * hover));
+				Image(*image, _layout.SlotCenter(slot), SlotRadius(slot) * 2.0f, Graphics::PremultipliedColor(_alpha));
 			}
 		}
 	}
