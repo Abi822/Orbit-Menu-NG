@@ -112,6 +112,10 @@ namespace Orbit::Input
 		{
 			CloseLocked(false);
 		}
+		if (_state.IsOpen() && _state.ChangeSlotCount(Items::Pages::Get().SlotCount(settings)))
+		{
+			_pointerController.Center();
+		}
 
 		switch (a_event.GetEventType())
 		{
@@ -277,10 +281,6 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		if (_state.ChangeSlotCount(Items::Pages::Get().SlotCount(a_settings)))
-		{
-			_pointerController.Center();
-		}
 		BlockPressLocked(a_press, a_result);
 		return true;
 	}
@@ -383,10 +383,6 @@ namespace Orbit::Input
 		if (const int step = PageStep(a_settings, a_press.code); step != 0)
 		{
 			Items::Pages::Get().Turn(step, a_settings);
-			if (_state.ChangeSlotCount(Items::Pages::Get().SlotCount(a_settings)))
-			{
-				_pointerController.Center();
-			}
 			BlockPressLocked(a_press, a_result);
 			return;
 		}

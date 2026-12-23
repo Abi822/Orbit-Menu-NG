@@ -241,7 +241,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinReleaseToEquipHighlight = 0;
 		static constexpr std::int32_t kMaxReleaseToEquipHighlight = 50;
 		static constexpr float kMinSmoothAnimationSpread = 0.0f;
-		static constexpr float kMaxSmoothAnimationSpread = 10.0f;
+		static constexpr float kMaxSmoothAnimationSpread = 50.0f;
 		static constexpr std::int32_t kMinTextSize = 8;
 		static constexpr std::int32_t kMaxTextSize = 32;
 		static constexpr std::int32_t kMinSlotSize = 50;
