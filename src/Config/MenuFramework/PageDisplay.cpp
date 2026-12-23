@@ -48,6 +48,7 @@ namespace Orbit::Config::MenuFramework
 		if (Button(Label("Reset Display To Defaults##orbit")))
 		{
 			_settings.CopyDisplay(SettingsStore::Get().Defaults());
+			UI::OrbitMenu::OrbitRenderer::Get().RemoveSkin();
 			RequestSave();
 		}
 	}

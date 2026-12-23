@@ -15,6 +15,7 @@ namespace Orbit::UI::OrbitMenu
 	public:
 		static OrbitRenderer &Get();
 		void LoadSkin();
+		void RemoveSkin() { _removeSkin.store(true); }
 		void PreloadContent(ImFont &a_font);
 		void PreloadImages(ImVec2 a_display);
 		void Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display);
@@ -31,6 +32,7 @@ namespace Orbit::UI::OrbitMenu
 		Config::Settings _settings;
 		std::optional<std::uint32_t> _seenSettingsChanges;
 		Skins::Skin _skin;
+		std::atomic<bool> _removeSkin{false};
 		Skins::SkinImages _skinImages;
 		Integration::ImGuiIcons::KeyIcons _keyIcons;
 		Content _content;

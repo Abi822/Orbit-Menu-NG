@@ -26,6 +26,7 @@ namespace Orbit::UI::Skins
 	{
 	public:
 		void Load(const std::string &a_path);
+		void Clear();
 		std::uint32_t ChangeCount() const { return _changes; }
 		const std::filesystem::path &PartFile(Part a_part) const;
 		std::filesystem::path IconFile(const RE::TESForm &a_form, const Core::ItemType &a_type) const;
@@ -33,8 +34,6 @@ namespace Orbit::UI::Skins
 	private:
 		void Index(const std::filesystem::path &a_folder);
 		std::filesystem::path KeywordIcon(const RE::TESForm &a_form) const;
-		std::string _path;
-		bool _loaded = false;
 		std::uint32_t _changes = 0;
 		std::array<std::filesystem::path, kPartCount> _parts{};
 		std::unordered_map<RE::FormID, std::filesystem::path> _itemIcons;

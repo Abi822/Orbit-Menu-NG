@@ -60,9 +60,9 @@ namespace Orbit::UI::OrbitMenu
 	void OrbitRenderer::UpdateContent(ImFont &a_font, const MenuInput &a_input)
 	{
 		const bool settingsChanged = SyncSettings();
-		if (settingsChanged)
+		if (_removeSkin.exchange(false))
 		{
-			_skin.Load(_settings.skinPath);
+			_skin.Clear();
 		}
 		_content.Refresh(a_font, _settings, settingsChanged, _skin, a_input);
 	}

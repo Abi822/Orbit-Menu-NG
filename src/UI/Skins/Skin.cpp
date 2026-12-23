@@ -77,18 +77,7 @@ namespace Orbit::UI::Skins
 
 	void Skin::Load(const std::string &a_path)
 	{
-		if (_loaded && a_path == _path)
-		{
-			return;
-		}
-		_path = a_path;
-		_loaded = true;
 		++_changes;
-		_parts = {};
-		_itemIcons.clear();
-		_keywordIcons.clear();
-		_typeIcons.clear();
-
 		const auto folder = SkinFolder(a_path);
 		if (folder.empty())
 		{
@@ -107,6 +96,16 @@ namespace Orbit::UI::Skins
 		}
 		logger::info("Skin: Found {}: {} menu image(s), {} type icon(s), {} item icon(s), {} keyword icon(s)", folderName, imageCount,
 					 _typeIcons.size(), _itemIcons.size(), _keywordIcons.size());
+	}
+
+	void Skin::Clear()
+	{
+		_parts = {};
+		_itemIcons.clear();
+		_keywordIcons.clear();
+		_typeIcons.clear();
+		++_changes;
+		logger::info("Skin: Using the built-in look");
 	}
 
 	const std::filesystem::path &Skin::PartFile(Part a_part) const
