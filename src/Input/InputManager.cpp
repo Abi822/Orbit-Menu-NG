@@ -328,7 +328,11 @@ namespace Orbit::Input
 		{
 			return false;
 		}
-		const Hand hand = _clicks == (kClickLeft | kClickRight) ? Hand::kBoth : (button == kClickLeft ? Hand::kRight : Hand::kLeft);
+		Hand hand = left ? Hand::kRight : Hand::kLeft;
+		if (_clicks == (kClickLeft | kClickRight))
+		{
+			hand = Hand::kBoth;
+		}
 		const bool removeItem = _assignMode && a_settings.enableItemSlotStacking && _clicks == kClickRight;
 		_clicks = 0;
 		_pressBlocked[a_press.code] = false;

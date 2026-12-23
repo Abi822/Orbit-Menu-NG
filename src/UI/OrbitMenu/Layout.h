@@ -2,14 +2,12 @@
 
 #include "Config/Settings.h"
 #include "Core/OrbitMath.h"
-#include <algorithm>
 
 namespace Orbit::UI::OrbitMenu
 {
 	struct Layout
 	{
 		static constexpr float kBaseScreenHeight = 1080.0f;
-		static constexpr float kBaseRingRadius = 300.0f;
 		static constexpr float kSlotGlowRatio = 1.5f;
 		static constexpr float kSlotKeyInset = 0.72f;
 		static constexpr float kControlsHintHeight = 2.6f;
@@ -17,7 +15,7 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr int kItemDescriptionSides = 8;
 		ImVec2 center{};
 		float scale = 1.0f;
-		float ringRadius = kBaseRingRadius;
+		float slotDistance = 0.0f;
 		float slotRadius = 0.0f;
 		float itemDescriptionBackgroundRadius = 0.0f;
 		int slotCount = Core::kNoSlots;
@@ -35,7 +33,7 @@ namespace Orbit::UI::OrbitMenu
 			const ImVec2 offset{static_cast<float>(a_settings.positionX), static_cast<float>(a_settings.positionY)};
 			layout.center = a_display * 0.5f + offset * screenScale;
 			layout.scale = screenScale * a_settings.orbitMenuScale * a_animationScale;
-			layout.ringRadius = static_cast<float>(a_settings.slotDistance) * layout.scale;
+			layout.slotDistance = static_cast<float>(a_settings.slotDistance) * layout.scale;
 			layout.slotRadius = static_cast<float>(a_settings.slotSize) * 0.5f * layout.scale;
 			layout.itemDescriptionBackgroundRadius = static_cast<float>(a_settings.itemDescriptionBackgroundSize) * 0.5f * layout.scale;
 			layout.slotCount = a_slotCount;
@@ -53,7 +51,7 @@ namespace Orbit::UI::OrbitMenu
 
 		ImVec2 SlotCenter(int a_slot) const
 		{
-			return PointAt(Core::SlotCenterAngle(a_slot, slotCount), ringRadius);
+			return PointAt(Core::SlotCenterAngle(a_slot, slotCount), slotDistance);
 		}
 
 		ImVec2 ItemDescriptionBackgroundVertex(int a_index, float a_radius) const

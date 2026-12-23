@@ -87,14 +87,13 @@ namespace Orbit::Config::MenuFramework
 		Tooltip(a_tooltip);
 	}
 
-	void MFBase::Number(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, std::int32_t a_step, const char *a_tooltip)
+	void MFBase::Number(const char *a_label, std::int32_t &a_value, std::int32_t a_min, std::int32_t a_max, std::int32_t a_step)
 	{
 		if (ImGuiMCP::InputInt(Label(a_label), &a_value, a_step, a_step * 4))
 		{
 			a_value = std::clamp(a_value, a_min, a_max);
 		}
 		_save |= ImGuiMCP::IsItemDeactivatedAfterEdit();
-		Tooltip(a_tooltip);
 	}
 
 	void MFBase::Check(const char *a_label, bool &a_value, const char *a_tooltip)

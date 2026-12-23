@@ -1,7 +1,5 @@
 #pragma once
 
-#include <string_view>
-
 namespace Orbit::Core
 {
 	inline constexpr RE::FormID kFormIDNone = 0;

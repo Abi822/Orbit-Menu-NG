@@ -1,8 +1,6 @@
 #pragma once
 
 #include "Core/Slots.h"
-#include <cstdint>
-#include <optional>
 
 namespace Orbit::Core
 {

@@ -1,10 +1,6 @@
 #pragma once
 
 #include "Core/ItemType.h"
-#include <cstdint>
-#include <optional>
-#include <string>
-#include <vector>
 
 namespace Orbit::Core
 {

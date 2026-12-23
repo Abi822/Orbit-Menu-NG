@@ -71,8 +71,6 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 	NOMINMAX
 	WIN32_LEAN_AND_MEAN
 	IMGUI_DEFINE_MATH_OPERATORS
-	_CRT_SECURE_NO_WARNINGS
-	_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 )
 
 target_compile_options(${PROJECT_NAME} PRIVATE /W4 /permissive- /utf-8 /Zc:inline /Zc:__cplusplus /external:anglebrackets /external:W0 /Zi)

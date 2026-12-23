@@ -30,7 +30,7 @@ namespace Orbit::UI
 			return;
 		}
 		OrbitMenu::OrbitRenderer::Get().PreloadContent(*_font);
-		_imagesPending.store(true);
+		_imagesPending = true;
 	}
 
 	void ImGuiLayer::OnLoadingScreenDrawn()

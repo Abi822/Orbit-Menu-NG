@@ -82,7 +82,7 @@ namespace Orbit::Config::MenuFramework
 		auto &self = Get();
 		UI::OrbitMenu::OrbitRenderer::Get().SetPreview(false);
 		Input::InputManager::Get().CancelKeyCapture();
-		if (self._unsavedChanges.load())
+		if (self._unsavedChanges)
 		{
 			self.SaveNow();
 		}
@@ -120,9 +120,9 @@ namespace Orbit::Config::MenuFramework
 		if (settings != before)
 		{
 			SettingsStore::Get().Set(settings);
-			_unsavedChanges.store(true);
+			_unsavedChanges = true;
 		}
-		if (page.SaveRequested() && _unsavedChanges.load())
+		if (page.SaveRequested() && _unsavedChanges)
 		{
 			SaveNow();
 		}
@@ -132,7 +132,7 @@ namespace Orbit::Config::MenuFramework
 	{
 		if (SettingsStore::Get().Save())
 		{
-			_unsavedChanges.store(false);
+			_unsavedChanges = false;
 			SetStatus({});
 		}
 		else

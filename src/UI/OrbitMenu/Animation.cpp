@@ -34,7 +34,7 @@ namespace Orbit::UI::OrbitMenu
 		_now = Clock::now();
 		_frameSeconds = _lastFrame == Clock::time_point{} ? 0.0f : std::clamp(std::chrono::duration<float>(_now - _lastFrame).count(), 0.0f, 0.1f);
 		_lastFrame = _now;
-		const bool previewing = !a_snapshot.open && _preview.load();
+		const bool previewing = !a_snapshot.open && _preview;
 		const bool previewStarted = previewing && !_previewing;
 		_previewEnded = !previewing && _previewing;
 		_previewing = previewing;
@@ -104,9 +104,9 @@ namespace Orbit::UI::OrbitMenu
 		}
 		_visible = true;
 
-		MoveHover(_snapshot.open ? a_hoveredSlot : (_choseSlotOnClose ? _closingSlot : Core::kSlotNone), a_slotCount, a_settings);
 		_motion.flashSlot = _closing && _choseSlotOnClose ? _closingSlot : Core::kSlotNone;
 		_motion.flash = _motion.flashSlot != Core::kSlotNone ? 1.0f - closeProgress : 0.0f;
+		MoveHover(_snapshot.open ? a_hoveredSlot : _motion.flashSlot, a_slotCount, a_settings);
 		return true;
 	}
 

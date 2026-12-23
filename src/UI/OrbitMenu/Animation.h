@@ -37,8 +37,8 @@ namespace Orbit::UI::OrbitMenu
 		bool Animate(int a_hoveredSlot, int a_slotCount, const Config::Settings &a_settings);
 		const Motion &GetMotion() const { return _motion; }
 		bool IsVisible() const { return _visible; }
-		bool IsPreviewing() const { return _preview.load(); }
-		void SetPreview(bool a_preview) { _preview.store(a_preview); }
+		bool IsPreviewing() const { return _preview; }
+		void SetPreview(bool a_preview) { _preview = a_preview; }
 
 	private:
 		using Clock = std::chrono::steady_clock;

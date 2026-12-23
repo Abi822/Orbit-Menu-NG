@@ -15,7 +15,7 @@ namespace Orbit::UI::OrbitMenu
 	public:
 		static OrbitRenderer &Get();
 		void LoadSkin();
-		void RemoveSkin() { _removeSkin.store(true); }
+		void RemoveSkin() { _removeSkin = true; }
 		void PreloadContent(ImFont &a_font);
 		void PreloadImages(ImVec2 a_display);
 		void Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display);

@@ -21,7 +21,7 @@ namespace Orbit::UI::OrbitMenu
 				return {};
 			}
 			const float halfAngle = static_cast<float>(a_settings.curve) * Core::kPi / 360.0f;
-			const float bendRadius = (a_layout.ringRadius + a_layout.slotRadius) / std::abs(halfAngle);
+			const float bendRadius = (a_layout.slotDistance + a_layout.slotRadius) / std::abs(halfAngle);
 			return {a_layout.center, bendRadius, std::cos(halfAngle), std::sin(halfAngle), a_display.y * kViewDistance};
 		}
 

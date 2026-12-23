@@ -1,9 +1,6 @@
 #pragma once
 
-#include "Core/Slots.h"
 #include <imgui.h>
-#include <cmath>
-#include <numbers>
 
 namespace Orbit::Core
 {

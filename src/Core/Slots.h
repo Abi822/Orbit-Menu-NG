@@ -1,8 +1,5 @@
 #pragma once
 
-#include <array>
-#include <cstddef>
-
 namespace Orbit::Core
 {
 	inline constexpr int kSlotNone = -1;

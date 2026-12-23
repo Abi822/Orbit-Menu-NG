@@ -78,7 +78,7 @@ namespace Orbit::Integration::I4
 		{
 			number = IndexOf(kCastTypes, a_name);
 		}
-		else if (a_key == "actorValue" || a_key == "resistance" || a_key == "school" || a_key == "teachesSkill")
+		else if (a_key == "actorValue" || a_key == "resistance" || a_key == "school")
 		{
 			number = ActorValueOf(a_name);
 		}
@@ -112,7 +112,7 @@ namespace Orbit::Integration::I4
 		{
 			return {Condition::Type::kEquals, ValueOf(kFormTypes, a_text).value_or(-1.0)};
 		}
-		if (a_key == "formId" || a_key == "equipSlot" || a_key == "teachesSpell")
+		if (a_key == "formId" || a_key == "equipSlot")
 		{
 			return {Condition::Type::kEquals, FormIDOf(a_text)};
 		}
@@ -274,7 +274,8 @@ namespace Orbit::Integration::I4
 			ParseSpec(spec, key, formType, conditions);
 			if (!conditions.empty())
 			{
-				rule.match[key == "parts" || key == "mainPart" ? "partMask" : key] = std::move(conditions.back());
+				const bool bodyPart = key == "parts" || key == "mainPart";
+				rule.match[bodyPart ? "partMask" : key] = std::move(conditions.back());
 			}
 		}
 
@@ -286,7 +287,8 @@ namespace Orbit::Integration::I4
 			}
 			if (auto value = AssignedValue(key, formType, data))
 			{
-				(key.starts_with("icon") ? rule.icon : rule.info)[key] = std::move(*value);
+				auto &values = key.starts_with("icon") ? rule.icon : rule.info;
+				values[key] = std::move(*value);
 			}
 		}
 
