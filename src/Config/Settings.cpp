@@ -105,6 +105,8 @@ namespace Orbit::Config
 		releaseToEquipHighlight = std::clamp(releaseToEquipHighlight, kMinReleaseToEquipHighlight, kMaxReleaseToEquipHighlight);
 		smoothAnimationTime = std::clamp(smoothAnimationTime, kMinAnimationTime, kMaxAnimationTime);
 		smoothAnimationSpread = std::clamp(smoothAnimationSpread, kMinSmoothAnimationSpread, kMaxSmoothAnimationSpread);
+		highlightedSlotOffsetX = std::clamp(highlightedSlotOffsetX, kMinSlotPosition, kMaxSlotPosition);
+		highlightedSlotOffsetY = std::clamp(highlightedSlotOffsetY, kMinSlotPosition, kMaxSlotPosition);
 	}
 
 	void Settings::CopyDisplay(const Settings &a_from)
@@ -302,6 +304,8 @@ namespace Orbit::Config
 		enableSmoothAnimation = a_from.enableSmoothAnimation;
 		smoothAnimationTime = a_from.smoothAnimationTime;
 		smoothAnimationSpread = a_from.smoothAnimationSpread;
+		highlightedSlotOffsetX = a_from.highlightedSlotOffsetX;
+		highlightedSlotOffsetY = a_from.highlightedSlotOffsetY;
 	}
 
 	SettingsStore &SettingsStore::Get()

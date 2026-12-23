@@ -20,7 +20,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				continue;
 			}
-			const ImVec2 center = _layout.SlotCenter(slot);
+			const ImVec2 center = SlotCenter(slot);
 			const float radius = SlotRadius(slot);
 			if (image)
 			{
@@ -55,7 +55,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		for (int slot = 0; slot < _layout.slotCount; ++slot)
 		{
-			const ImVec2 center = _layout.SlotCenter(slot);
+			const ImVec2 center = SlotCenter(slot);
 			const float radius = SlotRadius(slot);
 			const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
 			const bool equipped = _scene.content.View(slot).state == Core::SlotState::kEquipped;
@@ -91,7 +91,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			if (image)
 			{
-				Image(*image, _layout.SlotCenter(slot), SlotRadius(slot) * 2.0f, Graphics::PremultipliedColor(_alpha));
+				Image(*image, SlotCenter(slot), SlotRadius(slot) * 2.0f, Graphics::PremultipliedColor(_alpha));
 			}
 		}
 	}
@@ -113,7 +113,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
 				const float size = std::floor(Scaled(static_cast<float>(settings.slotIconSize)) * std::lerp(1.0f, settings.highlightedSlotSize, SlotGrowth(slot)));
-				Image(*icon, _layout.SlotCenter(slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(slot) * _alpha, std::lerp(settings.slotIconBrightness, 1.0f, hover)));
+				Image(*icon, SlotCenter(slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(slot) * _alpha, std::lerp(settings.slotIconBrightness, 1.0f, hover)));
 			}
 		}
 	}

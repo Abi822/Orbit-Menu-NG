@@ -102,7 +102,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (a_settings.enableSmoothAnimation)
 		{
-			_motion.smoothAnimation.Move(a_slot, a_slotCount, _motion.hover, moveAmount, _frameSeconds, a_settings);
+			_motion.smoothAnimation.Move(a_slot, a_slotCount, moveAmount, _frameSeconds, a_settings);
 		}
 	}
 }

@@ -195,6 +195,8 @@ namespace Orbit::Config
 		bool enableSmoothAnimation{};
 		float smoothAnimationTime{};
 		float smoothAnimationSpread{};
+		std::int32_t highlightedSlotOffsetX{};
+		std::int32_t highlightedSlotOffsetY{};
 		static constexpr float kMinMouseSensitivity = 0.1f;
 		static constexpr float kMaxMouseSensitivity = 5.0f;
 		static constexpr std::int32_t kMinItemDescriptionToSlotDistance = 10;
@@ -239,7 +241,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMinReleaseToEquipHighlight = 0;
 		static constexpr std::int32_t kMaxReleaseToEquipHighlight = 50;
 		static constexpr float kMinSmoothAnimationSpread = 0.0f;
-		static constexpr float kMaxSmoothAnimationSpread = 3.0f;
+		static constexpr float kMaxSmoothAnimationSpread = 10.0f;
 		static constexpr std::int32_t kMinTextSize = 8;
 		static constexpr std::int32_t kMaxTextSize = 32;
 		static constexpr std::int32_t kMinSlotSize = 50;

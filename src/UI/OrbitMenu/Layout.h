@@ -49,9 +49,10 @@ namespace Orbit::UI::OrbitMenu
 			return center + Core::DirectionFromAngle(a_angle) * a_distance;
 		}
 
-		ImVec2 SlotCenter(int a_slot) const
+		ImVec2 SlotCenter(int a_slot, ImVec2 a_offset) const
 		{
-			return PointAt(Core::SlotCenterAngle(a_slot, slotCount), slotDistance);
+			const ImVec2 distance{slotDistance + a_offset.x, slotDistance + a_offset.y};
+			return center + Core::DirectionFromAngle(Core::SlotCenterAngle(a_slot, slotCount)) * distance;
 		}
 
 		ImVec2 ItemDescriptionBackgroundVertex(int a_index, float a_radius) const

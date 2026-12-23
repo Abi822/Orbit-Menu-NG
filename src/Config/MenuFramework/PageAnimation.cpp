@@ -22,6 +22,8 @@ namespace Orbit::Config::MenuFramework
 		SeparatorText(Translation::Translate("Highlight"));
 		Slider("Highlight Speed##orbit", _settings.highlightSpeed, Settings::kMinHighlightSpeed, Settings::kMaxHighlightSpeed, "%.1f");
 		Slider("Highlighted Slot Size##orbit", _settings.highlightedSlotSize, Settings::kMinHighlightedSlotSize, Settings::kMaxHighlightedSlotSize, "%.2f");
+		Number("Highlighted Slot Offset X##orbit", _settings.highlightedSlotOffsetX, Settings::kMinSlotPosition, Settings::kMaxSlotPosition);
+		Number("Highlighted Slot Offset Y##orbit", _settings.highlightedSlotOffsetY, Settings::kMinSlotPosition, Settings::kMaxSlotPosition);
 		Number("Highlighted Slot Border Width##orbit", _settings.highlightedSlotBorderWidth, Settings::kMinHighlightedSlotBorderWidth, Settings::kMaxHighlightedSlotBorderWidth);
 		Slider("Slot Icon Brightness##orbit", _settings.slotIconBrightness, Settings::kMinSlotIconBrightness, Settings::kMaxSlotIconBrightness, "%.2f");
 		Number("Release To Equip Highlight##orbit", _settings.releaseToEquipHighlight, Settings::kMinReleaseToEquipHighlight, Settings::kMaxReleaseToEquipHighlight);

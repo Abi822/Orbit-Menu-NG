@@ -1,95 +1,62 @@
 #include "UI/OrbitMenu/SmoothAnimation.h"
-#include "Core/OrbitMath.h"
 
 namespace Orbit::UI::OrbitMenu
 {
-	constexpr float kTolerance = 0.0001f;
-
-	static float HoverAmount(int a_slot, const Core::PerSlot<float> &a_hover)
+	static int NextSlot(int a_from, int a_to, int a_slotCount)
 	{
-		if (a_slot != Core::kSlotNone)
-		{
-			return 1.0f;
-		}
-		float hoverAmount = 0.0f;
-		for (const float hover : a_hover)
-		{
-			hoverAmount += hover;
-		}
-		return std::min(1.0f, hoverAmount);
+		const int slotsAhead = (a_to - a_from + a_slotCount) % a_slotCount;
+		const int step = slotsAhead * 2 <= a_slotCount ? 1 : a_slotCount - 1;
+		return (a_from + step) % a_slotCount;
 	}
 
 	void SmoothAnimation::Reset()
 	{
 		_growth.fill(0.0f);
-		_width = 1.0f;
-		_shown = false;
+		_trail.fill(0.0f);
+		_lastSlot = Core::kSlotNone;
 	}
 
-	void SmoothAnimation::Move(int a_slot, int a_slotCount, const Core::PerSlot<float> &a_hover, float a_moveAmount, float a_frameSeconds, const Config::Settings &a_settings)
+	void SmoothAnimation::Move(int a_slot, int a_slotCount, float a_moveAmount, float a_frameSeconds, const Config::Settings &a_settings)
 	{
-		float targetWidth = 1.0f;
-		if (a_slot != Core::kSlotNone)
+		const float oneSlot = 1.0f / (a_settings.smoothAnimationSpread + 1.0f);
+		GoToSlot(a_slot, a_slotCount, oneSlot);
+		if (a_settings.animationSpeed > 0.0f && a_settings.smoothAnimationTime > 0.0f)
 		{
-			const float distance = MovePosition(a_slot, a_slotCount, a_frameSeconds, a_settings);
-			targetWidth += a_settings.smoothAnimationSpread * distance;
+			ShortenTrail(oneSlot * a_frameSeconds * a_settings.animationSpeed / a_settings.smoothAnimationTime);
 		}
-		_width += (targetWidth - _width) * a_moveAmount;
-		MoveGrowth(a_slotCount, HoverAmount(a_slot, a_hover), a_moveAmount);
-	}
-
-	float SmoothAnimation::MovePosition(int a_slot, int a_slotCount, float a_frameSeconds, const Config::Settings &a_settings)
-	{
-		const auto slot = static_cast<float>(a_slot);
-		const auto slotCount = static_cast<float>(a_slotCount);
-		if (!_shown)
+		else
 		{
-			_position = slot;
+			ShortenTrail(1.0f);
 		}
-		const float distance = std::remainder(slot - _position, slotCount);
-		if (a_settings.animationSpeed <= 0.0f || a_settings.smoothAnimationTime <= 0.0f || std::fabs(distance) < kTolerance)
+		for (std::size_t i = 0; i < _growth.size(); ++i)
 		{
-			_position = slot;
-			return 0.0f;
-		}
-		const float slotsPerSecond = 3.0f * a_settings.animationSpeed / a_settings.smoothAnimationTime;
-		const float maxStep = slotsPerSecond * a_frameSeconds;
-		const float step = distance * (1.0f - std::exp(-a_frameSeconds * slotsPerSecond));
-		_position = std::fmod(_position + std::clamp(step, -maxStep, maxStep) + slotCount, slotCount);
-		return std::min(1.0f, std::fabs(distance));
-	}
-
-	void SmoothAnimation::MoveGrowth(int a_slotCount, float a_hoverAmount, float a_moveAmount)
-	{
-		_shown = false;
-		for (int slot = 0; slot < Core::kMaxSlots; ++slot)
-		{
-			const float target = TargetGrowth(slot, a_slotCount, a_hoverAmount);
-			float &growth = _growth[static_cast<std::size_t>(slot)];
-			growth += (target - growth) * a_moveAmount;
-			if (std::fabs(target - growth) < kTolerance)
+			if (static_cast<int>(i) == a_slot)
 			{
-				growth = target;
+				_trail[i] = 1.0f;
 			}
-			if (growth > 0.0f)
+			_growth[i] += (_trail[i] - _growth[i]) * a_moveAmount;
+		}
+	}
+
+	void SmoothAnimation::GoToSlot(int a_slot, int a_slotCount, float a_oneSlot)
+	{
+		const bool fromSlotToSlot = _lastSlot != Core::kSlotNone && a_slot != Core::kSlotNone && std::max(_lastSlot, a_slot) < a_slotCount;
+		while (_lastSlot != a_slot)
+		{
+			_lastSlot = fromSlotToSlot ? NextSlot(_lastSlot, a_slot, a_slotCount) : a_slot;
+			ShortenTrail(a_oneSlot);
+			if (_lastSlot != Core::kSlotNone)
 			{
-				_shown = true;
+				_trail[static_cast<std::size_t>(_lastSlot)] = 1.0f;
 			}
 		}
 	}
 
-	float SmoothAnimation::TargetGrowth(int a_slot, int a_slotCount, float a_hoverAmount) const
+	void SmoothAnimation::ShortenTrail(float a_amount)
 	{
-		if (a_slot >= a_slotCount)
+		for (float &trail : _trail)
 		{
-			return 0.0f;
+			trail = std::max(0.0f, trail - a_amount);
 		}
-		const float distance = std::fabs(std::remainder(static_cast<float>(a_slot) - _position, static_cast<float>(a_slotCount)));
-		if (distance + kTolerance >= _width)
-		{
-			return 0.0f;
-		}
-		const float wave = std::cos(Core::kPi * distance / (2.0f * _width));
-		return a_hoverAmount * wave * wave;
 	}
 }

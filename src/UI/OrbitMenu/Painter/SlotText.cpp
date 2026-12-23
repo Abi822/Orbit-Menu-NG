@@ -25,7 +25,7 @@ namespace Orbit::UI::OrbitMenu
 
 	ImVec2 Painter::NameAt(int a_slot) const
 	{
-		const ImVec2 center = _layout.SlotCenter(a_slot);
+		const ImVec2 center = SlotCenter(a_slot);
 		const auto &settings = _scene.settings;
 		return {center.x + Scaled(static_cast<float>(settings.slotNameX)), center.y + SlotRadius(a_slot) + Scaled(8.0f + static_cast<float>(settings.slotNameY))};
 	}
@@ -47,7 +47,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				if (settings.showSlotEmpty)
 				{
-					TextCentered(TextSize(settings.slotEmptyTextSize), _layout.SlotCenter(slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
+					TextCentered(TextSize(settings.slotEmptyTextSize), SlotCenter(slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
 				}
 				continue;
 			}
@@ -79,7 +79,7 @@ namespace Orbit::UI::OrbitMenu
 			const auto &key = _scene.content.Text(slot).key;
 			if (!key.text.empty())
 			{
-				const ImVec2 at = _layout.SlotCenter(slot) + side * (SlotRadius(slot) * Layout::kSlotKeyInset);
+				const ImVec2 at = SlotCenter(slot) + side * (SlotRadius(slot) * Layout::kSlotKeyInset);
 				const float alpha = SlotAlpha(slot);
 				keys.push_back({at, size, key, Fade(_colors.slotKey, alpha), alpha});
 			}
@@ -136,7 +136,7 @@ namespace Orbit::UI::OrbitMenu
 		else
 		{
 			const float radius = SlotRadius(a_slot) - Scaled(kSlotInnerRingInset + kSlotTextMargin);
-			at = TextInsideCircle(_layout.SlotCenter(a_slot), radius, position, {a_line.Width(a_size), a_size});
+			at = TextInsideCircle(SlotCenter(a_slot), radius, position, {a_line.Width(a_size), a_size});
 		}
 		TextAt(a_size, at, Fade(a_color, SlotAlpha(a_slot)), a_line.text);
 	}

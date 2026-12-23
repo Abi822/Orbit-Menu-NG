@@ -56,6 +56,7 @@ namespace Orbit::UI::OrbitMenu
 		float TextSize(std::int32_t a_size) const;
 		float LineThickness(float a_thickness) const;
 		float SlotGrowth(int a_slot) const;
+		ImVec2 SlotCenter(int a_slot) const;
 		float SlotRadius(int a_slot) const;
 		float SlotAlpha(int a_slot) const;
 		void Bend(int a_firstVertex, int a_controlsHintVertex) const;

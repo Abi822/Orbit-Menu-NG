@@ -71,6 +71,12 @@ namespace Orbit::UI::OrbitMenu
 		return _scene.motion.hover[static_cast<std::size_t>(a_slot)];
 	}
 
+	ImVec2 Painter::SlotCenter(int a_slot) const
+	{
+		const ImVec2 offset{static_cast<float>(_scene.settings.highlightedSlotOffsetX), static_cast<float>(_scene.settings.highlightedSlotOffsetY)};
+		return _layout.SlotCenter(a_slot, offset * Scaled(SlotGrowth(a_slot)));
+	}
+
 	float Painter::SlotRadius(int a_slot) const
 	{
 		return _layout.slotRadius * std::lerp(1.0f, _scene.settings.highlightedSlotSize, SlotGrowth(a_slot));
