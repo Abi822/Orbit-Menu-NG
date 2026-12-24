@@ -1,4 +1,4 @@
-#include "UI/OrbitMenu/Animation.h"
+#include "UI/OrbitMenu/Animation/Animation.h"
 #include "Core/OrbitMath.h"
 
 namespace Orbit::UI::OrbitMenu

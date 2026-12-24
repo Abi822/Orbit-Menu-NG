@@ -3,7 +3,7 @@
 #include "Config/Settings.h"
 #include "Core/Slots.h"
 #include "UI/OrbitMenu/MenuInput.h"
-#include "UI/OrbitMenu/SmoothAnimation.h"
+#include "UI/OrbitMenu/Animation/SmoothAnimation.h"
 
 namespace Orbit::UI::OrbitMenu
 {

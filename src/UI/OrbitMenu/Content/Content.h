@@ -7,9 +7,9 @@
 #include "Input/KeyBinds.h"
 #include "UI/Graphics/TextMeasure.h"
 #include "UI/OrbitMenu/MenuInput.h"
-#include "UI/OrbitMenu/IconCache.h"
-#include "UI/OrbitMenu/ItemDescriptionLayout.h"
-#include "UI/OrbitMenu/Palette.h"
+#include "UI/OrbitMenu/Icons/IconRequest.h"
+#include "UI/OrbitMenu/Layout/ItemDescriptionLayout.h"
+#include "UI/OrbitMenu/Content/Palette.h"
 #include "UI/Skins/Skin.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -47,7 +47,6 @@ namespace Orbit::UI::OrbitMenu
 	{
 	public:
 		void Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input);
-		void PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		const Core::SlotView &View(int a_slot) const { return _views[static_cast<std::size_t>(a_slot)]; }
 		const SlotText &Text(int a_slot) const { return _text[static_cast<std::size_t>(a_slot)]; }
 		const ItemDescriptionLayout &Description(int a_slot) const { return _descriptions[static_cast<std::size_t>(a_slot)]; }
@@ -58,7 +57,6 @@ namespace Orbit::UI::OrbitMenu
 		const TextLine &NoSlotsLabel() const { return _noSlotsLabel; }
 		const Core::PerSlot<IconRequest> &IconRequests() const { return _iconRequests; }
 		std::uint32_t IconChangeCount() const { return _iconChanges; }
-		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
 		int Page() const { return _page; }
 		const Palette &Colors() const { return _colors; }
 		const std::vector<HintAction> &ControlsHint() const { return _controlsHint; }
@@ -85,7 +83,6 @@ namespace Orbit::UI::OrbitMenu
 		std::uint32_t _iconChanges = 1;
 		Core::PerSlot<Core::SlotView> _views{};
 		Core::PerSlot<IconRequest> _iconRequests{};
-		std::vector<IconRequest> _pageIcons;
 		Core::PerSlot<SlotText> _text{};
 		Core::PerSlot<ItemDescriptionLayout> _descriptions{};
 		Palette _colors{};

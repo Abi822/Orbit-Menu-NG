@@ -1,4 +1,4 @@
-#include "UI/OrbitMenu/Palette.h"
+#include "UI/OrbitMenu/Content/Palette.h"
 
 namespace Orbit::UI::OrbitMenu
 {

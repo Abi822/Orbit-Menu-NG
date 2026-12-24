@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Config/Settings.h"
-#include "UI/OrbitMenu/Layout.h"
+#include "UI/OrbitMenu/Layout/Layout.h"
 
 namespace Orbit::UI::OrbitMenu
 {

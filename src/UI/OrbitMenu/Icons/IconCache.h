@@ -1,20 +1,12 @@
 #pragma once
 
 #include "Config/Settings.h"
-#include "Core/SlotView.h"
 #include "Core/Slots.h"
 #include "UI/Graphics/GpuTexture.h"
+#include "UI/OrbitMenu/Icons/IconRequest.h"
 
 namespace Orbit::UI::OrbitMenu
 {
-	struct IconRequest
-	{
-		std::filesystem::path skinFile;
-		Core::ItemIcon icon;
-		bool IsEmpty() const { return skinFile.empty() && icon.label.empty(); }
-		bool operator==(const IconRequest &) const = default;
-	};
-
 	enum class IconSize
 	{
 		kSlot,

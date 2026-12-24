@@ -1,6 +1,5 @@
 #include "UI/OrbitMenu/Content/Content.h"
 #include "Items/EquipController.h"
-#include "Items/Pages.h"
 #include "Items/ItemSlotStacking.h"
 #include "Items/SlotStore.h"
 #include "Items/SlotViewBuilder.h"
@@ -8,61 +7,6 @@
 
 namespace Orbit::UI::OrbitMenu
 {
-	static IconRequest GetIconRequest(const Core::SlotView &a_view, const Skins::Skin &a_skin)
-	{
-		IconRequest request;
-		if (a_view.state == Core::SlotState::kEmpty)
-		{
-			return request;
-		}
-		if (const auto *form = RE::TESForm::LookupByID(a_view.formID))
-		{
-			request.skinFile = a_skin.IconFile(*form, a_view.type);
-		}
-		if (request.skinFile.empty())
-		{
-			request.icon = a_view.icon;
-		}
-		return request;
-	}
-
-	static ItemDescriptionLayout LayoutDescription(const Core::ItemDescription &a_description, bool a_hasIcon, const Graphics::TextMeasure &a_text, const Config::Settings &a_settings)
-	{
-		if (!a_settings.showItemDescription)
-		{
-			return {};
-		}
-		if (a_settings.staticItemDescription)
-		{
-			return ItemDescriptionLayout::ComputeStaticDescription(a_text, a_description, a_settings);
-		}
-		return ItemDescriptionLayout::ComputeDynamicDescription(a_text, a_description, a_settings, a_hasIcon);
-	}
-
-	void Content::PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin)
-	{
-		_pageIcons.clear();
-		if (!a_settings.enablePages)
-		{
-			return;
-		}
-		auto settings = a_settings;
-		settings.showItemDescription = false;
-		const auto pages = Items::Pages::Get().Snapshot();
-		const auto pageCount = static_cast<std::size_t>(a_settings.numberOfPages);
-		for (std::size_t page = 0; page < pageCount; ++page)
-		{
-			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))
-			{
-				auto icon = GetIconRequest(view, a_skin);
-				if (!icon.IsEmpty())
-				{
-					_pageIcons.push_back(std::move(icon));
-				}
-			}
-		}
-	}
-
 	int Content::FirstFilledSlot() const
 	{
 		for (int slot = 0; slot < Core::kMaxSlots; ++slot)
@@ -107,8 +51,8 @@ namespace Orbit::UI::OrbitMenu
 		Core::PerSlot<IconRequest> icons;
 		for (std::size_t i = 0; i < _views.size(); ++i)
 		{
-			icons[i] = GetIconRequest(_views[i], a_skin);
-			_descriptions[i] = LayoutDescription(_views[i].description, !icons[i].IsEmpty(), a_text, a_settings);
+			icons[i] = IconRequest::FindIcon(_views[i], a_skin);
+			_descriptions[i] = ItemDescriptionLayout::PlaceItemDescription(a_text, _views[i].description, a_settings, !icons[i].IsEmpty());
 			RefreshSlotText(i, a_text, a_settings);
 		}
 		if (icons != _iconRequests)

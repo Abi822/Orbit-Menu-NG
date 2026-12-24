@@ -2,9 +2,10 @@
 
 #include "Config/Settings.h"
 #include "Integration/ImGuiIcons/KeyIcons.h"
-#include "UI/OrbitMenu/Animation.h"
+#include "UI/OrbitMenu/Animation/Animation.h"
 #include "UI/OrbitMenu/Content/Content.h"
-#include "UI/OrbitMenu/IconCache.h"
+#include "UI/OrbitMenu/Icons/IconCache.h"
+#include "UI/OrbitMenu/Icons/IconPreload.h"
 #include "UI/OrbitMenu/MenuInput.h"
 #include "UI/Skins/Skin.h"
 #include "UI/Skins/SkinImages.h"
@@ -43,5 +44,6 @@ namespace Orbit::UI::OrbitMenu
 		Integration::ImGuiIcons::KeyIcons _keyIcons;
 		Content _content;
 		IconCache _icons;
+		IconPreload _iconPreload;
 	};
 }

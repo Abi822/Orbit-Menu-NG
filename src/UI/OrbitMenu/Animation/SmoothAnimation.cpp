@@ -1,4 +1,4 @@
-#include "UI/OrbitMenu/SmoothAnimation.h"
+#include "UI/OrbitMenu/Animation/SmoothAnimation.h"
 
 namespace Orbit::UI::OrbitMenu
 {

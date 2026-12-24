@@ -1,5 +1,5 @@
-#include "UI/OrbitMenu/ItemDescriptionLayout.h"
-#include "UI/OrbitMenu/Layout.h"
+#include "UI/OrbitMenu/Layout/ItemDescriptionLayout.h"
+#include "UI/OrbitMenu/Layout/Layout.h"
 #include <cfloat>
 #include <ranges>
 #include <span>
@@ -396,7 +396,7 @@ namespace Orbit::UI::OrbitMenu
 		return sizes;
 	}
 
-	ItemDescriptionLayout ItemDescriptionLayout::ComputeDynamicDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon)
+	static ItemDescriptionLayout ComputeDynamicDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon)
 	{
 		const float iconSize = a_hasIcon && a_settings.showItemIconDescription ? static_cast<float>(a_settings.itemIconDescriptionSize) : 0.0f;
 		ItemDescriptionLayout layout;
@@ -450,7 +450,7 @@ namespace Orbit::UI::OrbitMenu
 		return layout;
 	}
 
-	ItemDescriptionLayout ItemDescriptionLayout::ComputeStaticDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings)
+	static ItemDescriptionLayout ComputeStaticDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings)
 	{
 		ItemDescriptionLayout layout;
 		if (a_description.name.empty())
@@ -479,5 +479,18 @@ namespace Orbit::UI::OrbitMenu
 			layout.pieces.push_back(std::move(piece));
 		}
 		return layout;
+	}
+
+	ItemDescriptionLayout ItemDescriptionLayout::PlaceItemDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon)
+	{
+		if (!a_settings.showItemDescription)
+		{
+			return {};
+		}
+		if (a_settings.staticItemDescription)
+		{
+			return ComputeStaticDescription(a_text, a_description, a_settings);
+		}
+		return ComputeDynamicDescription(a_text, a_description, a_settings, a_hasIcon);
 	}
 }

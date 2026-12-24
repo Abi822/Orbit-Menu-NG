@@ -1,6 +1,6 @@
 #include "UI/OrbitMenu/OrbitRenderer.h"
 #include "Input/InputManager.h"
-#include "UI/OrbitMenu/Layout.h"
+#include "UI/OrbitMenu/Layout/Layout.h"
 #include "UI/OrbitMenu/Painter/Painter.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -21,13 +21,13 @@ namespace Orbit::UI::OrbitMenu
 	void OrbitRenderer::PreloadContent(ImFont &a_font)
 	{
 		UpdateContent(a_font, kPreloadInput);
-		_content.PreloadPageIcons(_settings, _skin);
+		_iconPreload.FindPageIcons(_settings, _skin);
 	}
 
 	void OrbitRenderer::PreloadImages(ImVec2 a_display)
 	{
 		UpdateImages(a_display, kPreloadInput.gamepad);
-		_icons.Preload(_content.PageIcons());
+		_icons.Preload(_iconPreload.PageIcons());
 	}
 
 	void OrbitRenderer::Draw(ImDrawList &a_drawList, ImFont &a_font, ImVec2 a_display)
