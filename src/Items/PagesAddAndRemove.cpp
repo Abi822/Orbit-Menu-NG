@@ -33,7 +33,7 @@ namespace Orbit::Items
 		}
 		_slotCounts[static_cast<std::size_t>(page)] = slotCount + 1;
 		++_changes;
-		logger::info("Pages Add And Remove: Page {} slot {} added", page + 1, slotCount + 1);
+		logger::info("Pages Add And Remove: Page {} Slot {} added", page + 1, slotCount + 1);
 	}
 
 	void PagesAddAndRemove::Remove(int a_slot, const Config::Settings &a_settings)
@@ -53,7 +53,7 @@ namespace Orbit::Items
 		const auto item = SlotStore::Get().Slot(a_slot);
 		if (!item.IsEmpty())
 		{
-			logger::info("Pages Add And Remove: Page {} slot {} cleared: {}", page + 1, a_slot + 1, item.name);
+			logger::info("Pages Add And Remove: Page {} Slot {} cleared: {}", page + 1, a_slot + 1, item.name);
 			ItemSlotStacking::Get().RemoveItem(a_slot, a_settings);
 			return;
 		}
@@ -61,7 +61,7 @@ namespace Orbit::Items
 		ItemSlotStacking::Get().RemoveSlot(page, a_slot, slotCount);
 		_slotCounts[static_cast<std::size_t>(page)] = slotCount - 1;
 		++_changes;
-		logger::info("Pages Add And Remove: Page {} slot {} removed, {} slot(s) left", page + 1, a_slot + 1, slotCount - 1);
+		logger::info("Pages Add And Remove: Page {} Slot {} removed, {} Slot(s) left", page + 1, a_slot + 1, slotCount - 1);
 	}
 
 	void PagesAddAndRemove::RemoveAllSlots()
@@ -72,7 +72,7 @@ namespace Orbit::Items
 		ItemSlotStacking::Get().Revert();
 		_slotCounts.fill(Core::kNoSlots);
 		++_changes;
-		logger::info("Pages Add And Remove: All slots removed");
+		logger::info("Pages Add And Remove: All Slots removed");
 	}
 
 	void PagesAddAndRemove::AddPage(const Config::Settings &a_settings)
