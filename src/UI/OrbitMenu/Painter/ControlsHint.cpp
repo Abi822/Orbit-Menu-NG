@@ -51,7 +51,7 @@ namespace Orbit::UI::OrbitMenu
 
 		const float barDistance = a_height * (1.0f + kGapBetweenBars);
 		const float neededHeight = barDistance * static_cast<float>(bars.size() - 1) + a_height * (1.0f + kBarBottomGap);
-		ImVec2 at = _layout.center + ImVec2{Scaled(static_cast<float>(settings.controlsHintX)), Scaled(static_cast<float>(settings.controlsHintY))};
+		ImVec2 at = _layout.center + ScaledOffset(settings.controlsHintX, settings.controlsHintY);
 		at.y = std::min(at.y, _display.y - neededHeight);
 		for (auto &bar : bars)
 		{

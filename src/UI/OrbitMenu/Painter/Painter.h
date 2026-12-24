@@ -42,10 +42,11 @@ namespace Orbit::UI::OrbitMenu
 		static constexpr std::size_t kEdgeSegments = 8;
 		static constexpr float kSlotInnerRingInset = 6.0f;
 		static constexpr float kHidden = 0.01f;
-		static constexpr float kMissingAlpha = 0.45f;
 		float Scaled(float a_size) const;
+		ImVec2 ScaledOffset(std::int32_t a_x, std::int32_t a_y) const;
 		float TextSize(std::int32_t a_size) const;
 		float LineThickness(float a_thickness) const;
+		float SlotHover(int a_slot) const;
 		float SlotGrowth(int a_slot) const;
 		ImVec2 SlotCenter(int a_slot) const;
 		float SlotRadius(int a_slot) const;

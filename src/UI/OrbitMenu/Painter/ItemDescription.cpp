@@ -103,8 +103,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		const auto &view = content.View(_descriptionSlot);
-		if (const auto icon = _scene.icons.Find(_descriptionSlot, IconSize::kItemDescription); icon && view.state != Core::SlotState::kEmpty)
+		if (const auto icon = _scene.icons.Find(_descriptionSlot, IconSize::kItemDescription); icon && content.View(_descriptionSlot).state != Core::SlotState::kEmpty)
 		{
 			const float iconSize = static_cast<float>(settings.itemIconDescriptionSize);
 			const float top = settings.showItemDescription ? content.Description(_descriptionSlot).iconTop : -iconSize * 0.5f;
@@ -112,10 +111,10 @@ namespace Orbit::UI::OrbitMenu
 			ImVec2 center{_layout.center.x, _layout.center.y + Scaled(top) + size * 0.5f};
 			if (settings.staticItemDescription)
 			{
-				center = _layout.center + ImVec2{Scaled(static_cast<float>(settings.itemIconDescriptionX)), Scaled(static_cast<float>(settings.itemIconDescriptionY))};
+				center = _layout.center + ScaledOffset(settings.itemIconDescriptionX, settings.itemIconDescriptionY);
 			}
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*icon, center, size, Graphics::PremultipliedColor((view.state == Core::SlotState::kMissing ? kMissingAlpha : 1.0f) * _descriptionAlpha * _alpha));
+			Image(*icon, center, size, Graphics::PremultipliedColor(SlotAlpha(_descriptionSlot) * _descriptionAlpha * _alpha));
 		}
 	}
 
@@ -136,7 +135,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				color = _colors.description;
 			}
-			TextAt(piece.size * _layout.scale, _layout.center + piece.topLeft * _layout.scale, Fade(color, _descriptionAlpha), piece.text);
+			TextAt(Scaled(piece.size), _layout.center + piece.topLeft * _layout.scale, Fade(color, _descriptionAlpha), piece.text);
 		}
 	}
 }

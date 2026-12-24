@@ -32,7 +32,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		const auto &motion = _scene.motion;
 		const float flash = a_slot == motion.flashSlot ? motion.flash : 0.0f;
-		const float glow = std::max(motion.hover[static_cast<std::size_t>(a_slot)], flash);
+		const float glow = std::max(SlotHover(a_slot), flash);
 		if (glow <= kHidden)
 		{
 			return;
@@ -71,7 +71,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		const ImVec2 center = SlotCenter(a_slot);
 		const float radius = SlotRadius(a_slot);
-		const float hover = _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+		const float hover = SlotHover(a_slot);
 		const bool equipped = _scene.content.View(a_slot).state == Core::SlotState::kEquipped;
 
 		_drawList.AddCircleFilled(center, radius, Color(_colors.slotFill, _alpha), kCircleSegments);
@@ -114,8 +114,8 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (const auto icon = _scene.icons.Find(a_slot, IconSize::kSlot))
 		{
-			const ImVec2 offset{Scaled(static_cast<float>(settings.slotIconX)), Scaled(static_cast<float>(settings.slotIconY))};
-			const float hover = _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+			const ImVec2 offset = ScaledOffset(settings.slotIconX, settings.slotIconY);
+			const float hover = SlotHover(a_slot);
 			const float size = std::floor(Scaled(static_cast<float>(settings.slotIconSize)) * std::lerp(1.0f, settings.highlightedSlotSize, SlotGrowth(a_slot)));
 			Graphics::PremultipliedDraw premultiplied{_drawList};
 			Image(*icon, SlotCenter(a_slot) + offset, size, Graphics::PremultipliedColor(SlotAlpha(a_slot) * _alpha, std::lerp(settings.slotIconBrightness, 1.0f, hover)));

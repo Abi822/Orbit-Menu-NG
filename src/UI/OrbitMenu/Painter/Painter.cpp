@@ -19,7 +19,7 @@ namespace Orbit::UI::OrbitMenu
 		const bool closingAfterHighlight = !a_scene.input.open && a_scene.motion.pointerValid;
 		_hasLastEquipped = a_scene.settings.showLastEquippedItem && lastEquippedSlot != Core::kSlotNone && !closingAfterHighlight &&
 						   a_scene.content.View(lastEquippedSlot).state == Core::SlotState::kEquipped;
-		if (_hasLastEquipped && 1.0f - _hoverAmount > _hoverAmount)
+		if (_hasLastEquipped && _hoverAmount < 0.5f)
 		{
 			_descriptionSlot = lastEquippedSlot;
 			_descriptionAlpha = 1.0f - _hoverAmount;
@@ -29,6 +29,11 @@ namespace Orbit::UI::OrbitMenu
 	float Painter::Scaled(float a_size) const
 	{
 		return a_size * _layout.scale;
+	}
+
+	ImVec2 Painter::ScaledOffset(std::int32_t a_x, std::int32_t a_y) const
+	{
+		return {Scaled(static_cast<float>(a_x)), Scaled(static_cast<float>(a_y))};
 	}
 
 	float Painter::TextSize(std::int32_t a_size) const
@@ -41,13 +46,18 @@ namespace Orbit::UI::OrbitMenu
 		return std::max(1.0f, Scaled(a_thickness));
 	}
 
+	float Painter::SlotHover(int a_slot) const
+	{
+		return _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+	}
+
 	float Painter::SlotGrowth(int a_slot) const
 	{
 		if (_scene.settings.enableSmoothAnimation)
 		{
 			return _scene.motion.smoothAnimation.Growth(a_slot);
 		}
-		return _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+		return SlotHover(a_slot);
 	}
 
 	ImVec2 Painter::SlotCenter(int a_slot) const
@@ -66,7 +76,7 @@ namespace Orbit::UI::OrbitMenu
 		switch (_scene.content.View(a_slot).state)
 		{
 		case Core::SlotState::kMissing:
-			return kMissingAlpha;
+			return 0.45f;
 		case Core::SlotState::kEmpty:
 			return 0.7f;
 		default:

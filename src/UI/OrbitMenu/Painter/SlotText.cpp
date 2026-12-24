@@ -3,6 +3,7 @@
 namespace Orbit::UI::OrbitMenu
 {
 	constexpr int kSlotKeySegments = 24;
+	constexpr float kSlotKeyInset = 0.72f;
 	constexpr float kSlotTextMargin = 8.0f;
 
 	static ImVec2 PositionSide(Config::SlotTextPosition a_position)
@@ -47,7 +48,7 @@ namespace Orbit::UI::OrbitMenu
 
 		const auto &text = content.Text(a_slot);
 		const float nameSize = TextSize(settings.slotNameTextSize);
-		const float hover = _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+		const float hover = SlotHover(a_slot);
 		const ImVec4 nameColor = Fade(Mix(_colors.slotName, _colors.slotNameHovered, hover), alpha);
 		ImVec2 at = NameAt(a_slot);
 		for (const auto &line : text.title)
@@ -73,7 +74,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return;
 		}
-		const ImVec2 at = SlotCenter(a_slot) + KeySide() * (SlotRadius(a_slot) * Layout::kSlotKeyInset);
+		const ImVec2 at = SlotCenter(a_slot) + KeySide() * (SlotRadius(a_slot) * kSlotKeyInset);
 		const float size = TextSize(_scene.settings.slotKeyTextSize);
 		const float alpha = SlotAlpha(a_slot);
 		if (const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground))
