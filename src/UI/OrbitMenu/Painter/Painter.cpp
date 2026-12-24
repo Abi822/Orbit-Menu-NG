@@ -26,27 +26,6 @@ namespace Orbit::UI::OrbitMenu
 		}
 	}
 
-	void Painter::Paint() const
-	{
-		DrawBackground();
-		const int firstVertex = _drawList.VtxBuffer.Size;
-		DrawItemDescriptionBackground();
-		DrawPointer();
-		DrawSlotGlow();
-		DrawSlotBackgrounds();
-		DrawItemDescriptionIcon();
-		DrawSlotIcons();
-		DrawSlotLabels();
-		DrawSlotKeys();
-		DrawHands();
-		DrawEquipped();
-		DrawItemDescription();
-		const int controlsHintVertex = _drawList.VtxBuffer.Size;
-		DrawControlsHint();
-		DrawPageIndicator();
-		Bend(firstVertex, controlsHintVertex);
-	}
-
 	float Painter::Scaled(float a_size) const
 	{
 		return a_size * _layout.scale;

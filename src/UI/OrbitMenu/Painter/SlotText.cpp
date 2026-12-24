@@ -30,90 +30,66 @@ namespace Orbit::UI::OrbitMenu
 		return {center.x + Scaled(static_cast<float>(settings.slotNameX)), center.y + SlotRadius(a_slot) + Scaled(8.0f + static_cast<float>(settings.slotNameY))};
 	}
 
-	void Painter::DrawSlotLabels() const
+	void Painter::DrawSlotName(int a_slot) const
 	{
 		const auto &settings = _scene.settings;
 		const auto &content = _scene.content;
+		const auto state = content.View(a_slot).state;
+		const float alpha = SlotAlpha(a_slot);
+		if (state == Core::SlotState::kEmpty)
+		{
+			if (settings.showSlotEmpty)
+			{
+				TextCentered(TextSize(settings.slotEmptyTextSize), SlotCenter(a_slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
+			}
+			return;
+		}
+
+		const auto &text = content.Text(a_slot);
 		const float nameSize = TextSize(settings.slotNameTextSize);
-		if (_layout.slotCount == Core::kNoSlots)
+		const float hover = _scene.motion.hover[static_cast<std::size_t>(a_slot)];
+		const ImVec4 nameColor = Fade(Mix(_colors.slotName, _colors.slotNameHovered, hover), alpha);
+		ImVec2 at = NameAt(a_slot);
+		for (const auto &line : text.title)
 		{
-			TextCentered(TextSize(settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), content.NoSlotsLabel());
+			Text(nameSize, at, nameColor, line);
+			at.y += nameSize * Content::kTitleLineSpacing;
 		}
-		for (int slot = 0; slot < _layout.slotCount; ++slot)
+		if (state == Core::SlotState::kMissing)
 		{
-			const auto state = content.View(slot).state;
-			const float alpha = SlotAlpha(slot);
-			if (state == Core::SlotState::kEmpty)
-			{
-				if (settings.showSlotEmpty)
-				{
-					TextCentered(TextSize(settings.slotEmptyTextSize), SlotCenter(slot), Fade(_colors.slotEmpty, alpha), content.EmptyLabel());
-				}
-				continue;
-			}
-
-			const auto &text = content.Text(slot);
-			const float hover = _scene.motion.hover[static_cast<std::size_t>(slot)];
-			const ImVec4 nameColor = Fade(Mix(_colors.slotName, _colors.slotNameHovered, hover), alpha);
-			ImVec2 at = NameAt(slot);
-			for (const auto &line : text.title)
-			{
-				Text(nameSize, at, nameColor, line);
-				at.y += nameSize * Content::kTitleLineSpacing;
-			}
-			if (state == Core::SlotState::kMissing)
-			{
-				Text(nameSize * Content::kStatusRatio, at, _colors.slotNameDim, text.status);
-			}
+			Text(nameSize * Content::kStatusRatio, at, _colors.slotNameDim, text.status);
 		}
 	}
 
-	std::vector<Painter::SlotKey> Painter::SlotKeys() const
+	ImVec2 Painter::KeySide() const
 	{
-		const auto &settings = _scene.settings;
-		const ImVec2 side = PositionSide(static_cast<Config::SlotTextPosition>(settings.slotKeyPosition));
-		const float size = TextSize(settings.slotKeyTextSize);
-		std::vector<SlotKey> keys;
-		for (int slot = 0; slot < _layout.slotCount; ++slot)
-		{
-			const auto &key = _scene.content.Text(slot).key;
-			if (!key.text.empty())
-			{
-				const ImVec2 at = SlotCenter(slot) + side * (SlotRadius(slot) * Layout::kSlotKeyInset);
-				const float alpha = SlotAlpha(slot);
-				keys.push_back({at, size, key, Fade(_colors.slotKey, alpha), alpha});
-			}
-		}
-		return keys;
+		return PositionSide(static_cast<Config::SlotTextPosition>(_scene.settings.slotKeyPosition));
 	}
 
-	void Painter::DrawSlotKeys() const
+	void Painter::DrawSlotKey(int a_slot) const
 	{
-		const auto keys = SlotKeys();
+		const auto &key = _scene.content.Text(a_slot).key;
+		if (key.text.empty())
+		{
+			return;
+		}
+		const ImVec2 at = SlotCenter(a_slot) + KeySide() * (SlotRadius(a_slot) * Layout::kSlotKeyInset);
+		const float size = TextSize(_scene.settings.slotKeyTextSize);
+		const float alpha = SlotAlpha(a_slot);
 		if (const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			for (const auto &key : keys)
-			{
-				Image(*image, key.at, key.size * 2.0f, Graphics::PremultipliedColor(key.alpha * _alpha));
-			}
+			Image(*image, at, size * 2.0f, Graphics::PremultipliedColor(alpha * _alpha));
 		}
 		else
 		{
-			const bool border = _colors.slotKeyBorder.w > 0.0f;
-			for (const auto &key : keys)
+			_drawList.AddCircleFilled(at, size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
+			if (_colors.slotKeyBorder.w > 0.0f)
 			{
-				_drawList.AddCircleFilled(key.at, key.size, Color(_colors.slotKeyBackground, _alpha), kSlotKeySegments);
-				if (border)
-				{
-					_drawList.AddCircle(key.at, key.size, Color(_colors.slotKeyBorder, key.alpha * _alpha), kSlotKeySegments, LineThickness(1.0f));
-				}
+				_drawList.AddCircle(at, size, Color(_colors.slotKeyBorder, alpha * _alpha), kSlotKeySegments, LineThickness(1.0f));
 			}
 		}
-		for (const auto &key : keys)
-		{
-			TextCentered(key.size, key.at, key.color, key.text);
-		}
+		TextCentered(size, at, Fade(_colors.slotKey, alpha), key);
 	}
 
 	void Painter::DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const
@@ -141,31 +117,29 @@ namespace Orbit::UI::OrbitMenu
 		TextAt(a_size, at, Fade(a_color, SlotAlpha(a_slot)), a_line.text);
 	}
 
-	void Painter::DrawHands() const
+	void Painter::DrawHand(int a_slot) const
 	{
 		const auto &settings = _scene.settings;
-		if (!settings.showHand)
+		if (settings.showHand)
 		{
-			return;
-		}
-		const float size = TextSize(settings.handTextSize);
-		for (int slot = 0; slot < _layout.slotCount; ++slot)
-		{
-			DrawSlotText(slot, _scene.content.Text(slot).hand, settings.handPosition, size, _colors.hand);
+			DrawSlotText(a_slot, _scene.content.Text(a_slot).hand, settings.handPosition, TextSize(settings.handTextSize), _colors.hand);
 		}
 	}
 
-	void Painter::DrawEquipped() const
+	void Painter::DrawEquipped(int a_slot) const
 	{
 		const auto &settings = _scene.settings;
-		if (!settings.showEquipped)
+		if (settings.showEquipped)
 		{
-			return;
+			DrawSlotText(a_slot, _scene.content.Text(a_slot).equipped, settings.equippedPosition, TextSize(settings.equippedTextSize), _colors.equipped);
 		}
-		const float size = TextSize(settings.equippedTextSize);
-		for (int slot = 0; slot < _layout.slotCount; ++slot)
+	}
+
+	void Painter::DrawNoSlotsText() const
+	{
+		if (_layout.slotCount == Core::kNoSlots)
 		{
-			DrawSlotText(slot, _scene.content.Text(slot).equipped, settings.equippedPosition, size, _colors.equipped);
+			TextCentered(TextSize(_scene.settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), _scene.content.NoSlotsLabel());
 		}
 	}
 }

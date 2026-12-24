@@ -31,15 +31,6 @@ namespace Orbit::UI::OrbitMenu
 		void Paint() const;
 
 	private:
-		struct SlotKey
-		{
-			ImVec2 at;
-			float size;
-			const TextLine &text;
-			ImVec4 color;
-			float alpha;
-		};
-
 		struct HintBar
 		{
 			std::size_t firstAction;
@@ -73,18 +64,23 @@ namespace Orbit::UI::OrbitMenu
 		void DrawItemDescriptionIcon() const;
 		void DrawItemDescription() const;
 		void DrawPointer() const;
-		void DrawSlotGlow() const;
-		void DrawSlotBackgrounds() const;
-		void DrawSlotShapes() const;
-		void DrawSlotImages() const;
-		void DrawSlotIcons() const;
+		void DrawSlots() const;
+		void DrawSlot(int a_slot) const;
+		std::vector<int> SlotsTopToBottom() const;
+		bool IsHighlighted(int a_slot) const;
+		void DrawSlotGlow(int a_slot) const;
+		void DrawSlotBackground(int a_slot) const;
+		void DrawSlotShape(int a_slot) const;
+		void DrawSlotImage(int a_slot) const;
+		void DrawSlotIcon(int a_slot) const;
 		ImVec2 NameAt(int a_slot) const;
-		void DrawSlotLabels() const;
-		std::vector<SlotKey> SlotKeys() const;
-		void DrawSlotKeys() const;
+		void DrawSlotName(int a_slot) const;
+		ImVec2 KeySide() const;
+		void DrawSlotKey(int a_slot) const;
 		void DrawSlotText(int a_slot, const TextLine &a_line, std::int32_t a_position, float a_size, ImVec4 a_color) const;
-		void DrawHands() const;
-		void DrawEquipped() const;
+		void DrawHand(int a_slot) const;
+		void DrawEquipped(int a_slot) const;
+		void DrawNoSlotsText() const;
 		float ControlsHintTextKeyWidth(const HintKey &a_key, float a_textSize) const;
 		void DrawControlsHintTextKey(const HintKey &a_key, ImVec2 a_leftCenter, float a_textSize) const;
 		void DrawControlsHintText() const;
