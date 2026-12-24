@@ -44,7 +44,7 @@ namespace Orbit::UI::OrbitMenu
 		const int drawnCount = DrawMissing(a_requests);
 		if (drawnCount > 0 && !sizesChanged)
 		{
-			logger::info("Icon Cache: {} new icon(s) drawn, {} of {} slots cached", drawnCount, _icons.size(), _maxIcons);
+			logger::info("Icon Cache: {} new Icon(s) drawn, {} of {} Slots cached", drawnCount, _icons.size(), _maxIcons);
 		}
 	}
 
@@ -79,7 +79,7 @@ namespace Orbit::UI::OrbitMenu
 			}
 			Store(index, request);
 		}
-		logger::info("Icon Cache: Loading finished {} of {} slots cached", _icons.size(), _maxIcons);
+		logger::info("Icon Cache: Loading finished {} of {} Slots cached", _icons.size(), _maxIcons);
 	}
 
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const
@@ -112,7 +112,7 @@ namespace Orbit::UI::OrbitMenu
 		_texture.Clear();
 		if (roomChanged)
 		{
-			logger::info("Icon Cache: Room for {} icons, {} page(s)", _maxIcons, _sizes.pageCount);
+			logger::info("Icon Cache: Room for {} Slots with Icons, {} page(s)", _maxIcons, _sizes.pageCount);
 		}
 	}
 
