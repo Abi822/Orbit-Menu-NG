@@ -82,7 +82,7 @@ namespace Orbit::UI::OrbitMenu
 		if (const auto image = _scene.skin.Find(Skins::Part::kSlotKeyBackground))
 		{
 			Graphics::PremultipliedDraw premultiplied{_drawList};
-			Image(*image, at, size * 2.0f, Graphics::PremultipliedColor(alpha * _alpha));
+			Image(*image, at, size * 2.0f, Graphics::PremultipliedColor(_alpha));
 		}
 		else
 		{
@@ -142,7 +142,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		if (_layout.slotCount == Core::kNoSlots)
 		{
-			TextCentered(TextSize(_scene.settings.noSlotsTextSize), _layout.center, Fade(_colors.noSlots, _alpha), _scene.content.NoSlotsLabel());
+			TextCentered(TextSize(_scene.settings.noSlotsTextSize), _layout.center, _colors.noSlots, _scene.content.NoSlotsLabel());
 		}
 	}
 }
