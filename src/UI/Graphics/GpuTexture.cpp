@@ -88,7 +88,7 @@ namespace Orbit::UI::Graphics
 
 	bool GpuTexture::Create(int a_width, int a_height)
 	{
-		if (Valid() && a_width == _width && a_height == _height)
+		if (IsValid() && a_width == _width && a_height == _height)
 		{
 			return true;
 		}

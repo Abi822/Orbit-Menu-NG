@@ -25,6 +25,7 @@ namespace Orbit::Items
 		std::uint32_t ChangeCount() const { return _changes; }
 		void Assign(int a_slot, AssignedItem a_item);
 		void Clear(int a_slot);
+		void RemoveSlot(int a_slot, int a_slotCount);
 		void ReplaceAll(SlotArray a_slots);
 		SlotArray Exchange(SlotArray a_slots);
 

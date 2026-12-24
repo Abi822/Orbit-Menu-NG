@@ -43,7 +43,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			if (bars.empty() || (bars.size() == 1 && actions[i].secondLine && oneLineWidth > overflowWidth))
 			{
-				bars.push_back({i, i, {}, {a_padding * 2.0f - a_gap, a_height}});
+				bars.push_back({.firstAction = i, .size = {a_padding * 2.0f - a_gap, a_height}});
 			}
 			bars.back().endAction = i + 1;
 			bars.back().size.x += a_gap + a_actionWidths[i];

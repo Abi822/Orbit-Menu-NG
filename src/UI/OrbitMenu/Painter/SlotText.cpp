@@ -5,6 +5,8 @@ namespace Orbit::UI::OrbitMenu
 	constexpr int kSlotKeySegments = 24;
 	constexpr float kSlotKeyInset = 0.72f;
 	constexpr float kSlotTextMargin = 8.0f;
+	constexpr float kTitleLineSpacing = 1.15f;
+	constexpr float kStatusRatio = 0.8125f;
 
 	static ImVec2 PositionSide(Config::SlotTextPosition a_position)
 	{
@@ -54,11 +56,11 @@ namespace Orbit::UI::OrbitMenu
 		for (const auto &line : text.title)
 		{
 			Text(nameSize, at, nameColor, line);
-			at.y += nameSize * Content::kTitleLineSpacing;
+			at.y += nameSize * kTitleLineSpacing;
 		}
 		if (state == Core::SlotState::kMissing)
 		{
-			Text(nameSize * Content::kStatusRatio, at, _colors.slotNameDim, text.status);
+			Text(nameSize * kStatusRatio, at, _colors.slotNameDim, text.status);
 		}
 	}
 

@@ -25,7 +25,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::Line(ImVec2 a_from, ImVec2 a_to, ImU32 a_color, float a_thickness) const
 	{
-		if (!_curve.Active())
+		if (!_curve.IsActive())
 		{
 			_drawList.AddLine(a_from, a_to, a_color, a_thickness);
 			return;
@@ -41,7 +41,7 @@ namespace Orbit::UI::OrbitMenu
 	void Painter::Image(const Graphics::CachedImage &a_image, ImVec2 a_center, float a_size, ImU32 a_color) const
 	{
 		const ImVec2 half{a_size * 0.5f, a_size * 0.5f};
-		if (!_curve.Active())
+		if (!_curve.IsActive())
 		{
 			const ImVec2 min{std::floor(a_center.x - half.x + 0.5f), std::floor(a_center.y - half.y + 0.5f)};
 			_drawList.AddImage(a_image.texture, min, min + ImVec2{a_size, a_size}, a_image.uv0, a_image.uv1, a_color);

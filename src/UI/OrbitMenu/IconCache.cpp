@@ -16,7 +16,7 @@ namespace Orbit::UI::OrbitMenu
 	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount)
 	{
 		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * a_settings.highlightedSlotSize;
-		const float itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
+		const auto itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
 		const Sizes sizes{.slotCount = a_settings.numberOfSlots,
 						  .pageCount = a_settings.enablePages ? a_pageCount : Core::kOnePage,
 						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
@@ -33,7 +33,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 
 		_slotIcons.fill(kIconNone);
-		if (!_texture.Valid())
+		if (!_texture.IsValid())
 		{
 			return;
 		}
@@ -50,12 +50,12 @@ namespace Orbit::UI::OrbitMenu
 
 	void IconCache::Preload(const std::vector<IconRequest> &a_requests)
 	{
-		if (!_texture.Valid())
+		if (!_texture.IsValid())
 		{
 			return;
 		}
 		const Graphics::GpuTexture::RenderTarget target{_texture};
-		if (!target.Bound())
+		if (!target.IsBound())
 		{
 			return;
 		}
@@ -65,7 +65,7 @@ namespace Orbit::UI::OrbitMenu
 			{
 				continue;
 			}
-			int index = static_cast<int>(_icons.size());
+			auto index = static_cast<int>(_icons.size());
 			if (index >= _maxIcons)
 			{
 				const auto unused = std::ranges::find_if(_icons, [&](const IconRequest &a_icon)
@@ -84,7 +84,7 @@ namespace Orbit::UI::OrbitMenu
 
 	std::optional<Graphics::CachedImage> IconCache::Find(int a_slot, IconSize a_size) const
 	{
-		if (!Core::IsValidSlot(a_slot) || !_texture.Valid())
+		if (!Core::IsValidSlot(a_slot) || !_texture.IsValid())
 		{
 			return std::nullopt;
 		}
@@ -119,7 +119,7 @@ namespace Orbit::UI::OrbitMenu
 	int IconCache::DrawMissing(const Core::PerSlot<IconRequest> &a_requests)
 	{
 		const Graphics::GpuTexture::RenderTarget target{_texture};
-		if (!target.Bound())
+		if (!target.IsBound())
 		{
 			return 0;
 		}
@@ -128,7 +128,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			const auto &request = a_requests[slot];
 			int &index = _slotIcons[slot];
-			if (request.Empty() || index != kIconNone)
+			if (request.IsEmpty() || index != kIconNone)
 			{
 				continue;
 			}
@@ -202,7 +202,7 @@ namespace Orbit::UI::OrbitMenu
 			return;
 		}
 		Graphics::SwfIcon icon{a_request.icon.source, a_request.icon.label, a_request.icon.color};
-		if (!icon.Valid())
+		if (!icon.IsValid())
 		{
 			return;
 		}

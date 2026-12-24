@@ -6,7 +6,7 @@ namespace Orbit::Integration::I4
 	static Keywords GetKeywords(const RE::BGSKeywordForm &a_form)
 	{
 		Keywords keywords;
-		for (const auto *keyword : std::span(a_form.keywords, a_form.numKeywords))
+		for (const auto *keyword : a_form.GetKeywords())
 		{
 			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
 			if (name && *name)

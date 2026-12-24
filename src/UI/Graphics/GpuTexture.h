@@ -30,7 +30,7 @@ namespace Orbit::UI::Graphics
 			~RenderTarget();
 			RenderTarget(const RenderTarget &) = delete;
 			RenderTarget &operator=(const RenderTarget &) = delete;
-			bool Bound() const { return _context != nullptr; }
+			bool IsBound() const { return _context != nullptr; }
 
 		private:
 			ID3D11DeviceContext *_context = nullptr;
@@ -44,7 +44,7 @@ namespace Orbit::UI::Graphics
 		void Reset();
 		void Clear();
 		void Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba);
-		bool Valid() const { return _view != nullptr; }
+		bool IsValid() const { return _view != nullptr; }
 		int Width() const { return _width; }
 		int Height() const { return _height; }
 		CachedImage Image(int a_x, int a_y, int a_width, int a_height) const;

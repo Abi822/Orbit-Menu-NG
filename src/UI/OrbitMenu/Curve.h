@@ -20,12 +20,12 @@ namespace Orbit::UI::OrbitMenu
 			{
 				return {};
 			}
-			const float halfAngle = static_cast<float>(a_settings.curve) * Core::kPi / 360.0f;
+			const float halfAngle = static_cast<float>(a_settings.curve) * Core::kRadiansPerDegree * 0.5f;
 			const float bendRadius = (a_layout.slotDistance + a_layout.slotRadius) / std::abs(halfAngle);
 			return {a_layout.center, bendRadius, std::cos(halfAngle), std::sin(halfAngle), a_display.y * kViewDistance};
 		}
 
-		bool Active() const { return bendRadius > 0.0f; }
+		bool IsActive() const { return bendRadius > 0.0f; }
 
 		void Project(ImVec2 &a_point, bool a_bend) const
 		{

@@ -86,7 +86,7 @@ namespace Orbit::UI::OrbitMenu
 
 	void Painter::Bend(int a_firstVertex, int a_controlsHintVertex) const
 	{
-		if (!_curve.Active())
+		if (!_curve.IsActive())
 		{
 			return;
 		}

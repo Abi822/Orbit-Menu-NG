@@ -61,8 +61,6 @@ namespace Orbit::Items
 									 ArmorIcon{"Ring", "armor_ring", "armor_ring", "default_armor", "armor_ring"},
 									 ArmorIcon{"Circlet", "armor_circlet", "armor_circlet", "default_armor", "armor_circlet"}};
 
-	constexpr std::array kAmmoIcons{SubTypeIcon{"Bolt", "weapon_bolt", kAmmoColor}};
-
 	constexpr std::array kPotionIcons{SubTypeIcon{"Health", "potion_health", kHealthColor},
 									  SubTypeIcon{"HealRate", "potion_health", kHealthColor},
 									  SubTypeIcon{"HealRateMult", "potion_health", kHealthColor},
@@ -180,7 +178,7 @@ namespace Orbit::Items
 		case RE::FormType::Light:
 			return {"misc_torch", std::nullopt};
 		case RE::FormType::Ammo:
-			return FindIcon(kAmmoIcons, a_type.subType, {"weapon_arrow", kAmmoColor});
+			return {a_type.subType == "Bolt" ? "weapon_bolt" : "weapon_arrow", kAmmoColor};
 		case RE::FormType::Scroll:
 			return ScrollIcon(a_type.resistance);
 		case RE::FormType::Spell:

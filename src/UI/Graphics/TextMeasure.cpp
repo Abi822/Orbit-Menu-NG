@@ -32,27 +32,11 @@ namespace Orbit::UI::Graphics
 			}
 			else
 			{
-				words.push_back({word, width, true});
+				words.push_back({.text = word, .width = width, .spaceBefore = true});
 			}
 			start = a_text.find_first_not_of(kSpaces, end);
 		}
 		return words;
-	}
-
-	void TextMeasure::SplitLongWord(float a_size, std::string_view a_word, std::vector<Word> &a_words) const
-	{
-		std::vector<char> lineBreaks(a_word.size());
-		set_linebreaks_utf8(reinterpret_cast<const utf8_t *>(a_word.data()), a_word.size(), kLineBreakRules, lineBreaks.data());
-		std::size_t start = 0;
-		for (std::size_t end = 1; end <= a_word.size(); ++end)
-		{
-			if (end == a_word.size() || lineBreaks[end - 1] == LINEBREAK_ALLOWBREAK)
-			{
-				const auto piece = a_word.substr(start, end - start);
-				a_words.push_back({piece, Width(a_size, piece), start == 0});
-				start = end;
-			}
-		}
 	}
 
 	std::vector<std::string> TextMeasure::Wrap(float a_size, std::string_view a_text, float a_maxWidth, std::size_t a_maxLines) const
@@ -100,5 +84,21 @@ namespace Orbit::UI::Graphics
 			a_line.pop_back();
 		}
 		a_line += kDots;
+	}
+
+	void TextMeasure::SplitLongWord(float a_size, std::string_view a_word, std::vector<Word> &a_words) const
+	{
+		std::vector<char> lineBreaks(a_word.size());
+		set_linebreaks_utf8(reinterpret_cast<const utf8_t *>(a_word.data()), a_word.size(), kLineBreakRules, lineBreaks.data());
+		std::size_t start = 0;
+		for (std::size_t end = 1; end <= a_word.size(); ++end)
+		{
+			if (end == a_word.size() || lineBreaks[end - 1] == LINEBREAK_ALLOWBREAK)
+			{
+				const auto piece = a_word.substr(start, end - start);
+				a_words.push_back({.text = piece, .width = Width(a_size, piece), .spaceBefore = start == 0});
+				start = end;
+			}
+		}
 	}
 }

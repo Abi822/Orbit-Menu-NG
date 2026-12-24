@@ -12,6 +12,40 @@ namespace Orbit::Config
 		}
 	}
 
+	static bool ReadDefaultsFile(Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		if (const SI_Error result = file.Load(OrbitMenuIni::kDefaultsPath); result < 0)
+		{
+			logger::error("Settings: {} could not be read, Ini error {}!", OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
+			return false;
+		}
+		file.Read(a_settings);
+		return true;
+	}
+
+	static void ReadUserFile(Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result < 0)
+		{
+			logger::warn("Settings: {} could not be read, Ini error {}, using the default settings!", OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
+			return;
+		}
+		file.Read(a_settings);
+	}
+
+	static void CreateUserFile(const Settings &a_settings)
+	{
+		OrbitMenuIni file;
+		file.CopyDefaultsFile();
+		file.Write(a_settings);
+		if (file.SaveAs(OrbitMenuIni::kUserPath))
+		{
+			logger::info("Settings: Created {} with the default settings", OrbitMenuIni::kUserPath.string());
+		}
+	}
+
 	void Settings::Clamp(const Settings &a_valueDefaults)
 	{
 		CheckKey(activationKey, a_valueDefaults.activationKey, false);
@@ -352,40 +386,6 @@ namespace Orbit::Config
 		a_settings.Clamp(_defaults);
 		_settings = a_settings;
 		++_changes;
-	}
-
-	static bool ReadDefaultsFile(Settings &a_settings)
-	{
-		OrbitMenuIni file;
-		if (const SI_Error result = file.Load(OrbitMenuIni::kDefaultsPath); result < 0)
-		{
-			logger::error("Settings: {} could not be read, Ini error {}!", OrbitMenuIni::kDefaultsPath.string(), static_cast<int>(result));
-			return false;
-		}
-		file.Read(a_settings);
-		return true;
-	}
-
-	static void ReadUserFile(Settings &a_settings)
-	{
-		OrbitMenuIni file;
-		if (const SI_Error result = file.Load(OrbitMenuIni::kUserPath); result < 0)
-		{
-			logger::warn("Settings: {} could not be read, Ini error {}, using the default settings!", OrbitMenuIni::kUserPath.string(), static_cast<int>(result));
-			return;
-		}
-		file.Read(a_settings);
-	}
-
-	static void CreateUserFile(const Settings &a_settings)
-	{
-		OrbitMenuIni file;
-		file.CopyDefaultsFile();
-		file.Write(a_settings);
-		if (file.SaveAs(OrbitMenuIni::kUserPath))
-		{
-			logger::info("Settings: Created {} with the default settings", OrbitMenuIni::kUserPath.string());
-		}
 	}
 
 	void SettingsStore::Load()

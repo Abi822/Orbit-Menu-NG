@@ -78,7 +78,7 @@ namespace Orbit::Config::MenuFramework
 
 		NewLine();
 		SeparatorText(Translation::Translate("Automatically Equip Highlighted Slot on Release"));
-		Check("Release To Equip##orbit", _settings.releaseToEquip, "Closing Orbit Menu will equip the last highlighted Slot.\n");
+		Check("Release To Equip##orbit", _settings.releaseToEquip, "Closing Orbit Menu will equip the last highlighted Slot.");
 
 		NewLine();
 		SeparatorText(Translation::Translate("Slot"));

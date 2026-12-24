@@ -49,8 +49,8 @@ namespace Orbit::UI::Skins
 			return {};
 		}
 
-		const float width = static_cast<float>(a_width);
-		const float height = static_cast<float>(a_height);
+		const auto width = static_cast<float>(a_width);
+		const auto height = static_cast<float>(a_height);
 		const float scale = std::min(width / _image->width, height / _image->height);
 		std::vector<std::uint8_t> pixels(static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * Graphics::kBytesPerPixel);
 		nsvgRasterize(rasterizer.get(), _image.get(), (width - _image->width * scale) * 0.5f, (height - _image->height * scale) * 0.5f, scale,

@@ -46,9 +46,6 @@ namespace Orbit::UI::OrbitMenu
 	class Content
 	{
 	public:
-		static constexpr float kStatusRatio = 0.8125f;
-		static constexpr float kTitleWidthRatio = 10.625f;
-		static constexpr float kTitleLineSpacing = 1.15f;
 		void Refresh(ImFont &a_font, const Config::Settings &a_settings, bool a_settingsChanged, const Skins::Skin &a_skin, const MenuInput &a_input);
 		void PreloadPageIcons(const Config::Settings &a_settings, const Skins::Skin &a_skin);
 		const Core::SlotView &View(int a_slot) const { return _views[static_cast<std::size_t>(a_slot)]; }

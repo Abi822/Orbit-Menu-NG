@@ -46,6 +46,21 @@ namespace Orbit::Items
 		}
 	}
 
+	void Pages::RemovePage(int a_page)
+	{
+		std::scoped_lock lock{_lock};
+		if (a_page > Core::kFirstPage)
+		{
+			ShowLocked(a_page - 1);
+		}
+		std::shift_left(_pages.begin() + a_page, _pages.end(), 1);
+		_pages.back() = {};
+		if (a_page == Core::kFirstPage)
+		{
+			SlotStore::Get().ReplaceAll(std::exchange(_pages.front(), SlotArray{}));
+		}
+	}
+
 	void Pages::ClearExtraPages()
 	{
 		std::scoped_lock lock{_lock};

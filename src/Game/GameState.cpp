@@ -68,7 +68,7 @@ namespace Orbit::Game
 		return IsGameWindowForeground();
 	}
 
-	void ShowHudMessage(std::string a_text)
+	void ShowHudMessage(const std::string &a_text)
 	{
 		if (!Config::SettingsStore::Get().Snapshot().showHudMessages)
 		{

@@ -26,16 +26,12 @@ namespace Orbit::UI::Skins
 
 	static std::filesystem::path SkinFolder(std::string_view a_path)
 	{
-		while (!a_path.empty() && (a_path.front() == '\\' || a_path.front() == '/'))
-		{
-			a_path.remove_prefix(1);
-		}
 		const std::filesystem::path path{std::u8string{a_path.begin(), a_path.end()}};
-		if (path.empty() || path.has_root_name())
+		if (path.has_root_name() || path.relative_path().empty())
 		{
 			return {};
 		}
-		return std::filesystem::path{"Data"} / path;
+		return std::filesystem::path{"Data"} / path.relative_path();
 	}
 
 	static std::vector<std::filesystem::path> SkinFiles(const std::filesystem::path &a_folder)
@@ -174,9 +170,8 @@ namespace Orbit::UI::Skins
 			return {};
 		}
 		auto best = _keywordIcons.end();
-		for (std::uint32_t i = 0; i < keywords->numKeywords; ++i)
+		for (const auto *keyword : keywords->GetKeywords())
 		{
-			const auto *keyword = keywords->keywords[i];
 			const char *name = keyword ? keyword->GetFormEditorID() : nullptr;
 			if (!name)
 			{

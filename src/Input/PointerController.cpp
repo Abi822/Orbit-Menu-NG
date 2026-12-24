@@ -41,7 +41,7 @@ namespace Orbit::Input
 			return;
 		}
 		const ImVec2 move = a_move * a_settings.mouseSensitivity;
-		const float itemDescriptionToSlotDistance = static_cast<float>(a_settings.itemDescriptionToSlotDistance);
+		const auto itemDescriptionToSlotDistance = static_cast<float>(a_settings.itemDescriptionToSlotDistance);
 		if (_reachedSlot)
 		{
 			const float distance = std::hypot(_pointer.x, _pointer.y);

@@ -344,7 +344,7 @@ namespace Orbit::Input
 		}
 		else if (slot)
 		{
-			a_result.slotAction = SlotAction{*slot, hand, _assignMode};
+			a_result.slotAction = SlotAction{.slot = *slot, .hand = hand, .assign = _assignMode};
 		}
 		return true;
 	}
@@ -406,7 +406,7 @@ namespace Orbit::Input
 		}
 		if (const auto slot = FindSlotWithKey(a_settings, a_press.code); slot && *slot < Items::Pages::Get().SlotCount(a_settings))
 		{
-			a_result.slotAction = SlotAction{*slot, Hand::kDefault, true};
+			a_result.slotAction = SlotAction{.slot = *slot, .hand = Hand::kDefault, .assign = true};
 		}
 	}
 
@@ -477,7 +477,7 @@ namespace Orbit::Input
 	{
 		if (const auto slot = CloseLocked(!_assignMode && a_settings.releaseToEquip))
 		{
-			return SlotAction{*slot, Hand::kDefault, false};
+			return SlotAction{.slot = *slot, .hand = Hand::kDefault, .assign = false};
 		}
 		return std::nullopt;
 	}

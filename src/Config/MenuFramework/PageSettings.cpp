@@ -22,12 +22,12 @@ namespace Orbit::Config::MenuFramework
 		Check("Use Right Thumb Stick on Controller##orbit", _settings.useRightThumbStick);
 		Slider("Mouse Sensitivity##orbit", _settings.mouseSensitivity, Settings::kMinMouseSensitivity, Settings::kMaxMouseSensitivity, "%.2f");
 		Slider("Item Description to Slot Distance##orbit", _settings.itemDescriptionToSlotDistance, Settings::kMinItemDescriptionToSlotDistance, Settings::kMaxItemDescriptionToSlotDistance,
-			   "How far you have to move your mouse from the center of the Item Description before a Slot gets highlighted.\n");
+			   "How far you have to move your mouse from the center of the Item Description before a Slot gets highlighted.");
 		Slider("Slot to Slot Distance##orbit", _settings.slotToSlotDistance, Settings::kMinSlotToSlotDistance, Settings::kMaxSlotToSlotDistance,
-			   "How far you have to move your mouse sideways to go from one Slot to the next Slot.\n");
+			   "How far you have to move your mouse sideways to go from one Slot to the next Slot.");
 
 		NewLine();
-		SeparatorText("Integrations");
+		SeparatorText(Translation::Translate("Integrations"));
 		if (Integration::I4::Icons::IsInstalled())
 		{
 			Check("Use I4 icons##orbit", _settings.useI4);
@@ -64,8 +64,8 @@ namespace Orbit::Config::MenuFramework
 		SeparatorText(Translation::Translate("Messages"));
 		Check("Show HUD messages##orbit", _settings.showHudMessages);
 
-		SeparatorText("");
 		Spacing();
+		SeparatorText("");
 		if (Button(Label("Reset Settings To Defaults##orbit")))
 		{
 			Input::InputManager::Get().CancelKeyCapture();

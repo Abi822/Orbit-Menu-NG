@@ -53,7 +53,7 @@ namespace Orbit::UI::OrbitMenu
 		bool fits = true;
 		float Height() const { return y - top; }
 
-		void Gap(float a_gap)
+		void AddGap(float a_gap)
 		{
 			if (!pieces.empty())
 			{
@@ -263,12 +263,12 @@ namespace Orbit::UI::OrbitMenu
 		{
 			if (!a_description.footer.empty())
 			{
-				a_block.Gap(kGap * a_headerScale);
+				a_block.AddGap(kGap * a_headerScale);
 				AddStats(a_block, a_description.footer, kValueSize * a_headerScale);
 			}
 			if (!a_description.text.empty())
 			{
-				a_block.Gap(kGap * a_headerScale);
+				a_block.AddGap(kGap * a_headerScale);
 				AddLines(a_block, a_description.text, a_style);
 			}
 		}
@@ -458,11 +458,11 @@ namespace Orbit::UI::OrbitMenu
 			return layout;
 		}
 
-		const float titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
+		const auto titleSize = static_cast<float>(a_settings.itemDescriptionTitleTextSize);
 		const Placer titlePlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionTitleWidth)};
 		Block title = titlePlacer.PlaceTitle(a_description.name, titleSize, static_cast<float>(a_settings.itemDescriptionTitleY));
 
-		const float textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
+		const auto textSize = static_cast<float>(a_settings.itemDescriptionTextSize);
 		const float extraTitleHeight = a_settings.itemDescriptionTextFollowsTitle ? title.Height() - titleSize : 0.0f;
 		const float textTop = static_cast<float>(a_settings.itemDescriptionTextY) + extraTitleHeight;
 		const Placer textPlacer{a_text, 0.0f, static_cast<float>(a_settings.itemDescriptionWidth)};

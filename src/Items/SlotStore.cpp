@@ -47,6 +47,14 @@ namespace Orbit::Items
 		Assign(a_slot, AssignedItem{});
 	}
 
+	void SlotStore::RemoveSlot(int a_slot, int a_slotCount)
+	{
+		std::scoped_lock lock{_lock};
+		std::shift_left(_slots.begin() + a_slot, _slots.begin() + a_slotCount, 1);
+		_slots[static_cast<std::size_t>(a_slotCount - 1)] = {};
+		++_changes;
+	}
+
 	void SlotStore::ReplaceAll(SlotArray a_slots)
 	{
 		Exchange(std::move(a_slots));

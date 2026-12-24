@@ -20,8 +20,8 @@ namespace Orbit::Items
 
 	constexpr std::array kPickaxes{0x0E3C16u, 0x06A707u, 0x1019D4u};
 	constexpr std::array kWoodAxes{0x02F2F4u, 0x0AE086u};
-	constexpr std::array<std::string_view, 9> kWeaponKeywords{"WeapTypeSword", "WeapTypeDagger", "WeapTypeWarAxe", "WeapTypeMace", "WeapTypeGreatsword",
-															  "WeapTypeBattleaxe", "WeapTypeWarhammer", "WeapTypeBow", "WeapTypeStaff"};
+	constexpr auto kWeaponKeywords = std::to_array<std::string_view>({"WeapTypeSword", "WeapTypeDagger", "WeapTypeWarAxe", "WeapTypeMace", "WeapTypeGreatsword",
+																	  "WeapTypeBattleaxe", "WeapTypeWarhammer", "WeapTypeBow", "WeapTypeStaff"});
 	constexpr RE::FormID kWeddingWreath = 0x08895A;
 	constexpr RE::FormID kVampireLordArmor = 0x011A84;
 	constexpr RE::FormID kPotionUseSound = 0x000B6435;

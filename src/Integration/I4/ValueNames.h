@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/ItemType.h"
 #include <span>
 
 namespace Orbit::Integration::I4
@@ -29,7 +30,12 @@ namespace Orbit::Integration::I4
 	inline constexpr auto kWeaponTypes = std::to_array<std::string_view>({"HandToHandMelee", "OneHandSword", "OneHandDagger", "OneHandAxe", "OneHandMace",
 																		  "TwoHandSword", "TwoHandAxe", "Bow", "Staff", "Crossbow"});
 
-	inline constexpr std::array kWeightClasses{Name{"Light", 0}, Name{"Heavy", 1}, Name{"Clothing", 3}, Name{"Jewelry", 4}};
+	inline constexpr std::array kWeightClasses{
+		Name{"Light", std::to_underlying(Core::WeightClass::kLight)},
+		Name{"Heavy", std::to_underlying(Core::WeightClass::kHeavy)},
+		Name{"Clothing", std::to_underlying(Core::WeightClass::kClothing)},
+		Name{"Jewelry", std::to_underlying(Core::WeightClass::kJewelry)},
+	};
 
 	inline constexpr auto kWeaponSubTypes = std::to_array<std::string_view>({"Melee", "Sword", "Dagger", "WarAxe", "Mace", "Greatsword", "Battleaxe",
 																			 "Warhammer", "Bow", "Crossbow", "Staff", "Pickaxe", "WoodAxe"});

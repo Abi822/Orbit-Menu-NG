@@ -4,6 +4,7 @@
 namespace Orbit::UI::OrbitMenu
 {
 	constexpr std::size_t kTitleLines = 2;
+	constexpr float kTitleWidthRatio = 10.625f;
 	constexpr std::size_t kKeyLength = 3;
 
 	static const char *HandLabel(Core::HeldIn a_heldIn)
@@ -61,7 +62,7 @@ namespace Orbit::UI::OrbitMenu
 		text.equipped = {};
 		if (a_settings.showSlotName)
 		{
-			const float size = static_cast<float>(a_settings.slotNameTextSize);
+			const auto size = static_cast<float>(a_settings.slotNameTextSize);
 			for (auto &line : a_text.Wrap(size, view.title, size * kTitleWidthRatio, kTitleLines))
 			{
 				text.title.push_back(Measure(a_text, std::move(line)));

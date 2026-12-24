@@ -56,17 +56,14 @@ namespace Orbit::Items
 		{
 			return;
 		}
-		auto slots = SlotStore::Get().Snapshot();
-		const auto &item = slots[static_cast<std::size_t>(a_slot)];
+		const auto item = SlotStore::Get().Slot(a_slot);
 		if (!item.IsEmpty())
 		{
 			logger::info("Pages Add And Remove: Page {} slot {} cleared: {}", page + 1, a_slot + 1, item.name);
 			ItemSlotStacking::Get().RemoveItem(a_slot, a_settings);
 			return;
 		}
-		std::shift_left(slots.begin() + a_slot, slots.begin() + slotCount, 1);
-		slots[static_cast<std::size_t>(slotCount - 1)] = AssignedItem{};
-		SlotStore::Get().ReplaceAll(std::move(slots));
+		SlotStore::Get().RemoveSlot(a_slot, slotCount);
 		ItemSlotStacking::Get().RemoveSlot(page, a_slot, slotCount);
 		_counts.slotCounts[static_cast<std::size_t>(page)] = slotCount - 1;
 		++_changes;
@@ -156,18 +153,7 @@ namespace Orbit::Items
 
 	void PagesAddAndRemove::RemovePageLocked(int a_page)
 	{
-		if (a_page > Core::kFirstPage)
-		{
-			Pages::Get().Show(a_page - 1);
-		}
-		auto pages = Pages::Get().Snapshot();
-		std::shift_left(pages.begin() + a_page, pages.end(), 1);
-		pages.back() = SlotArray{};
-		if (a_page == Core::kFirstPage)
-		{
-			SlotStore::Get().ReplaceAll(pages[Core::kFirstPage]);
-		}
-		Pages::Get().Restore(std::move(pages));
+		Pages::Get().RemovePage(a_page);
 		ItemSlotStacking::Get().RemovePage(a_page);
 		std::shift_left(_counts.slotCounts.begin() + a_page, _counts.slotCounts.end(), 1);
 		--_counts.pageCount;

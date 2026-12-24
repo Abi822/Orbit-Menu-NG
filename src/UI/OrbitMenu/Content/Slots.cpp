@@ -55,7 +55,7 @@ namespace Orbit::UI::OrbitMenu
 			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))
 			{
 				auto icon = GetIconRequest(view, a_skin);
-				if (!icon.Empty())
+				if (!icon.IsEmpty())
 				{
 					_pageIcons.push_back(std::move(icon));
 				}
@@ -108,7 +108,7 @@ namespace Orbit::UI::OrbitMenu
 		for (std::size_t i = 0; i < _views.size(); ++i)
 		{
 			icons[i] = GetIconRequest(_views[i], a_skin);
-			_descriptions[i] = LayoutDescription(_views[i].description, !icons[i].Empty(), a_text, a_settings);
+			_descriptions[i] = LayoutDescription(_views[i].description, !icons[i].IsEmpty(), a_text, a_settings);
 			RefreshSlotText(i, a_text, a_settings);
 		}
 		if (icons != _iconRequests)

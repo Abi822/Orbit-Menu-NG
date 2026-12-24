@@ -44,7 +44,7 @@ namespace Orbit::UI::OrbitMenu
 			inner[i] = _layout.ItemDescriptionBackgroundVertex(static_cast<int>(i), _layout.itemDescriptionBackgroundRadius - Scaled(9.0f));
 		}
 
-		if (_curve.Active())
+		if (_curve.IsActive())
 		{
 			std::array<ImVec2, Core::kMaxSlots * kEdgeSegments> fill{};
 			for (std::size_t i = 0; i < sides * kEdgeSegments; ++i)
@@ -105,7 +105,7 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (const auto icon = _scene.icons.Find(_descriptionSlot, IconSize::kItemDescription); icon && content.View(_descriptionSlot).state != Core::SlotState::kEmpty)
 		{
-			const float iconSize = static_cast<float>(settings.itemIconDescriptionSize);
+			const auto iconSize = static_cast<float>(settings.itemIconDescriptionSize);
 			const float top = settings.showItemDescription ? content.Description(_descriptionSlot).iconTop : -iconSize * 0.5f;
 			const float size = std::floor(Scaled(iconSize));
 			ImVec2 center{_layout.center.x, _layout.center.y + Scaled(top) + size * 0.5f};

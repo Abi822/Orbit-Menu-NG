@@ -173,7 +173,7 @@ namespace Orbit::Items::Serialization
 		}
 		if (!written)
 		{
-			logger::error("Serialization: SKSE co-save writing the slot and page counts failed and will load with 1 page and Number of Slots!");
+			logger::error("Serialization: SKSE co-save writing the slot and page counts failed and will load with Number of Pages and Number of Slots!");
 		}
 	}
 
@@ -188,7 +188,7 @@ namespace Orbit::Items::Serialization
 		}
 		if (!read)
 		{
-			logger::error("Serialization: SKSE co-save slot and page count record is damaged, 1 page with Number of Slots is used!");
+			logger::error("Serialization: SKSE co-save slot and page count record is damaged, Number of Pages and Number of Slots are used!");
 			return;
 		}
 		counts.pageCount = std::clamp(counts.pageCount, Core::kOnePage, Config::Settings::kMaxNumberOfPages);

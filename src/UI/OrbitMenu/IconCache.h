@@ -11,7 +11,7 @@ namespace Orbit::UI::OrbitMenu
 	{
 		std::filesystem::path skinFile;
 		Core::ItemIcon icon;
-		bool Empty() const { return skinFile.empty() && icon.label.empty(); }
+		bool IsEmpty() const { return skinFile.empty() && icon.label.empty(); }
 		bool operator==(const IconRequest &) const = default;
 	};
 

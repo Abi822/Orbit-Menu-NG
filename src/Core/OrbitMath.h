@@ -37,7 +37,7 @@ namespace Orbit::Core
 	inline int SlotFromAngle(float a_angle, int a_slotCount)
 	{
 		const float slice = SliceAngle(a_slotCount);
-		const int slot = static_cast<int>(std::floor((a_angle + slice * 0.5f) / slice));
+		const auto slot = static_cast<int>(std::floor((a_angle + slice * 0.5f) / slice));
 		return ((slot % a_slotCount) + a_slotCount) % a_slotCount;
 	}
 

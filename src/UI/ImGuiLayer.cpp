@@ -96,9 +96,7 @@ namespace Orbit::UI
 
 		auto &io = ImGui::GetIO();
 		io.IniFilename = nullptr;
-		io.LogFilename = nullptr;
 		io.ConfigFlags |= ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange;
-		io.MouseDrawCursor = false;
 
 		_font = Graphics::LoadFont(*io.Fonts, Config::SettingsStore::Get().Snapshot());
 

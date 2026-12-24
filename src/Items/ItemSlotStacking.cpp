@@ -37,7 +37,7 @@ namespace Orbit::Items
 		if (stack.items.size() >= kMaxItems)
 		{
 			logger::info("Item Slot Stacking: Slot {} already has {} items", a_slot + 1, kMaxItems);
-			Game::ShowHudMessage(Translation::Translate("No more items can be stacked"));
+			Game::ShowHudMessage(Translation::Translate("No more items can be stacked!"));
 			return false;
 		}
 		++stack.position;
@@ -94,7 +94,7 @@ namespace Orbit::Items
 		{
 			stack.RemoveCurrentItem();
 		}
-		const int itemCount = static_cast<int>(stack.items.size());
+		const auto itemCount = static_cast<int>(stack.items.size());
 		stack.position = (stack.position + itemCount - 1) % itemCount;
 		ShowItem(a_slot, stack);
 		return true;
