@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Core/Pages.h"
 #include "Input/InputManager.h"
+#include "Items/SlotStore.h"
 
 namespace Orbit::Items
 {
@@ -21,7 +21,6 @@ namespace Orbit::Items
 		EquipController() = default;
 		std::atomic<std::uint32_t> _changes{0};
 		mutable std::mutex _lock;
-		int _lastEquippedPage = Core::kPageNone;
-		int _lastEquippedSlot = Core::kSlotNone;
+		AssignedItem _lastEquippedItem;
 	};
 }

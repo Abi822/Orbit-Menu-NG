@@ -1,8 +1,6 @@
 #include "Items/EquipController.h"
 #include "Items/Inventory.h"
 #include "Items/ItemKind.h"
-#include "Items/Pages.h"
-#include "Items/SlotStore.h"
 
 #undef GetObject
 
@@ -460,8 +458,7 @@ namespace Orbit::Items
 		equipper->EquipOrUse(*form, slot, a_hand);
 		{
 			std::scoped_lock lock{_lock};
-			_lastEquippedPage = Pages::Get().Current();
-			_lastEquippedSlot = a_slot;
+			_lastEquippedItem = slot;
 		}
 		++_changes;
 	}
@@ -478,14 +475,13 @@ namespace Orbit::Items
 	int EquipController::LastEquippedSlot() const
 	{
 		std::scoped_lock lock{_lock};
-		return _lastEquippedPage == Pages::Get().Current() ? _lastEquippedSlot : Core::kSlotNone;
+		return SlotStore::Get().Find(_lastEquippedItem).value_or(Core::kSlotNone);
 	}
 
 	void EquipController::Revert() // Forgets the Show Last Equipped Item after next save load, permanently not stuck to the last equipped item
 	{
 		std::scoped_lock lock{_lock};
-		_lastEquippedPage = Core::kPageNone;
-		_lastEquippedSlot = Core::kSlotNone;
+		_lastEquippedItem = {};
 	}
 
 	RE::BSEventNotifyControl EquipController::ProcessEvent(const RE::TESEquipEvent *a_event, RE::BSTEventSource<RE::TESEquipEvent> *)

@@ -244,20 +244,20 @@ namespace Orbit::Items::Serialization
 				if (read && page < stacks.size() && slot < stacks[page].size())
 				{
 					auto &stack = stacks[page][slot];
-					for (auto &item : items)
+					for (std::size_t i = 0; i < items.size(); ++i)
 					{
-						if (!item.IsEmpty())
+						if (i == position)
 						{
-							stack.items.push_back(std::move(item));
+							stack.position = static_cast<int>(stack.items.size());
+						}
+						if (i == position || !items[i].IsEmpty())
+						{
+							stack.items.push_back(std::move(items[i]));
 						}
 					}
 					if (stack.items.size() < ItemSlotStacking::kMinItems)
 					{
 						stack = {};
-					}
-					else
-					{
-						stack.position = position < stack.items.size() ? static_cast<int>(position) : 0;
 					}
 				}
 			}

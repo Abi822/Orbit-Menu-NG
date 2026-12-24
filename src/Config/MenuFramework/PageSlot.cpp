@@ -140,5 +140,10 @@ namespace Orbit::Config::MenuFramework
 			_settings.CopySlot(SettingsStore::Get().Defaults());
 			RequestSave();
 		}
+
+		if (!_settings.enableSlotAndPageRemoval && enabled)
+		{
+			Items::Pages::Get().LeaveHiddenPage(_settings);
+		}
 	}
 }
