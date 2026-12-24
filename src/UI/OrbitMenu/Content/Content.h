@@ -60,7 +60,6 @@ namespace Orbit::UI::OrbitMenu
 		std::uint32_t IconChangeCount() const { return _iconChanges; }
 		const std::vector<IconRequest> &PageIcons() const { return _pageIcons; }
 		int Page() const { return _page; }
-		int PageCount() const { return _pageCount; }
 		const Palette &Colors() const { return _colors; }
 		const std::vector<HintAction> &ControlsHint() const { return _controlsHint; }
 
@@ -78,7 +77,6 @@ namespace Orbit::UI::OrbitMenu
 		bool _assign = false;
 		int _page = Core::kFirstPage;
 		int _slotCount = Core::kNoSlots;
-		int _pageCount = Core::kOnePage;
 		int _lastEquippedSlot = Core::kSlotNone;
 		std::uint32_t _seenPageChanges = 0;
 		std::uint32_t _seenSlotChanges = 0;

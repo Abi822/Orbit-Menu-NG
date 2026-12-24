@@ -92,6 +92,6 @@ namespace Orbit::UI::OrbitMenu
 		const float pixelScale = Layout::ScreenScale(a_display) * _settings.orbitMenuScale;
 		_skinImages.Update(_skin, pixelScale, _settings);
 		_keyIcons.Update(_settings, _seenSettingsChanges.value_or(0), a_gamepad);
-		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), pixelScale, _settings, _content.PageCount());
+		_icons.Update(_content.IconRequests(), _content.IconChangeCount(), pixelScale, _settings);
 	}
 }

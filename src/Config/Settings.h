@@ -204,7 +204,7 @@ namespace Orbit::Config
 		static constexpr std::int32_t kMaxSlotToSlotDistance = 500;
 		static constexpr std::int32_t kMinNumberOfSlots = 1;
 		static constexpr std::int32_t kMaxNumberOfSlots = Core::kMaxSlots;
-		static constexpr std::int32_t kMinNumberOfPages = 2;
+		static constexpr std::int32_t kMinNumberOfPages = 1;
 		static constexpr std::int32_t kMaxNumberOfPages = 15;
 		static constexpr std::int32_t kMinPageIndicatorRotation = 0;
 		static constexpr std::int32_t kMaxPageIndicatorRotation = 360;
@@ -293,6 +293,7 @@ namespace Orbit::Config
 		Settings Snapshot() const;
 		Settings Defaults() const;
 		void Set(Settings a_settings);
+		void SetNumberOfPages(std::int32_t a_numberOfPages);
 		void Load();
 		bool Save() const;
 		std::uint32_t ChangeCount() const { return _changes; }

@@ -24,7 +24,7 @@ namespace Orbit::UI::OrbitMenu
 	class IconCache
 	{
 	public:
-		void Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount);
+		void Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings);
 		void Preload(const std::vector<IconRequest> &a_requests);
 		std::optional<Graphics::CachedImage> Find(int a_slot, IconSize a_size) const;
 

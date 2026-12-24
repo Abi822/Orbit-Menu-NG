@@ -15,18 +15,13 @@ namespace Orbit::Items
 		return a_settings.enableSlotAndPageRemoval ? PagesAddAndRemove::Get().SlotCount(a_settings) : a_settings.numberOfSlots;
 	}
 
-	int Pages::PageCount(const Config::Settings &a_settings) const
-	{
-		return a_settings.enableSlotAndPageRemoval ? PagesAddAndRemove::Get().PageCount() : a_settings.numberOfPages;
-	}
-
 	void Pages::Turn(int a_step, const Config::Settings &a_settings)
 	{
 		if (!a_settings.enablePages)
 		{
 			return;
 		}
-		const int pageCount = PageCount(a_settings);
+		const int pageCount = a_settings.numberOfPages;
 		std::scoped_lock lock{_lock};
 		ShowLocked(((Current() + a_step) % pageCount + pageCount) % pageCount);
 	}
@@ -69,9 +64,9 @@ namespace Orbit::Items
 		logger::info("Pages: User cleared pages 2 and up");
 	}
 
-	std::string Pages::PageHint(const Config::Settings &a_settings, int a_page, int a_pageCount)
+	std::string Pages::PageHint(const Config::Settings &a_settings, int a_page)
 	{
-		return a_settings.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", a_page + 1, a_pageCount);
+		return a_settings.showPageIndicator ? Translation::Translate("Select Page") : Translation::Translate("Page {} of {}", a_page + 1, a_settings.numberOfPages);
 	}
 
 	Pages::PageArray Pages::Snapshot() const

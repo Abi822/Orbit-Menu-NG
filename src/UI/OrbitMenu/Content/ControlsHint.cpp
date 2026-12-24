@@ -81,10 +81,10 @@ namespace Orbit::UI::OrbitMenu
 
 	TextLine Content::PageLabel(const Graphics::TextMeasure &a_text, const Config::Settings &a_settings) const
 	{
-		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page, _pageCount));
-		for (int page = 0; page < _pageCount; ++page)
+		auto label = Measure(a_text, Items::Pages::PageHint(a_settings, _page));
+		for (int page = 0; page < a_settings.numberOfPages; ++page)
 		{
-			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page, _pageCount));
+			const auto other = Measure(a_text, Items::Pages::PageHint(a_settings, page));
 			label.widthRatio = std::max(label.widthRatio, other.widthRatio);
 		}
 		return label;

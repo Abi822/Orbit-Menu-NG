@@ -13,12 +13,12 @@ namespace Orbit::UI::OrbitMenu
 		return static_cast<int>(std::ceil(a_size * a_pixelScale));
 	}
 
-	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings, int a_pageCount)
+	void IconCache::Update(const Core::PerSlot<IconRequest> &a_requests, std::uint32_t a_iconChanges, float a_pixelScale, const Config::Settings &a_settings)
 	{
 		const float slotIcon = static_cast<float>(a_settings.slotIconSize) * a_settings.highlightedSlotSize;
 		const auto itemDescriptionIcon = static_cast<float>(a_settings.itemIconDescriptionSize);
 		const Sizes sizes{.slotCount = a_settings.numberOfSlots,
-						  .pageCount = a_settings.enablePages ? a_pageCount : Core::kOnePage,
+						  .pageCount = a_settings.enablePages ? a_settings.numberOfPages : Core::kOnePage,
 						  .slotPixels = PixelSize(slotIcon, a_pixelScale),
 						  .itemDescriptionPixels = PixelSize(itemDescriptionIcon, a_pixelScale)};
 		const bool sizesChanged = sizes != _sizes;

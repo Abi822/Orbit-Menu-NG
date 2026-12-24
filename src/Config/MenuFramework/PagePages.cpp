@@ -17,16 +17,7 @@ namespace Orbit::Config::MenuFramework
 		SeparatorText(Translation::Translate("Pages"));
 		Check("Enable Pages##orbit", _settings.enablePages, "Page 2 and beyond items are not saved when Pages is off.");
 		Check("Show Pages in Controls Hint##orbit", _settings.showPagesInControlsHint);
-		if (_settings.enableSlotAndPageRemoval)
-		{
-			int pageCount = Items::Pages::Get().PageCount(_settings);
-			Number("Number of Pages##orbit", pageCount, Core::kOnePage, Settings::kMaxNumberOfPages);
-			Items::PagesAddAndRemove::Get().SetPageCount(pageCount, _settings);
-		}
-		else
-		{
-			Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
-		}
+		Number("Number of Pages##orbit", _settings.numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
 		KeyRow("Next Page:", Input::kBindingNextPage);
 		KeyRow("Previous Page:", Input::kBindingPreviousPage);
 
@@ -63,6 +54,7 @@ namespace Orbit::Config::MenuFramework
 		if (_settings.enablePages != enabled || _settings.numberOfPages != numberOfPages)
 		{
 			Items::Pages::Get().LeaveHiddenPage(_settings);
+			Items::PagesAddAndRemove::Get().SetNewPageSlotCounts(numberOfPages, _settings);
 		}
 	}
 }

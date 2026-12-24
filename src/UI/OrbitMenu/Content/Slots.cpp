@@ -49,7 +49,7 @@ namespace Orbit::UI::OrbitMenu
 		auto settings = a_settings;
 		settings.showItemDescription = false;
 		const auto pages = Items::Pages::Get().Snapshot();
-		const auto pageCount = static_cast<std::size_t>(Items::Pages::Get().PageCount(a_settings));
+		const auto pageCount = static_cast<std::size_t>(a_settings.numberOfPages);
 		for (std::size_t page = 0; page < pageCount; ++page)
 		{
 			for (const auto &view : Items::SlotViewBuilder::DescribeAll(pages[page], settings))

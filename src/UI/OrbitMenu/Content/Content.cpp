@@ -36,7 +36,6 @@ namespace Orbit::UI::OrbitMenu
 			_page = page;
 			_seenPageChanges = pageChanges;
 			_slotCount = Items::Pages::Get().SlotCount(a_settings);
-			_pageCount = Items::Pages::Get().PageCount(a_settings);
 			RefreshControlsHint(text, a_settings);
 		}
 	}

@@ -388,6 +388,13 @@ namespace Orbit::Config
 		++_changes;
 	}
 
+	void SettingsStore::SetNumberOfPages(std::int32_t a_numberOfPages)
+	{
+		std::scoped_lock lock{_lock};
+		_settings.numberOfPages = std::clamp(a_numberOfPages, Settings::kMinNumberOfPages, Settings::kMaxNumberOfPages);
+		++_changes;
+	}
+
 	void SettingsStore::Load()
 	{
 		Settings defaults;
