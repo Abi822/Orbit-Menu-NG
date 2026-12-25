@@ -4,13 +4,28 @@
 
 namespace Orbit::UI::Skins
 {
-	struct PartPixels
+	static float PartSize(Part a_part, const Config::Settings &a_settings)
 	{
-		std::vector<std::uint8_t> rgba;
-		int x = 0;
-		int width = 0;
-		int height = 0;
-	};
+		const float largestSlot = static_cast<float>(a_settings.slotSize) * a_settings.highlightedSlotSize;
+		switch (a_part)
+		{
+		case Part::kItemDescriptionBackground:
+			return static_cast<float>(a_settings.itemDescriptionBackgroundSize);
+		case Part::kSlotGlow:
+			return largestSlot * OrbitMenu::Layout::kSlotGlowRatio;
+		case Part::kPointer:
+			return static_cast<float>(a_settings.pointerSize);
+		case Part::kSlotKeyBackground:
+			return 2.0f * static_cast<float>(a_settings.slotKeyTextSize);
+		case Part::kPageIndicatorActive:
+		case Part::kPageIndicatorInactive:
+			return static_cast<float>(a_settings.pageIndicatorSize);
+		case Part::kControlsHintBackground:
+			return static_cast<float>(a_settings.controlsHintTextSize) * OrbitMenu::Layout::kControlsHintHeight;
+		default:
+			return largestSlot;
+		}
+	}
 
 	static int ControlsHintWidth(const SvgImage &a_image, int a_height)
 	{
@@ -18,28 +33,26 @@ namespace Orbit::UI::Skins
 		return std::max(1, width / OrbitMenu::Layout::kControlsHintImageParts) * OrbitMenu::Layout::kControlsHintImageParts;
 	}
 
+	static Graphics::GpuTexture DrawPart(Part a_part, const std::filesystem::path &a_file, int a_height)
+	{
+		const SvgImage svg{a_file};
+		const int width = a_part == Part::kControlsHintBackground ? ControlsHintWidth(svg, a_height) : a_height;
+		const auto pixels = svg.Rasterize(width, a_height);
+		Graphics::GpuTexture texture;
+		if (!pixels.empty() && texture.Create(width, a_height))
+		{
+			texture.Upload(pixels);
+		}
+		return texture;
+	}
+
 	void SkinImages::Update(const Skin &a_skin, float a_pixelScale, const Config::Settings &a_settings)
 	{
-		const Sizes sizes{.pixelScale = a_pixelScale,
-						  .slotKey = 2.0f * static_cast<float>(a_settings.slotKeyTextSize),
-						  .pointer = static_cast<float>(a_settings.pointerSize),
-						  .slot = static_cast<float>(a_settings.slotSize),
-						  .highlightedSlotSize = a_settings.highlightedSlotSize,
-						  .itemDescriptionBackground = static_cast<float>(a_settings.itemDescriptionBackgroundSize),
-						  .pageIndicator = static_cast<float>(a_settings.pageIndicatorSize),
-						  .controlsHint = static_cast<float>(a_settings.controlsHintTextSize) * OrbitMenu::Layout::kControlsHintHeight};
-
-		if (a_skin.ChangeCount() == _seenSkinChanges && sizes == _sizes)
+		if (a_skin.ChangeCount() != _seenSkinChanges)
 		{
-			return;
+			_seenSkinChanges = a_skin.ChangeCount();
+			_images = {};
 		}
-
-		_seenSkinChanges = a_skin.ChangeCount();
-		_sizes = sizes;
-		_images = {};
-		std::array<PartPixels, kPartCount> parts{};
-		int textureWidth = Graphics::kImageGap;
-		int textureHeight = 0;
 
 		for (std::size_t i = 0; i < kPartCount; ++i)
 		{
@@ -49,66 +62,16 @@ namespace Orbit::UI::Skins
 			{
 				continue;
 			}
-			const SvgImage image{file};
-			auto &pixels = parts[i];
-			pixels.height = static_cast<int>(std::ceil(PartSize(part) * _sizes.pixelScale));
-			pixels.width = part == Part::kControlsHintBackground ? ControlsHintWidth(image, pixels.height) : pixels.height;
-			pixels.rgba = image.Rasterize(pixels.width, pixels.height);
-			if (pixels.rgba.empty())
+			const int height = static_cast<int>(std::ceil(PartSize(part, a_settings) * a_pixelScale));
+			if (height != _images[i].height)
 			{
-				continue;
-			}
-			pixels.x = textureWidth;
-			textureWidth += pixels.width + Graphics::kImageGap;
-			textureHeight = std::max(textureHeight, pixels.height + Graphics::kImageGap * 2);
-		}
-
-		if (textureHeight == 0)
-		{
-			_texture.Reset();
-			return;
-		}
-		if (!_texture.Create(textureWidth, textureHeight))
-		{
-			return;
-		}
-		_texture.Clear();
-		for (std::size_t i = 0; i < kPartCount; ++i)
-		{
-			const auto &pixels = parts[i];
-			if (!pixels.rgba.empty())
-			{
-				_texture.Upload(pixels.x, Graphics::kImageGap, pixels.width, pixels.height, pixels.rgba);
-				_images[i] = _texture.Image(pixels.x, Graphics::kImageGap, pixels.width, pixels.height);
+				_images[i] = {.texture = DrawPart(part, file, height), .height = height};
 			}
 		}
 	}
 
 	std::optional<Graphics::CachedImage> SkinImages::Find(Part a_part) const
 	{
-		return _images[static_cast<std::size_t>(a_part)];
-	}
-
-	float SkinImages::PartSize(Part a_part) const
-	{
-		const float largestSlot = _sizes.slot * _sizes.highlightedSlotSize;
-		switch (a_part)
-		{
-		case Part::kItemDescriptionBackground:
-			return _sizes.itemDescriptionBackground;
-		case Part::kSlotGlow:
-			return largestSlot * OrbitMenu::Layout::kSlotGlowRatio;
-		case Part::kPointer:
-			return _sizes.pointer;
-		case Part::kSlotKeyBackground:
-			return _sizes.slotKey;
-		case Part::kPageIndicatorActive:
-		case Part::kPageIndicatorInactive:
-			return _sizes.pageIndicator;
-		case Part::kControlsHintBackground:
-			return _sizes.controlsHint;
-		default:
-			return largestSlot;
-		}
+		return _images[static_cast<std::size_t>(a_part)].texture.Image();
 	}
 }

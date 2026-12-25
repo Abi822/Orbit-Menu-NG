@@ -1,5 +1,5 @@
 #include "UI/OrbitMenu/Icons/IconCache.h"
-#include "UI/Graphics/SwfIcon.h"
+#include "UI/OrbitMenu/Icons/SwfIcon.h"
 #include "UI/Skins/SvgImage.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -9,24 +9,18 @@ namespace Orbit::UI::OrbitMenu
 		return static_cast<int>(std::ceil(a_size * a_pixelScale));
 	}
 
-	static Graphics::GpuTexture CreateBlankImage(int a_pixels)
-	{
-		Graphics::GpuTexture image;
-		image.Create(a_pixels + Graphics::kImageGap * 2, a_pixels + Graphics::kImageGap * 2);
-		image.Clear();
-		return image;
-	}
-
 	static Graphics::GpuTexture DrawSvg(const Skins::SvgImage &a_svg, int a_pixels)
 	{
-		auto image = CreateBlankImage(a_pixels);
-		image.Upload(Graphics::kImageGap, Graphics::kImageGap, a_pixels, a_pixels, a_svg.Rasterize(a_pixels, a_pixels));
+		Graphics::GpuTexture image;
+		image.Create(a_pixels, a_pixels);
+		image.Upload(a_svg.Rasterize(a_pixels, a_pixels));
 		return image;
 	}
 
-	static Graphics::GpuTexture DrawSwf(Graphics::SwfIcon &a_swf, int a_pixels)
+	static Graphics::GpuTexture DrawSwf(const SwfIcon &a_swf, int a_pixels)
 	{
-		auto image = CreateBlankImage(a_pixels);
+		Graphics::GpuTexture image;
+		image.Create(a_pixels, a_pixels);
 		const Graphics::GpuTexture::RenderTarget target{image};
 		if (target.IsBound())
 		{
@@ -85,13 +79,7 @@ namespace Orbit::UI::OrbitMenu
 		{
 			return std::nullopt;
 		}
-		const auto &image = a_size == IconSize::kSlot ? icon->slotImage : icon->itemDescriptionImage;
-		if (!image.IsValid())
-		{
-			return std::nullopt;
-		}
-		const int pixels = image.Width() - Graphics::kImageGap * 2;
-		return image.Image(Graphics::kImageGap, Graphics::kImageGap, pixels, pixels);
+		return a_size == IconSize::kSlot ? icon->slotImage.Image() : icon->itemDescriptionImage.Image();
 	}
 
 	const IconCache::Icon *IconCache::DrawOnce(const IconRequest &a_request)
@@ -111,14 +99,14 @@ namespace Orbit::UI::OrbitMenu
 		return &_icons.back();
 	}
 
-	IconCache::Icon IconCache::Draw(const IconRequest &a_request) const
+	IconCache::Icon IconCache::Draw(const IconRequest &a_request)
 	{
 		if (!a_request.skinFile.empty())
 		{
 			const Skins::SvgImage svg{a_request.skinFile};
 			return {.request = a_request, .slotImage = DrawSvg(svg, _slotPixels), .itemDescriptionImage = DrawSvg(svg, _itemDescriptionPixels)};
 		}
-		Graphics::SwfIcon swf{a_request.icon.source, a_request.icon.label, a_request.icon.color};
+		const SwfIcon swf{a_request.icon, _swfFiles};
 		return {.request = a_request, .slotImage = DrawSwf(swf, _slotPixels), .itemDescriptionImage = DrawSwf(swf, _itemDescriptionPixels)};
 	}
 }

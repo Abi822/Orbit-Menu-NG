@@ -86,22 +86,21 @@ namespace Orbit::UI::Graphics
 		}
 	}
 
-	bool GpuTexture::Create(int a_width, int a_height)
+	bool GpuTexture::Create(int a_imageWidth, int a_imageHeight)
 	{
-		if (IsValid() && a_width == _width && a_height == _height)
-		{
-			return true;
-		}
 		Reset();
 		auto *device = GameDevice();
-		if (!device || a_width < 1 || a_height < 1)
+		auto *context = GameContext();
+		if (!device || !context || a_imageWidth < 1 || a_imageHeight < 1)
 		{
 			return false;
 		}
 
+		_width = a_imageWidth + kImageGap * 2;
+		_height = a_imageHeight + kImageGap * 2;
 		D3D11_TEXTURE2D_DESC desc{};
-		desc.Width = static_cast<UINT>(a_width);
-		desc.Height = static_cast<UINT>(a_height);
+		desc.Width = static_cast<UINT>(_width);
+		desc.Height = static_cast<UINT>(_height);
 		desc.MipLevels = 1;
 		desc.ArraySize = 1;
 		desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -112,13 +111,40 @@ namespace Orbit::UI::Graphics
 			FAILED(device->CreateShaderResourceView(_texture.Get(), nullptr, &_view)) ||
 			FAILED(device->CreateRenderTargetView(_texture.Get(), nullptr, &_target)))
 		{
-			logger::error("Gpu Texture: Could not create a {}x{} texture for Orbit Menu images!", a_width, a_height);
+			logger::error("Gpu Texture: Could not create a {}x{} texture for Orbit Menu images!", _width, _height);
 			Reset();
 			return false;
 		}
-		_width = a_width;
-		_height = a_height;
+		constexpr float kTransparent[4]{};
+		context->ClearRenderTargetView(_target.Get(), kTransparent);
 		return true;
+	}
+
+	void GpuTexture::Upload(const std::vector<std::uint8_t> &a_rgba)
+	{
+		auto *context = GameContext();
+		const int width = _width - kImageGap * 2;
+		const int height = _height - kImageGap * 2;
+		const auto byteCount = static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * kBytesPerPixel;
+		if (!context || !_texture || a_rgba.size() < byteCount)
+		{
+			return;
+		}
+		const D3D11_BOX box{kImageGap, kImageGap, 0, static_cast<UINT>(kImageGap + width), static_cast<UINT>(kImageGap + height), 1};
+		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(width * kBytesPerPixel), 0);
+	}
+
+	std::optional<CachedImage> GpuTexture::Image() const
+	{
+		if (!_view)
+		{
+			return std::nullopt;
+		}
+		const ImVec2 textureSize{static_cast<float>(_width), static_cast<float>(_height)};
+		const ImVec2 topLeft{kImageGap, kImageGap};
+		const ImVec2 size = textureSize - topLeft * 2.0f;
+		const auto id = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(_view.Get()));
+		return CachedImage{ImTextureRef{id}, topLeft / textureSize, (topLeft + size) / textureSize, size.x / size.y};
 	}
 
 	void GpuTexture::Reset()
@@ -128,38 +154,6 @@ namespace Orbit::UI::Graphics
 		_texture.Reset();
 		_width = 0;
 		_height = 0;
-	}
-
-	void GpuTexture::Clear()
-	{
-		auto *context = GameContext();
-		if (!context || !_target)
-		{
-			return;
-		}
-		constexpr float kTransparent[4]{};
-		context->ClearRenderTargetView(_target.Get(), kTransparent);
-	}
-
-	void GpuTexture::Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba)
-	{
-		auto *context = GameContext();
-		const auto byteCount = static_cast<std::size_t>(a_width) * static_cast<std::size_t>(a_height) * kBytesPerPixel;
-		if (!context || !_texture || a_width < 1 || a_height < 1 || a_rgba.size() < byteCount || a_x + a_width > _width || a_y + a_height > _height)
-		{
-			return;
-		}
-		const D3D11_BOX box{static_cast<UINT>(a_x), static_cast<UINT>(a_y), 0, static_cast<UINT>(a_x + a_width), static_cast<UINT>(a_y + a_height), 1};
-		context->UpdateSubresource(_texture.Get(), 0, &box, a_rgba.data(), static_cast<UINT>(a_width * kBytesPerPixel), 0);
-	}
-
-	CachedImage GpuTexture::Image(int a_x, int a_y, int a_width, int a_height) const
-	{
-		const ImVec2 textureSize{static_cast<float>(std::max(_width, 1)), static_cast<float>(std::max(_height, 1))};
-		const ImVec2 topLeft{static_cast<float>(a_x), static_cast<float>(a_y)};
-		const ImVec2 size{static_cast<float>(a_width), static_cast<float>(a_height)};
-		const auto id = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(_view.Get()));
-		return {ImTextureRef{id}, topLeft / textureSize, (topLeft + size) / textureSize, size.x / size.y};
 	}
 
 	PremultipliedDraw::PremultipliedDraw(ImDrawList &a_drawList) : _drawList(a_drawList)

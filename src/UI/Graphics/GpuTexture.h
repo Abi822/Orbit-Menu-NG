@@ -40,16 +40,14 @@ namespace Orbit::UI::Graphics
 			UINT _viewportCount = 0;
 		};
 
-		bool Create(int a_width, int a_height);
-		void Reset();
-		void Clear();
-		void Upload(int a_x, int a_y, int a_width, int a_height, const std::vector<std::uint8_t> &a_rgba);
-		bool IsValid() const { return _view != nullptr; }
+		bool Create(int a_imageWidth, int a_imageHeight);
+		void Upload(const std::vector<std::uint8_t> &a_rgba);
 		int Width() const { return _width; }
 		int Height() const { return _height; }
-		CachedImage Image(int a_x, int a_y, int a_width, int a_height) const;
+		std::optional<CachedImage> Image() const;
 
 	private:
+		void Reset();
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> _texture;
 		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> _view;
 		Microsoft::WRL::ComPtr<ID3D11RenderTargetView> _target;

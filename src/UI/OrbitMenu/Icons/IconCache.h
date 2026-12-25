@@ -4,6 +4,7 @@
 #include "Core/Slots.h"
 #include "UI/Graphics/GpuTexture.h"
 #include "UI/OrbitMenu/Icons/IconRequest.h"
+#include "UI/OrbitMenu/Icons/SwfFileCache.h"
 #include <list>
 
 namespace Orbit::UI::OrbitMenu
@@ -30,7 +31,8 @@ namespace Orbit::UI::OrbitMenu
 		};
 
 		const Icon *DrawOnce(const IconRequest &a_request);
-		Icon Draw(const IconRequest &a_request) const;
+		Icon Draw(const IconRequest &a_request);
+		SwfFileCache _swfFiles;
 		std::list<Icon> _icons;
 		Core::PerSlot<const Icon *> _slotIcons{};
 		std::uint32_t _seenIconChanges = 0;
