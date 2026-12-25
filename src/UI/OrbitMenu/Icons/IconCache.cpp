@@ -1,5 +1,5 @@
 #include "UI/OrbitMenu/Icons/IconCache.h"
-#include "UI/Graphics/SwfIcon.h"
+#include "UI/OrbitMenu/Icons/SwfIcon.h"
 #include "UI/Skins/SvgImage.h"
 
 namespace Orbit::UI::OrbitMenu
@@ -24,7 +24,7 @@ namespace Orbit::UI::OrbitMenu
 		return image;
 	}
 
-	static Graphics::GpuTexture DrawSwf(Graphics::SwfIcon &a_swf, int a_pixels)
+	static Graphics::GpuTexture DrawSwf(const SwfIcon &a_swf, int a_pixels)
 	{
 		auto image = CreateBlankImage(a_pixels);
 		const Graphics::GpuTexture::RenderTarget target{image};
@@ -111,14 +111,14 @@ namespace Orbit::UI::OrbitMenu
 		return &_icons.back();
 	}
 
-	IconCache::Icon IconCache::Draw(const IconRequest &a_request) const
+	IconCache::Icon IconCache::Draw(const IconRequest &a_request)
 	{
 		if (!a_request.skinFile.empty())
 		{
 			const Skins::SvgImage svg{a_request.skinFile};
 			return {.request = a_request, .slotImage = DrawSvg(svg, _slotPixels), .itemDescriptionImage = DrawSvg(svg, _itemDescriptionPixels)};
 		}
-		Graphics::SwfIcon swf{a_request.icon.source, a_request.icon.label, a_request.icon.color};
+		const SwfIcon swf{a_request.icon, _swfFiles};
 		return {.request = a_request, .slotImage = DrawSwf(swf, _slotPixels), .itemDescriptionImage = DrawSwf(swf, _itemDescriptionPixels)};
 	}
 }
