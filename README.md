@@ -1,6 +1,6 @@
 # Orbit Menu
 
-An 8-slot Quick Access Menu inspired by The Witcher 3
+An Quick Access Menu
 
 ## Requirements
 
@@ -11,7 +11,7 @@ An 8-slot Quick Access Menu inspired by The Witcher 3
 | [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604) | For assigning to slots in inventory and Magic menu |
 | [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) | **Optional** |
 | [Inventory Interface Information Injector](https://www.nexusmods.com/skyrimspecialedition/mods/85702 (I4)) | **Optional** |
-| [ImGui Icons](https://www.nexusmods.com/skyrimspecialedition/mods/120352) | **Optional** |
+| [ImGui Icons](https://www.nexusmods.com/skyrimspecialedition/mods/114790) | **Optional** |
 
 ## Building
 
