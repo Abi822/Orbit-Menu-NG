@@ -28,13 +28,18 @@ namespace Orbit::UI::Graphics
 			const float width = Width(a_size, word);
 			if (width > a_maxWidth)
 			{
-				SplitLongWord(a_size, word, words);
+				const auto pieces = SplitLongWord(a_size, word);
+				words.insert(words.end(), pieces.begin(), pieces.end());
 			}
 			else
 			{
 				words.push_back({.text = word, .width = width, .spaceBefore = true});
 			}
 			start = a_text.find_first_not_of(kSpaces, end);
+		}
+		if (!words.empty())
+		{
+			words.front().startsLine = true;
 		}
 		return words;
 	}
@@ -66,39 +71,38 @@ namespace Orbit::UI::Graphics
 		}
 		if (!lines.empty() && Width(a_size, lines.back()) > a_maxWidth)
 		{
-			Shorten(a_size, lines.back(), a_maxWidth);
+			lines.back() = Shorten(a_size, lines.back(), a_maxWidth);
 		}
 		return lines;
 	}
 
-	void TextMeasure::Shorten(float a_size, std::string &a_line, float a_maxWidth) const
+	std::string TextMeasure::Shorten(float a_size, std::string a_line, float a_maxWidth) const
 	{
 		const char *cutAt = nullptr;
 		_font->CalcTextSizeA(a_size, a_maxWidth - Width(a_size, kDots), 0.0f, a_line.data(), a_line.data() + a_line.size(), &cutAt);
-		while (a_line.data() + a_line.size() > cutAt)
-		{
-			a_line.pop_back();
-		}
+		a_line.resize(static_cast<std::size_t>(cutAt - a_line.data()));
 		while (!a_line.empty() && a_line.back() == ' ')
 		{
 			a_line.pop_back();
 		}
-		a_line += kDots;
+		return a_line + kDots;
 	}
 
-	void TextMeasure::SplitLongWord(float a_size, std::string_view a_word, std::vector<Word> &a_words) const
+	std::vector<Word> TextMeasure::SplitLongWord(float a_size, std::string_view a_word) const
 	{
 		std::vector<char> lineBreaks(a_word.size());
 		set_linebreaks_utf8(reinterpret_cast<const utf8_t *>(a_word.data()), a_word.size(), kLineBreakRules, lineBreaks.data());
+		std::vector<Word> pieces;
 		std::size_t start = 0;
 		for (std::size_t end = 1; end <= a_word.size(); ++end)
 		{
 			if (end == a_word.size() || lineBreaks[end - 1] == LINEBREAK_ALLOWBREAK)
 			{
 				const auto piece = a_word.substr(start, end - start);
-				a_words.push_back({.text = piece, .width = Width(a_size, piece), .spaceBefore = start == 0});
+				pieces.push_back({.text = piece, .width = Width(a_size, piece), .spaceBefore = start == 0});
 				start = end;
 			}
 		}
+		return pieces;
 	}
 }

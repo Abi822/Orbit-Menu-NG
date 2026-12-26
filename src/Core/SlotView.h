@@ -40,7 +40,7 @@ namespace Orbit::Core
 	{
 		std::string name;
 		std::string text;
-		std::vector<ItemStat> footer;
+		std::vector<ItemStat> stats;
 		bool operator==(const ItemDescription &) const = default;
 	};
 

@@ -105,10 +105,8 @@ namespace Orbit::UI::OrbitMenu
 		}
 		if (const auto icon = _scene.icons.Find(_descriptionSlot, IconSize::kItemDescription); icon && content.View(_descriptionSlot).state != Core::SlotState::kEmpty)
 		{
-			const auto iconSize = static_cast<float>(settings.itemIconDescriptionSize);
-			const float top = settings.showItemDescription ? content.Description(_descriptionSlot).iconTop : -iconSize * 0.5f;
-			const float size = std::floor(Scaled(iconSize));
-			ImVec2 center{_layout.center.x, _layout.center.y + Scaled(top) + size * 0.5f};
+			const float size = std::floor(Scaled(static_cast<float>(settings.itemIconDescriptionSize)));
+			ImVec2 center{_layout.center.x, _layout.center.y + Scaled(content.Description(_descriptionSlot).iconTop) + size * 0.5f};
 			if (settings.staticItemDescription)
 			{
 				center = _layout.center + ScaledOffset(settings.itemIconDescriptionX, settings.itemIconDescriptionY);
@@ -127,11 +125,11 @@ namespace Orbit::UI::OrbitMenu
 		for (const auto &piece : _scene.content.Description(_descriptionSlot).pieces)
 		{
 			ImVec4 color = _colors.descriptionBright;
-			if (piece.role == ItemDescriptionLayout::TextRole::kLabel)
+			if (piece.role == TextRole::kLabel)
 			{
 				color = _colors.descriptionDim;
 			}
-			else if (piece.role == ItemDescriptionLayout::TextRole::kText)
+			else if (piece.role == TextRole::kText)
 			{
 				color = _colors.description;
 			}

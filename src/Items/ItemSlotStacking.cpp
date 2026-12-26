@@ -133,7 +133,7 @@ namespace Orbit::Items
 			{
 				continue;
 			}
-			view.description.footer.insert(view.description.footer.begin(), {Translation::Translate("Stacked Item"), std::to_string(stack.position + 1), Translation::Translate("of {}", stack.items.size())});
+			view.description.stats.insert(view.description.stats.begin(), {Translation::Translate("Stacked Item"), std::to_string(stack.position + 1), Translation::Translate("of {}", stack.items.size())});
 		}
 	}
 

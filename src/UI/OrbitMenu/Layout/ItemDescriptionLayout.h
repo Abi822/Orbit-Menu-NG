@@ -6,26 +6,26 @@
 
 namespace Orbit::UI::OrbitMenu
 {
+	enum class TextRole
+	{
+		kTitle,
+		kLabel,
+		kValue,
+		kText
+	};
+
+	struct TextPiece
+	{
+		std::string text;
+		float size = 0.0f;
+		ImVec2 topLeft{};
+		TextRole role = TextRole::kText;
+	};
+
 	struct ItemDescriptionLayout
 	{
-		enum class TextRole
-		{
-			kName,
-			kLabel,
-			kValue,
-			kText
-		};
-
-		struct TextPiece
-		{
-			std::string text;
-			float size = 0.0f;
-			ImVec2 topLeft{};
-			TextRole role = TextRole::kText;
-		};
-
 		std::vector<TextPiece> pieces;
 		float iconTop = 0.0f;
-		static ItemDescriptionLayout PlaceItemDescription(const Graphics::TextMeasure &a_text, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon);
+		static ItemDescriptionLayout PlaceItemDescription(const Graphics::TextMeasure &a_textMeasure, const Core::ItemDescription &a_description, const Config::Settings &a_settings, bool a_hasIcon);
 	};
 }

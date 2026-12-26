@@ -170,8 +170,8 @@ namespace Orbit::Items
 			if (a_kind == ItemKind::kSpell && spell)
 			{
 				const bool perSecond = spell->GetCastingType() == RE::MagicSystem::CastingType::kConcentration;
-				description.footer.push_back({Translation::Translate("lvl"), SpellLevel(*spell)});
-				description.footer.push_back({Translation::Translate("COST"), WithoutDecimals(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
+				description.stats.push_back({Translation::Translate("lvl"), SpellLevel(*spell)});
+				description.stats.push_back({Translation::Translate("COST"), WithoutDecimals(spell->CalculateMagickaCost(&a_player)), perSecond ? Translation::Translate("per sec") : ""});
 			}
 			return description;
 		}
